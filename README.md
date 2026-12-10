@@ -1,0 +1,15 @@
+# 심심풀이 게임방
+
+취미로 만든 웹 게임 모음입니다. 브라우저에서 바로 실행됩니다.
+
+| 게임 | 폴더 | 장르 |
+|---|---|---|
+| 야화: 귀신 베는 밤 | `yahwa/` | 로그라이크 생존 액션 |
+| 흑월 성채 | `blackmoon-keep/` | 핵앤슬래시 RPG |
+| 스카이 아레나 | `sky-arena/` | 턴제 포격 대전 |
+| 열 개의 군단 | `legion-td/` | 타워 디펜스 (온라인 협동·대전) |
+| 달그믐 마을 | `dalgeumeum/` | 카드 타워 디펜스 |
+
+## 사용한 외부 자료
+- 달그믐 마을 타일: Kenney Tiny Town (CC0) — `dalgeumeum/assets/Kenney-Tiny-Town-License.txt`
+- 야화 효과: pixelfx (MIT), 3D 모델 일부: Quaternius (CC0)
