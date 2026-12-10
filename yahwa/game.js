@@ -1368,7 +1368,7 @@ function drawFx(f){const a=f.t/f.T;cx.save();
  }cx.restore()}
 
 /* ================= HUD ================= */
-const KB={atk:'j',dash:' ',ult:'shift',s1:'q',s2:'w',s3:'e',s4:'r',s5:'a',s6:'s',uq:'d',ue:'f',mode:'t',pause:'escape'},KBN={atk:'기본 공격',dash:'질주',ult:'오의',s1:'기술 1',s2:'기술 2',s3:'기술 3',s4:'기술 4',s5:'기술 5',s6:'기술 6',mode:'자동/수동 전환',uq:'고유 기술 1',ue:'고유 기술 2',pause:'일시정지'};
+const KB={atk:'z',dash:'x',ult:'c',s1:'q',s2:'w',s3:'e',s4:'r',s5:'a',s6:'s',uq:'d',ue:'f',mode:'t',pause:'escape'},KBN={atk:'기본 공격',dash:'질주',ult:'오의',s1:'기술 1',s2:'기술 2',s3:'기술 3',s4:'기술 4',s5:'기술 5',s6:'기술 6',mode:'자동/수동 전환',uq:'고유 기술 1',ue:'고유 기술 2',pause:'일시정지'};
 const kl=k=>({' ':'Space','shift':'Shift','escape':'Esc','tab':'Tab','arrowup':'↑','arrowdown':'↓','arrowleft':'←','arrowright':'→','control':'Ctrl','alt':'Alt','enter':'Enter'}[k]||(k||'').toUpperCase());
 function keysHtml(){const K=META.keys;return`<div class="keys">${Object.keys(KB).map(a=>`<div><span>${KBN[a]}</span><button data-kb="${a}"><kbd>${kl(K[a])}</kbd></button></div>`).join('')}<div><span>이동</span><kbd>방향키</kbd></div><div><span>조준 · 공격</span><kbd>마우스 · 좌클릭</kbd></div><div><span>질주(보조)</span><kbd>우클릭</kbd></div></div><button id="kbReset">기본 키로 되돌리기</button>`}
 let KCAP=null;function bindKeys(){document.querySelectorAll('[data-kb]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-kb]').forEach(x=>x.classList.remove('cap'));KCAP=b.dataset.kb;b.classList.add('cap');b.firstChild.textContent='키 입력…'});const r=$('kbReset');if(r)r.onclick=()=>{META.keys={...KB};saveM();document.querySelectorAll('[data-kb]').forEach(b=>b.firstChild.textContent=kl(META.keys[b.dataset.kb]));if(G)hudSlots()}}
@@ -1965,7 +1965,7 @@ function freshM(){const hu={};HK.forEach(k=>hu[k]={have:k==='kaede',lv:1,xp:0,aw
   opt:{manual:false,voice:true,nums:true,shake:true,flash:true,lowfx:false,autoaim:true},snd:{bv:.5,sv:.7,vv:.8,on:true},sel:{si:0,hk:'kaede',diff:0,arc:null,chal:null}}}
 function loadM(){try{const s=localStorage.getItem('yahwa1');if(s){const m=JSON.parse(s);if(m.v===1)return Object.assign(freshM(),m)}}catch(e){}return freshM()}
 function saveM(){try{localStorage.setItem('yahwa1',JSON.stringify(META))}catch(e){}}
-META=loadM();window.__zoom=(META.opt&&META.opt.zoom)||.9;resize();META.keys=Object.assign({...KB},META.keys||{});if((META.kbv||0)<2){META.keys={...KB};META.kbv=2;saveM()}if(META.keys.mode==='q'||META.keys.mode==='e')META.keys.mode='r';for(const a of['uq','ue'])for(const o in META.keys)if(o!==a&&META.keys[o]===KB[a]&&o!=='mode')META.keys[o]='';Object.assign(AU,{on:META.snd.on,bv:META.snd.bv,sv:META.snd.sv,vv:META.snd.vv});
+META=loadM();window.__zoom=(META.opt&&META.opt.zoom)||.9;resize();META.keys=Object.assign({...KB},META.keys||{});if((META.kbv||0)<3){META.keys={...KB};META.kbv=3;saveM()}if(META.keys.mode==='q'||META.keys.mode==='e')META.keys.mode='r';for(const a of['uq','ue'])for(const o in META.keys)if(o!==a&&META.keys[o]===KB[a]&&o!=='mode')META.keys[o]='';Object.assign(AU,{on:META.snd.on,bv:META.snd.bv,sv:META.snd.sv,vv:META.snd.vv});
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim()))));
 function checkAch(){ACH.forEach(([id,n,,f,g,un])=>{if(!META.ach[id]&&f(META)){META.ach[id]=1;META.gold+=g||0;if(un&&META.hu[un])META.hu[un].have=true;toast(`업적: ${n}${g?` (금화 +${g})`:''}`)}});HK.forEach(k=>{if(k==='kaede')META.hu[k].have=true})}
 
