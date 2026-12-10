@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>야화: 귀신 베는 밤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Nanum+Brush+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다이쇼 시대 밤거리의 괴담. 먹과 피, 등불빛. 짧고 단단한 문장.
+   IDEA: 두루마리 족자와 부적. 화면 가장자리는 먹번짐, 강조는 주홍 인장.
+   PICTURE: 붉은 달 아래 검사들. 전투는 먹빛 땅 위에서 불꽃·물결·번개가 번쩍인다.
+   COLOUR and TYPE: 먹 #0c0a0b, 한지 #efe6d2, 주홍 #c8282e, 금박 #d9a441, 청록 #3fb6b0. Song Myung 제목, Nanum Brush Script 오의 컷인, Noto Sans KR 본문, Yuji Syuku 한자.
+   LAYOUT: 전체 화면 캔버스 + HUD. 본부는 왼쪽 메뉴, 오른쪽 내용. 600px 이하는 위아래로 쌓는다. */
+:root{color-scheme:dark;--ink:#0c0a0b;--ink2:#17121a;--paper:#efe6d2;--red:#c8282e;--red2:#8e1a20;--gold:#d9a441;--teal:#3fb6b0;--mute:#a89c88;--line:#3a2e2a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;user-select:none}
+button{font:inherit;color:var(--paper);background:#1b1418;border:1px solid #5a3a34;border-radius:6px;min-height:42px;padding:6px 14px;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
+button:hover:not(:disabled){border-color:var(--gold);transform:translateY(-1px)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.red{background:linear-gradient(180deg,#d33a3f,#8e1a20);border-color:#e0585c;font-weight:700}
+button.gold{background:linear-gradient(180deg,#e6b85a,#9a6a1a);border-color:#f0c870;color:#1b1010;font-weight:700}
+.scr{position:fixed;inset:0;display:none}.scr.on{display:block}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.bg::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 30%,rgba(8,6,8,.85) 100%)}
+.kanji{font-family:"Yuji Syuku",serif}
+.brush{font-family:"Nanum Brush Script",cursive}
+.serif{font-family:"Song Myung",serif}
+.mute{color:var(--mute);font-size:13px}
+/* title */
+#title .in{position:absolute;left:6vw;top:50%;transform:translateY(-50%);max-width:560px}
+#title h1{font:400 clamp(64px,12vw,150px)/1 "Song Myung",serif;margin:0;text-shadow:0 6px 30px #000,0 0 2px #000}
+#title h1 .kanji{color:var(--red);font-size:.55em;margin-left:.1em;vertical-align:.5em}
+#title .sub{font:clamp(22px,3vw,32px) "Nanum Brush Script";color:var(--gold);margin:4px 0 26px;text-shadow:0 2px 8px #000}
+#title .btns{display:flex;flex-direction:column;gap:10px;width:min(300px,80vw)}
+#title .btns button{font-size:18px;min-height:52px;text-align:left;padding-left:20px;background:rgba(20,12,14,.78);backdrop-filter:blur(2px)}
+#title .cr{position:absolute;left:12px;right:12px;bottom:10px;font-size:11.5px;color:#cbbfa8;opacity:.75;text-shadow:0 1px 3px #000}
+.seal{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border:2px solid var(--red);color:var(--red);border-radius:4px;font-family:"Yuji Syuku";transform:rotate(-6deg)}
+/* hub */
+#hub{background:var(--ink)}
+#hub .wrap{position:absolute;inset:0;display:grid;grid-template-columns:220px minmax(0,1fr)}
+#hub nav{background:rgba(10,7,9,.86);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:6px;z-index:1}
+#hub nav h2{font:400 34px "Song Myung";margin:0 0 4px}
+#hub nav .res{font-size:13px;color:var(--gold);margin-bottom:10px}
+#hub nav button{text-align:left;background:transparent;border-color:transparent}
+#hub nav button.on{background:linear-gradient(90deg,rgba(200,40,46,.35),transparent);border-color:transparent;border-left:3px solid var(--red)}
+#hub nav .sp{flex:1}
+#hpane{position:relative;overflow-y:auto;padding:22px clamp(14px,3vw,36px) 40px;z-index:1}
+#hpane h3{font:400 28px "Song Myung";margin:0 0 4px}
+.grid{display:grid;gap:12px}
+.card{background:rgba(20,14,16,.84);border:1px solid var(--line);border-radius:10px;padding:12px;backdrop-filter:blur(3px)}
+.stg{position:relative;border-radius:10px;overflow:hidden;min-height:150px;border:1px solid var(--line);cursor:pointer;background-size:cover;background-position:center}
+.stg::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,5,6,.92) 0%,rgba(8,5,6,.55) 55%,rgba(8,5,6,.1))}
+.stg>*{position:relative}.stg .t{padding:14px 16px}
+.stg h4{font:400 26px "Song Myung";margin:0}.stg.lock{filter:grayscale(1) brightness(.5);cursor:not-allowed}
+.stg.sel{outline:3px solid var(--red)}
+.hcards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.hc{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid var(--line);cursor:pointer;background-size:cover;background-position:top center}
+.hc::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(6,4,5,.95))}
+.hc .n{position:absolute;left:10px;bottom:8px;z-index:1}.hc .n b{font:400 22px "Song Myung";display:block}
+.hc.sel{border-color:var(--red);box-shadow:0 0 0 2px var(--red),0 0 24px rgba(200,40,46,.5)}
+.hc.lock{filter:grayscale(1) brightness(.35)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sb{justify-content:space-between}
+.up{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-bottom:1px dashed var(--line)}
+.ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 12px/1.1 "Noto Sans KR";text-align:center;word-break:keep-all;background:radial-gradient(circle at 40% 35%,#3a2a2a,#140c0e);border:2px solid var(--gold);color:var(--paper);flex:none}
+.pips{letter-spacing:2px;color:var(--gold);font-size:12px}
+.bar{height:8px;border-radius:5px;background:#2a1e1e;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red2),var(--red))}
+.rar0{color:#b8b0a0}.rar1{color:#7fd08a}.rar2{color:#6fb0ff}.rar3{color:#d08aff}.rar4{color:#ffb24a}
+/* game */
+#game canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;inset:0;pointer-events:none;font-weight:700}
+.hud .xp{position:absolute;left:0;right:0;top:0;height:12px;background:rgba(0,0,0,.6);border-bottom:1px solid #000}
+.hud .xp i{display:block;height:100%;background:linear-gradient(90deg,#3fb6b0,#9ff0e0);box-shadow:0 0 10px #3fb6b0;transition:width .15s}
+.hud .lv{position:absolute;right:8px;top:14px;font-size:14px;text-shadow:0 1px 3px #000}
+.hud .tm{position:absolute;left:50%;top:16px;transform:translateX(-50%);font:400 34px "Song Myung";text-shadow:0 2px 8px #000}
+.hud .kc{position:absolute;right:10px;top:36px;font-size:14px;text-align:right;text-shadow:0 1px 3px #000;line-height:1.5}
+.hud .me{position:absolute;left:10px;top:18px;display:flex;gap:8px;align-items:center}
+.hud .me .p{width:58px;height:58px;border-radius:50%;border:2px solid var(--gold);background-size:cover;background-position:top;box-shadow:0 0 12px #000}
+.hud .me .hpb{width:150px;height:12px;border-radius:6px;background:rgba(0,0,0,.6);overflow:hidden;border:1px solid #000}
+.hud .me .hpb i{display:block;height:100%;background:linear-gradient(90deg,#8e1a20,#ff4a4f)}
+.hud .slots{display:flex;gap:3px;margin-top:4px}
+.hud .slots span{min-width:22px;height:22px;padding:0 4px;border-radius:4px;display:grid;place-items:center;font:700 11px "Noto Sans KR";background:rgba(0,0,0,.6);border:1px solid #5a3a34;position:relative}
+.hud .slots span b{position:absolute;right:-2px;bottom:-4px;font:700 9px "Noto Sans KR";color:var(--gold)}
+.hud .slots span.ev{border-color:var(--gold);box-shadow:0 0 6px var(--gold)}
+.hud .boss{position:absolute;left:50%;top:60px;transform:translateX(-50%);width:min(520px,80vw);display:none;text-align:center}
+.hud .boss b{font:400 20px "Song Myung";text-shadow:0 2px 6px #000}
+.hud .boss .bar{height:10px;border:1px solid #000}
+.ult{position:absolute;right:18px;bottom:18px;width:92px;height:92px;border-radius:50%;pointer-events:auto;border:3px solid var(--gold);background:conic-gradient(var(--red) var(--p,0%),rgba(0,0,0,.7) 0);display:grid;place-items:center;font:400 22px "Song Myung";box-shadow:0 0 20px rgba(0,0,0,.8);color:var(--paper);padding:0}
+.ult.ready{animation:pulse 1s infinite;box-shadow:0 0 30px var(--red)}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.dash{position:absolute;right:118px;bottom:22px;width:64px;height:64px;border-radius:50%;pointer-events:auto;font:400 17px "Song Myung";padding:0;background:rgba(0,0,0,.65);border:2px solid #5a3a34}
+.mode{position:absolute;right:10px;top:124px;pointer-events:auto;min-height:34px;padding:2px 10px;font-size:13px;background:rgba(0,0,0,.55)}.mode.on{background:var(--red2);border-color:var(--red)}
+.skb{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}.skb button{position:relative;width:52px;height:52px;min-height:0;padding:0;border-radius:10px;background:rgba(10,6,8,.8);border:2px solid #5a3a34;font:700 13px/1.1 "Noto Sans KR";overflow:hidden;word-break:keep-all}.skb button::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.65);transform-origin:bottom;transform:scaleY(var(--c,0))}.skb button b{position:relative;font-weight:400}.skb button i{position:absolute;left:3px;top:1px;font:700 10px "Noto Sans KR";color:var(--gold);font-style:normal}.skb button.rd{border-color:var(--gold);box-shadow:0 0 10px rgba(217,164,65,.5)}.skb button.aura{border-style:dashed}
+.atk{position:absolute;right:120px;bottom:96px;width:70px;height:70px;border-radius:50%;pointer-events:auto;font:400 20px "Song Myung";padding:0;background:rgba(142,26,32,.75);border:2px solid #e0585c;display:none}.atk.show{display:block}
+@media(max-width:700px){.skb{bottom:auto;top:96px;left:auto;right:10px;transform:none;flex-direction:column}.skb button{width:42px;height:42px;font-size:19px}.mode{top:auto;bottom:100px;right:auto;left:10px}}
+.pz{position:absolute;right:10px;top:84px;pointer-events:auto;min-height:34px;padding:2px 10px;font-size:13px;background:rgba(0,0,0,.5)}
+.joy{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);display:none;pointer-events:none}
+.joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(239,230,210,.4)}
+.bark{position:absolute;left:86px;top:84px;max-width:300px;background:rgba(10,6,8,.82);border:1px solid #c8282e;border-left:4px solid #c8282e;padding:6px 12px;border-radius:4px 12px 12px 12px;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}.bark.on{opacity:1;transform:none}.bark b{display:block;font:400 18px "Song Myung"}.bark span{font:400 12px "Noto Sans KR";color:#d9a441}
+#scene .jp{font:15px/1.5 "Noto Sans KR";color:#d9a441;margin-bottom:4px;opacity:.9}
+.toast2{position:absolute;left:50%;top:34%;transform:translateX(-50%);font:400 clamp(26px,4vw,40px) "Song Myung";text-shadow:0 3px 14px #000,0 0 30px var(--red);opacity:0;transition:opacity .3s;white-space:nowrap}
+/* overlays */
+.ov{position:fixed;inset:0;display:none;place-items:center;background:rgba(6,4,5,.78);z-index:20;padding:14px;overflow-y:auto}
+.ov.on{display:grid}
+.box{background:linear-gradient(180deg,#1c1418,#120c0f);border:1px solid #5a3a34;border-radius:12px;padding:20px;width:min(780px,100%);box-shadow:0 20px 60px #000}
+.box h2{font:400 32px "Song Myung";margin:0 0 10px}
+.choices{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.ch{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;text-align:left;align-items:center;padding:12px;min-height:90px;background:rgba(30,20,22,.9)}
+.ch .ico{width:50px;height:50px;font-size:13px}
+.ch .new{color:var(--gold);font-size:12px;font-weight:700}
+.ch.evo{border-color:var(--gold);box-shadow:0 0 18px rgba(217,164,65,.4)}
+#cut{position:fixed;inset:0;z-index:30;display:none;pointer-events:none;overflow:hidden}
+#cut.on{display:block}
+#cut .band{position:absolute;left:-10%;right:-10%;top:28%;height:44%;transform:skewY(-6deg);background:linear-gradient(90deg,rgba(0,0,0,.92),rgba(142,26,32,.92) 40%,rgba(0,0,0,.92));animation:band 1.6s forwards;border-top:4px solid var(--gold);border-bottom:4px solid var(--gold)}
+#cut .img{position:absolute;left:4%;top:16%;height:72%;aspect-ratio:3/4;background-size:cover;background-position:top;animation:slide 1.6s forwards;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 80%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 80%,transparent)}
+#cut .tx{position:absolute;right:6%;top:36%;text-align:right;animation:slide2 1.6s forwards}
+#cut .tx b{display:block;font:400 clamp(44px,8vw,96px)/1 "Nanum Brush Script";color:#fff;text-shadow:0 0 20px var(--red),0 4px 0 #000}
+#cut .tx span{font:400 clamp(20px,3vw,30px) "Song Myung";color:var(--gold)}
+@keyframes band{0%{transform:skewY(-6deg) scaleY(0)}12%{transform:skewY(-6deg) scaleY(1)}85%{opacity:1}100%{opacity:0}}
+@keyframes slide{0%{transform:translateX(-60px);opacity:0}15%{transform:none;opacity:1}85%{opacity:1}100%{opacity:0;transform:translateX(30px)}}
+@keyframes slide2{0%{transform:translateX(80px);opacity:0}20%{transform:none;opacity:1}85%{opacity:1}100%{opacity:0}}
+#scene{z-index:25;cursor:pointer}
+#scene .pt{position:absolute;bottom:0;height:86%;aspect-ratio:3/4;background-size:cover;background-position:top;mask-image:linear-gradient(transparent,#000 12%,#000 70%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 70%,transparent);transition:opacity .3s}
+#scene .dlg{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(940px,calc(100% - 24px));min-height:150px;background:linear-gradient(180deg,rgba(18,12,14,.92),rgba(10,6,8,.96));border:1px solid #6a4a3a;border-radius:10px;padding:22px 24px 34px}
+#scene .who{position:absolute;top:-20px;left:20px;background:var(--red2);border:1px solid var(--red);padding:3px 16px;border-radius:4px;font:400 20px "Song Myung"}
+#scene .tx{font:19px/1.75 "Song Myung";white-space:pre-line}
+#scene .hint{position:absolute;right:14px;bottom:8px;font-size:12px;color:var(--mute)}
+#scene .skip{position:absolute;top:12px;right:12px;z-index:2;background:rgba(0,0,0,.5)}
+#scene .voice{position:absolute;top:12px;right:120px;z-index:2;background:rgba(0,0,0,.5)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b1418;border:1px solid var(--gold);padding:10px 18px;border-radius:8px;z-index:60;display:none;max-width:90vw;text-align:center}
+textarea{width:100%;min-height:90px;background:#0e0a0c;color:var(--paper);border:1px solid #5a3a34;border-radius:6px;font:12px monospace;padding:8px}
+input[type=range]{accent-color:var(--red);width:100%}
+@media(max-width:700px){#hub .wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr}#hub nav{flex-direction:row;flex-wrap:wrap;padding:8px;gap:4px}#hub nav h2{font-size:22px;width:100%}#hub nav .sp{display:none}#hub nav button{min-height:36px;padding:4px 8px;font-size:13px}.hud .me .hpb{width:100px}.hud .tm{font-size:26px;top:20px}#scene .pt{height:60%;left:50%!important;transform:translateX(-50%)}#scene .dlg{bottom:8px}}
+@media(prefers-reduced-motion:reduce){#cut .band,#cut .img,#cut .tx,.ult.ready{animation:none}}
+
+kbd{display:inline-block;font:700 10px "Noto Sans KR";color:#f6e6c0;background:linear-gradient(#3a2a24,#1a1210);border:1px solid #8a6a3a;border-bottom-width:2px;border-radius:4px;padding:1px 5px;margin-left:4px;letter-spacing:.02em;vertical-align:middle}
+.atk kbd,.dash kbd{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);margin:0}
+.ult{flex-direction:column;gap:2px}.ult span{font:400 22px "Song Myung"}.ult kbd{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);margin:0}
+.ult.deny{animation:deny .35s}@keyframes deny{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.skb button{background:radial-gradient(circle at 50% 30%,rgba(60,24,26,.95),rgba(8,4,6,.92))!important;border:1px solid #c9a24a!important;box-shadow:inset 0 0 0 2px rgba(0,0,0,.7),inset 0 0 12px rgba(217,164,65,.25),0 4px 12px rgba(0,0,0,.6);color:#fff3d6;text-shadow:0 0 8px rgba(255,150,80,.6)}
+.skb button::after{content:"";position:absolute;inset:3px;border:1px solid rgba(217,164,65,.35);border-radius:7px;pointer-events:none}
+.skb button.hit{animation:skhit .25s}@keyframes skhit{0%{transform:scale(.86);filter:brightness(2)}100%{transform:scale(1)}}
+.skb button.aura{border-color:#5aa0a0!important;opacity:.85}
+.skb button i{background:rgba(0,0,0,.7);border:1px solid #8a6a3a;border-radius:3px;padding:0 3px;line-height:13px}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin:8px 0}.keys>div{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.35);border:1px solid #3a2a24;border-radius:6px;padding:4px 8px;font-size:13px}.keys button{min-height:26px;padding:0 6px;background:none;border:none}.keys button.cap kbd{background:#8e1a20;border-color:#ff8a6a;animation:pulse 1s infinite}
+#cut .band{background:linear-gradient(90deg,rgba(0,0,0,.94),color-mix(in srgb,var(--uc,#8e1a20) 70%,#000) 40%,rgba(0,0,0,.94))!important}
+#cut::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 38px,rgba(255,255,255,.06) 38px 40px);animation:speed .4s linear infinite;mix-blend-mode:screen}@keyframes speed{to{background-position:200px 0}}
+.mode kbd{position:static}
+
+/* 로비·패널 */
+#hub .topbar{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;gap:12px;padding:0 14px;background:linear-gradient(180deg,rgba(8,5,6,.92),rgba(8,5,6,.55));z-index:3}
+#hub .logo{font:400 26px "Song Myung";margin-right:auto}#hub .res{color:var(--gold);font-weight:700;font-size:14px;white-space:nowrap}
+#hub .ic{width:44px;min-height:44px;padding:0;font-size:20px;border-radius:50%;background:rgba(20,12,14,.8)}
+.lobby{position:absolute;inset:56px 0 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,420px);align-items:end;z-index:1}
+.lhero{height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 70%,transparent),linear-gradient(0deg,transparent,#000 8%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 72%,transparent 96%);background-size:contain;background-repeat:no-repeat;background-position:30% 100%;position:relative}
+.lhero .nm{position:absolute;left:6%;bottom:6%;font:400 clamp(34px,6vw,64px) "Song Myung";text-shadow:0 4px 18px #000}.lhero .nm small{display:block;font:500 14px "Noto Sans KR";color:var(--gold)}
+.lmenu{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px 28px}
+.lmenu button{min-height:84px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:10px 16px;background:linear-gradient(135deg,rgba(26,16,20,.92),rgba(12,8,10,.88));border:1px solid #6a4a30;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+.lmenu button b{font:400 26px "Song Myung"}.lmenu button i{font:400 13px "Yuji Syuku";color:var(--gold);font-style:normal;opacity:.8}
+.lmenu .big{grid-column:1/-1;min-height:110px;background:linear-gradient(135deg,#a3161d,#4a0a10);border-color:#ff8a6a}.lmenu .big b{font-size:40px}
+.panel{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;background:rgba(8,5,7,.94);backdrop-filter:blur(3px)}.panel.on{display:flex}
+.panel .ph{display:flex;align-items:center;gap:12px;height:56px;padding:0 12px;border-bottom:1px solid var(--line);background:rgba(20,12,14,.9)}
+.panel .ph h3{font:400 28px "Song Myung";margin:0}.panel .back{width:48px;padding:0;font-size:20px}
+#hpane{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px clamp(12px,3vw,32px) 28px;width:100%;max-width:1180px;margin:0 auto}
+#bye{background:#050304}#bye .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:8px}#bye h1{font:400 clamp(60px,12vw,140px)/1 "Song Myung";margin:0}#bye h1 .kanji{color:var(--red);font-size:.5em}#bye .sub{font:clamp(22px,3vw,32px) "Nanum Brush Script";color:var(--gold);margin-bottom:18px}
+.hud .qx{right:60px;top:84px}.hud .pz{font-size:16px;width:44px;padding:0}
+/* 터치·선택 막기 */
+html,body,*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+textarea,input{-webkit-user-select:text;user-select:text}
+body{touch-action:manipulation;overscroll-behavior:none}#game,#cv{touch-action:none}
+img{-webkit-user-drag:none;pointer-events:none}
+@media(max-width:760px){.lobby{grid-template-columns:1fr;grid-template-rows:1fr auto}.lhero{background-position:50% 100%}.lmenu{padding:10px 12px 16px}.lmenu button{min-height:64px}.lmenu .big{min-height:80px}#hub .logo{font-size:20px}#hub .res{font-size:12px}}
+
+@media (pointer:coarse){
+ .hud .ult{right:14px;bottom:14px;width:92px;height:92px}
+ .hud .atk.show{right:118px;bottom:18px;width:80px;height:80px;font-size:20px}
+ .hud .dash{right:24px;bottom:120px;width:66px;height:66px}
+ .hud .skb{left:auto;top:auto;transform:none;right:104px;bottom:110px;width:176px;display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;flex-direction:row;gap:6px}
+ .hud .skb button{width:52px;height:52px;font-size:12px}.hud .skb button i,.hud kbd{display:none}
+ .hud .mode{top:auto;left:auto;right:12px;bottom:200px;min-height:40px}
+}
+.usk{position:absolute;right:28px;width:66px;height:66px;border-radius:50%;pointer-events:auto;padding:0;display:none;place-items:center;font:700 12px/1.15 "Noto Sans KR";word-break:keep-all;color:var(--paper);background:radial-gradient(circle,rgba(60,20,24,.9),rgba(10,6,8,.85));border:2px solid #c89a50;overflow:visible;box-shadow:0 0 12px rgba(0,0,0,.7)}
+#bQ{bottom:120px}#bE{bottom:196px}
+@media (max-height:520px){#bQ{right:165px;bottom:205px;width:58px;height:58px}#bE{right:240px;bottom:140px;width:58px;height:58px}}
+.usk::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.7);transform-origin:bottom;transform:scaleY(var(--c,0));border-radius:50%}
+.usk span{position:relative}.usk kbd{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);margin:0;font-size:10px}
+.usk.rd{border-color:#ffd27a;box-shadow:0 0 14px rgba(255,190,90,.55)}.usk.deny{animation:deny .35s}.usk.hit{animation:pulse .4s}
+.trb{display:none;margin-top:3px;font:700 11px "Noto Sans KR";color:#ffd9a0;white-space:nowrap}.trb i{font-style:normal;margin-right:5px}.trb span{display:inline-block;vertical-align:middle;width:110px;height:5px;background:rgba(0,0,0,.6);border:1px solid #6a4a30;border-radius:3px;overflow:hidden}.trb b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a3a,#ffe08a)}
+#bQ.au::after,#bE.au::after,#bUlt.au::after{content:"자동";position:absolute;top:-2px;right:-2px;font:700 9px "Noto Sans KR";background:#2a8a5a;color:#fff;border-radius:6px;padding:1px 4px;z-index:2}
+.skb button.au{border-color:#4ac08a;box-shadow:inset 0 -3px 0 #3aa070}
+#cut.awk{background:radial-gradient(ellipse at 60% 50%,rgba(20,4,8,.55),rgba(0,0,0,.92));animation:awkBg 1.25s forwards}
+#cut.awk .band{top:0;bottom:0;height:auto;left:-20%;right:-20%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent 0 30%,color-mix(in srgb,var(--uc,#8e1a20) 85%,#000) 30% 70%,transparent 70%)!important;border:0;opacity:.85;animation:awkBand 1.25s cubic-bezier(.2,.9,.2,1) forwards!important}
+#cut.awk .img{left:auto;right:-4%;top:-8%;height:122%;animation:awkImg 1.25s cubic-bezier(.15,.9,.25,1) forwards!important;filter:drop-shadow(0 0 30px var(--uc,#c33))}
+#cut.awk .tx{right:auto;left:6%;top:auto;bottom:14%;text-align:left;animation:awkTx 1.25s forwards!important}
+#cut.awk .tx b{font-size:clamp(56px,11vw,140px);text-shadow:0 0 30px var(--uc,#c33),0 0 6px #fff,0 6px 0 #000;-webkit-text-stroke:2px rgba(255,220,150,.6)}
+#cut.awk .tx span{display:block;letter-spacing:.4em;font-size:clamp(18px,2.4vw,28px)}
+#cut.awk::before{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:awkFlash 1.25s forwards;z-index:5}
+@keyframes awkBg{0%{opacity:0}8%{opacity:1}88%{opacity:1}100%{opacity:0}}
+@keyframes awkBand{0%{transform:skewX(-18deg) translateX(120%)}18%{transform:skewX(-18deg) translateX(0)}85%{transform:skewX(-18deg) translateX(-6%)}100%{transform:skewX(-18deg) translateX(-130%)}}
+@keyframes awkImg{0%{transform:translateX(60%) scale(1.25);opacity:0}20%{transform:translateX(0) scale(1.05);opacity:1}80%{transform:translateX(-3%) scale(1);opacity:1}100%{transform:translateX(-25%) scale(1.15);opacity:0}}
+@keyframes awkTx{0%,25%{transform:scale(2.4);opacity:0}38%{transform:scale(1);opacity:1}85%{transform:scale(1.03);opacity:1}100%{transform:scale(1.4);opacity:0}}
+@keyframes awkFlash{0%,82%{opacity:0}88%{opacity:.85}100%{opacity:0}}
+
+/* ===== 디자인 다듬기 (옻칠·금박·주홍 인장) ===== */
+:root{--lac1:#1e1215;--lac2:#0c0709;--gl:rgba(217,164,65,.5);--gl2:rgba(217,164,65,.18);--paper2:#efe2c6}
+.card,.box{background:linear-gradient(165deg,var(--lac1) 0%,#120a0d 55%,var(--lac2) 100%),repeating-linear-gradient(95deg,rgba(255,255,255,.012) 0 2px,transparent 2px 7px);background-blend-mode:normal;border:1px solid var(--gl);border-radius:6px;box-shadow:inset 0 0 0 3px rgba(10,6,8,.9),inset 0 0 0 4px var(--gl2),0 14px 34px rgba(0,0,0,.55);position:relative}
+.box{padding:26px 26px 22px}
+.box h2,.ph h3{font-family:"Song Myung";letter-spacing:.02em;background:linear-gradient(180deg,#fff4d8,#d9a441);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.ph{background:linear-gradient(180deg,#1a0f12,#0e080a);border-bottom:0;box-shadow:0 1px 0 var(--gl),0 2px 0 rgba(0,0,0,.6)}
+.ph h3{font-size:28px}
+.panel{background:radial-gradient(ellipse at 50% -10%,rgba(160,30,36,.28),transparent 55%),radial-gradient(ellipse at 50% 120%,rgba(217,164,65,.08),transparent 60%),rgba(8,5,7,.95)}
+#hpane{scrollbar-width:thin;scrollbar-color:#6a4a30 transparent}
+.lmenu button{border:1px solid var(--gl);border-radius:6px;box-shadow:inset 0 0 0 3px rgba(10,6,8,.85),inset 0 0 0 4px var(--gl2),0 10px 24px rgba(0,0,0,.6);transition:transform .15s,box-shadow .15s}
+.lmenu button:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 3px rgba(10,6,8,.85),inset 0 0 0 4px rgba(217,164,65,.45),0 14px 30px rgba(0,0,0,.7),0 0 18px rgba(217,164,65,.18)}
+.lmenu .big{background:linear-gradient(135deg,#b81c24,#5a0c12 70%,#3a070b);border-color:#ffb08a;box-shadow:inset 0 0 0 3px rgba(60,6,10,.7),inset 0 0 0 4px rgba(255,200,150,.35),0 12px 30px rgba(120,10,16,.55)}
+.stg{border-radius:6px;border:1px solid var(--gl2);box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.stg.sel{outline:0;border-color:#ff6a5a;box-shadow:0 0 0 2px #c8282e,0 0 26px rgba(200,40,46,.45)}
+.hc{border-radius:6px;border:1px solid var(--gl2)}
+.hc.lock::before{content:"封";position:absolute;right:10px;top:10px;z-index:2;width:30px;height:30px;display:grid;place-items:center;border:2px solid #c8282e;color:#ff5a5a;border-radius:4px;font:400 18px "Yuji Syuku";transform:rotate(-8deg);filter:none}
+/* 레벨업 카드 */
+#ovL .box{width:min(980px,100%)}
+#ovL h2{font-size:38px}
+#ovL .choices{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+#ovL .ch{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:8px;min-height:250px;padding:34px 16px 18px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ec) 55%,#000);background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--ec) 22%,transparent),transparent 60%),linear-gradient(170deg,#1f1316,#0c0709);box-shadow:inset 0 0 0 3px rgba(8,5,7,.85),inset 0 0 0 4px color-mix(in srgb,var(--ec) 25%,transparent),0 12px 28px rgba(0,0,0,.6);transition:transform .16s,box-shadow .16s,border-color .16s;animation:chIn .35s both}
+#ovL .ch:nth-child(2){animation-delay:.06s}#ovL .ch:nth-child(3){animation-delay:.12s}#ovL .ch:nth-child(4){animation-delay:.18s}
+#ovL .ch:hover,#ovL .ch:focus-visible{transform:translateY(-6px);border-color:var(--ec);box-shadow:inset 0 0 0 3px rgba(8,5,7,.85),inset 0 0 0 4px color-mix(in srgb,var(--ec) 55%,transparent),0 18px 36px rgba(0,0,0,.7),0 0 28px color-mix(in srgb,var(--ec) 35%,transparent)}
+#ovL .ch .ico{width:78px;height:78px;font:400 19px/1.1 "Song Myung";border:2px solid var(--ec);background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--ec) 35%,#2a1a1c),#0c0709 75%);box-shadow:0 0 0 4px rgba(8,5,7,.9),0 0 0 5px color-mix(in srgb,var(--ec) 45%,transparent),0 0 22px color-mix(in srgb,var(--ec) 40%,transparent)}
+#ovL .ch>span:last-child{display:block}
+#ovL .ch b{font:400 22px "Song Myung";color:#fff3dc}
+#ovL .ch .mute{font-size:14px;line-height:1.45}
+#ovL .ch .new{display:none}
+#ovL .ch .tl{position:absolute;left:0;right:0;top:0;font:700 12px "Noto Sans KR";font-style:normal;letter-spacing:.08em;padding:5px 0;color:#120a0c;background:linear-gradient(90deg,transparent,var(--ec) 20%,var(--ec) 80%,transparent);border-radius:8px 8px 0 0;opacity:.92}
+#ovL .ch .kn{position:absolute;right:8px;bottom:8px;font-size:11px;opacity:.55}
+@keyframes chIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@media(max-width:700px){#ovL .choices{grid-template-columns:1fr}#ovL .ch{flex-direction:row;min-height:0;text-align:left;padding:26px 12px 12px;gap:12px}#ovL .ch .ico{width:56px;height:56px;flex:none;font-size:14px}#ovL .ch .kn{display:none}}
+@media(prefers-reduced-motion:reduce){#ovL .ch{animation:none}}
+/* 전투 HUD */
+.hud .me .p{width:64px;height:64px;border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(8,5,7,.9),0 0 0 4px rgba(217,164,65,.45),0 4px 14px #000}
+.hud .me .hpb{height:14px;border-radius:3px;border:1px solid rgba(217,164,65,.6);box-shadow:0 0 0 2px rgba(8,5,7,.9),inset 0 2px 4px rgba(0,0,0,.7);background:linear-gradient(180deg,#1a0a0c,#2a1014)}
+.hud .me .hpb i{background:linear-gradient(180deg,#ff6a6a,#c8282e 55%,#8e1a20);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 8px rgba(255,60,60,.45)}
+.hud .xp{height:8px;background:linear-gradient(180deg,#0c0709,#1a1012);border-bottom:1px solid rgba(217,164,65,.45)}
+.hud .xp i{background:linear-gradient(90deg,#b8862a,#ffe08a);box-shadow:0 0 12px rgba(255,210,110,.7)}
+.hud .tm{font:400 38px "Song Myung";letter-spacing:.04em;background:linear-gradient(180deg,#fff,#e8c890);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 4px #000)}
+.trb span{border-color:rgba(217,164,65,.55);height:6px}
+/* 오의 버튼·고유 기술 버튼 금테 */
+.ult{box-shadow:0 0 0 3px rgba(8,5,7,.9),0 0 0 4px rgba(217,164,65,.5),0 0 22px rgba(0,0,0,.8)}
+.usk{box-shadow:0 0 0 2px rgba(8,5,7,.9),0 0 0 3px rgba(217,164,65,.35),0 0 12px rgba(0,0,0,.7)}
+/* 결과·알림 */
+#ovM .box h2{font-size:42px}
+#ovM .box{width:min(720px,100%)}
+@media(max-height:520px){#ovL .box{padding:14px 16px 12px}#ovL h2{font-size:24px}#ovL .choices{gap:10px}#ovL .ch{min-height:0;padding:26px 10px 10px;gap:4px}#ovL .ch .ico{width:46px;height:46px;font-size:13px;box-shadow:0 0 0 3px rgba(8,5,7,.9),0 0 0 4px color-mix(in srgb,var(--ec) 45%,transparent)}#ovL .ch b{font-size:17px}#ovL .ch .mute{font-size:12px;line-height:1.35}#ovL .ch .kn{display:none}}
+
+/* ===== v5: 60막 두루마리·임무·위치 표시·타이틀 연출·이야기 ===== */
+#tFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#title .in{z-index:2}
+#title .btns button{position:relative;overflow:hidden;font:400 21px "Song Myung",serif;letter-spacing:.08em;padding-left:56px;border:1px solid rgba(217,164,65,.45);background:linear-gradient(90deg,rgba(28,14,16,.92),rgba(20,10,12,.55) 70%,rgba(20,10,12,0));border-left:3px solid #d9a441;border-radius:2px;transition:padding .25s,border-color .25s,color .25s;animation:tbIn .6s backwards}
+#title .btns button:nth-child(2){animation-delay:.08s}#title .btns button:nth-child(3){animation-delay:.16s}#title .btns button:nth-child(4){animation-delay:.24s}
+#title .btns button::before{content:'';position:absolute;left:18px;top:50%;width:18px;height:18px;margin-top:-9px;border:1.5px solid #d9a441;transform:rotate(45deg);transition:transform .35s,background .25s}
+#title .btns button::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(90deg,transparent,rgba(255,230,180,.22),transparent);transform:skewX(-20deg);transition:left .5s}
+#title .btns button:hover,#title .btns button:focus-visible{padding-left:66px;color:#fff3d6;border-color:#ffcf7a}
+#title .btns button:hover::before{transform:rotate(225deg);background:#c8282e}
+#title .btns button:hover::after{left:120%}
+#title .btns button.red{color:#ffd9a0}#title .btns button:hover,#title .btns button:focus-visible{background:linear-gradient(90deg,rgba(120,16,22,.95),rgba(60,10,14,.6) 70%,rgba(20,10,12,0));border-left-color:#ff4a3a}
+
+@keyframes tbIn{from{opacity:0;transform:translateX(-30px)}}
+#title h1{animation:tIn 1.4s cubic-bezier(.2,.8,.2,1) backwards}@keyframes tIn{from{opacity:0;letter-spacing:.4em;filter:blur(8px)}}
+.zbtn{position:absolute;left:10px;width:38px;height:38px;min-height:0;padding:0;font:700 20px/1 "Noto Sans KR";border-radius:50%;background:rgba(14,8,10,.7);border:1px solid rgba(217,164,65,.6);color:#f0dca8;z-index:6;pointer-events:auto}
+#bZi{top:calc(50% - 44px)}#bZo{top:calc(50% + 4px)}
+.hud .hmis{position:absolute;left:12px;top:122px;font-size:12.5px;line-height:1.55;text-align:left;background:linear-gradient(90deg,rgba(10,6,8,.55),transparent);padding:4px 14px 4px 8px;border-left:2px solid #d9a441;text-shadow:0 1px 3px #000;color:#e8dcc0;max-width:46vw}
+.hud .hmis div{opacity:.92}.hud .hmis i{font-style:normal;color:#d9a441;margin-right:5px}.hud .hmis b{color:#d9a441;font-weight:500}
+.hud .hmis .ok{color:#8affb0;opacity:.75}.hud .hmis .ok i{color:#8affb0}
+.hud .boss small{display:block;font-size:12px;color:#f0c8a0;text-shadow:0 1px 3px #000;margin-top:3px;letter-spacing:.04em}
+.scroll-wrap{margin-top:4px}
+.tiers{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tt{position:relative;display:flex;align-items:baseline;gap:6px;padding:8px 16px;min-height:0;border:1px solid color-mix(in srgb,var(--tc) 50%,transparent);background:linear-gradient(180deg,rgba(30,16,18,.9),rgba(14,8,10,.9));color:var(--tc)}
+.tt b{font:400 20px "Song Myung"}.tt i{font-style:normal;font-size:12px;opacity:.7}.tt em{font-style:normal;font-size:13px;color:#888;margin-left:4px}
+.tt.on{box-shadow:0 0 0 1px var(--tc),0 0 22px color-mix(in srgb,var(--tc) 40%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 22%,#140a0c),#120a0c)}
+.tt:disabled{opacity:.45;filter:grayscale(.6)}
+.scrl{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 6px 18px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.scl{position:relative;flex:0 0 min(340px,78vw);scroll-snap-align:center;min-height:400px;cursor:pointer;transition:transform .35s,filter .35s;filter:brightness(.62) saturate(.8);transform:scale(.94)}
+.scl.sel{filter:none;transform:scale(1)}
+.scl .sp{position:absolute;inset:0 10px;background:linear-gradient(180deg,rgba(14,8,8,.5),rgba(10,6,6,.92) 60%),var(--bg) center/cover;border-top:2px solid #6a4a2a;border-bottom:2px solid #6a4a2a;box-shadow:inset 0 0 40px rgba(0,0,0,.8),0 12px 30px rgba(0,0,0,.6)}
+.scl.sel .sp{box-shadow:inset 0 0 40px rgba(0,0,0,.7),0 0 0 1px var(--tc),0 0 36px color-mix(in srgb,var(--tc) 45%,transparent)}
+.scl .sp::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,240,210,.025) 0 2px,transparent 2px 6px);pointer-events:none}
+.scl.sel .sp::before{content:'';position:absolute;inset:0;background:radial-gradient(120px 60px at 50% 0,color-mix(in srgb,var(--tc) 35%,transparent),transparent);animation:sclGlow 2.4s ease-in-out infinite}
+@keyframes sclGlow{50%{opacity:.4}}
+.scl .rod{position:absolute;top:-6px;bottom:-6px;width:12px;border-radius:6px;background:linear-gradient(90deg,#2a160c,#8a5a2a 40%,#3a200e);box-shadow:0 0 8px #000}
+.scl .rod.l{left:0}.scl .rod.r{right:0}
+.scl .sct{position:relative;padding:20px 26px 18px;display:flex;flex-direction:column;gap:8px;height:100%}
+.scl .ano{font:400 56px/1 "Song Myung";color:var(--tc);text-shadow:0 0 18px color-mix(in srgb,var(--tc) 60%,transparent),0 2px 4px #000}
+.scl .ano small{font-size:20px;margin-left:4px}
+.scl h4{font:400 26px "Song Myung";margin:0;text-shadow:0 2px 6px #000}
+.scl p{margin:0;font-size:13px;line-height:1.5}
+.scl .bossl{display:flex;gap:10px;align-items:center;margin-top:4px;padding:8px;border:1px solid rgba(255,80,80,.25);background:rgba(40,6,10,.55)}
+.scl .bossl .bimg,.aintro .bimg{width:52px;height:52px;flex:0 0 52px;background:center/cover;border-radius:50%;border:1px solid #c8282e;box-shadow:0 0 12px rgba(200,40,46,.6)}
+.scl .bossl b{display:block;color:#ff9a8a;font:400 17px "Song Myung"}.scl .bossl small{font-size:11.5px;color:#d8c0a8}
+.scl .mis{display:flex;flex-direction:column;gap:3px;font-size:12px;margin-top:2px}
+.scl .mis div{display:flex;gap:6px;align-items:center}.scl .mis i{font-style:normal;color:#d9a441}.scl .mis span{margin-left:auto;color:#d9a441;opacity:.8;font-size:11px}
+.scl .mis .ok{color:#8affb0;opacity:.8}.scl .mis .ok i{color:#8affb0}
+.scl .stamp{position:absolute;right:22px;top:16px;font:400 34px "Song Myung";color:#c8282e;border:2px solid #c8282e;padding:0 6px;transform:rotate(12deg);opacity:.85}
+.scl.ghost{cursor:default;filter:brightness(.4) blur(.5px)}.scl.ghost .sct{align-items:center;justify-content:center;text-align:center;border:1px dashed #5a4a3a;margin:0 10px;height:100%}
+.scnav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:-4px}
+.scnav button{min-height:34px;width:42px;padding:0}.scnav span{font:400 18px "Song Myung";color:#f0dca8;min-width:200px;text-align:center}
+.aintro{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;animation:aiIn .5s}
+.aintro.out{animation:aiOut .4s forwards}@keyframes aiIn{from{opacity:0}}@keyframes aiOut{to{opacity:0}}
+.aintro .ai-bg{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.85)),var(--bg) center/cover;animation:kb 12s linear forwards}
+@keyframes kb{to{transform:scale(1.12)}}
+.aintro .ai-in{position:relative;text-align:center;max-width:min(520px,90vw);padding:30px 26px;border-top:2px solid var(--tc);border-bottom:2px solid var(--tc);background:radial-gradient(closest-side,rgba(10,4,6,.85),rgba(10,4,6,.4))}
+.aintro small{color:var(--tc);letter-spacing:.3em}.aintro h2{font:400 clamp(56px,10vw,96px)/1 "Song Myung";margin:6px 0;color:#fff;text-shadow:0 0 30px var(--tc);animation:tIn 1s backwards .1s}
+.aintro h3{font:400 30px "Song Myung";margin:0 0 10px;animation:tIn 1s backwards .3s}.aintro p{color:#d8c8b0;animation:tIn 1s backwards .5s}
+.aintro .ai-boss{display:flex;gap:12px;align-items:center;justify-content:center;text-align:left;margin:16px 0;animation:tIn 1s backwards .7s}
+.aintro .ai-boss b{display:block;font:400 22px "Song Myung";color:#ff8a7a}.aintro .ai-boss span{display:block;font-size:12.5px;color:#d8c0a8}
+.aintro button{animation:tIn 1s backwards .9s;min-width:200px}
+#scene.cine::before,#scene.cine::after{content:'';position:absolute;left:0;right:0;height:9vh;background:#000;z-index:3;animation:lb .6s backwards}
+#scene.cine::before{top:0}#scene.cine::after{bottom:0;height:5vh}@keyframes lb{from{height:0}}
+#scene.cine .bg{animation:kb 18s linear infinite alternate}
+#scene.cine .pt{animation:ptIn .7s cubic-bezier(.2,.8,.2,1)}@keyframes ptIn{from{opacity:0;transform:translateX(-40px)}}
+#scene.cine .dlg::before{content:attr(data-ch);position:absolute;top:-46px;right:16px;font:400 16px "Song Myung";color:#d9a441;letter-spacing:.2em}
+#scene.cine .chp{position:absolute;top:calc(9vh + 14px);left:50%;transform:translateX(-50%);z-index:4;font:400 22px "Song Myung";color:#f0dca8;letter-spacing:.3em;text-shadow:0 0 12px #000;animation:tIn 1.2s backwards}
+@media(max-height:520px){.scl{min-height:300px;flex-basis:min(300px,70vw)}.scl .ano{font-size:36px}.scl .sct{padding:12px 20px;gap:4px}.scl p{display:none}.zbtn{width:32px;height:32px;font-size:17px}.hud .hmis{top:84px;left:8px;font-size:10.5px;max-width:40vw}}
+#title .sub{color:#f4d488;-webkit-text-stroke:1.6px #000;paint-order:stroke fill;text-shadow:1.5px 0 #000,-1.5px 0 #000,0 1.5px #000,0 -1.5px #000,1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000,0 2px 8px rgba(0,0,0,.8);letter-spacing:.02em}
+/* ===== 모바일 최적화 (v5.7) ===== */
+.ov{place-items:start center}.ov>.box{margin:auto 0}
+.hud{left:env(safe-area-inset-left);right:env(safe-area-inset-right)}
+.rothint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;background:rgba(8,6,12,.9);border:1px solid #d9a441;border-radius:10px;padding:16px 20px;text-align:center;font:400 18px "Song Myung";color:#f0dca8;pointer-events:auto;box-shadow:0 10px 40px #000;animation:aiIn .3s}
+.rothint i{display:block;font-style:normal;font-size:40px;animation:rot 1.6s ease-in-out infinite}@keyframes rot{50%{transform:rotate(-90deg)}}
+.rothint small{display:block;margin-top:6px;font:12px "Noto Sans KR";color:#b8a888}
+@media (max-height:520px) and (orientation:landscape){
+ #title .in{left:calc(4vw + env(safe-area-inset-left));top:52%}
+ #title h1{font-size:min(13vw,24vh)}
+ #title .sub{font-size:min(3vw,5.4vh);margin:0 0 10px}
+ #title .btns{gap:5px;width:min(250px,40vw)}
+ #title .btns button{min-height:0;height:min(42px,10vh);font-size:16px;padding-left:44px}
+ #title .btns button::before{left:14px;width:14px;height:14px;margin-top:-7px}
+ #hub .topbar{height:44px}
+ .lobby{inset:44px 0 0 0;grid-template-columns:minmax(0,1fr) minmax(300px,46vw)}
+ .lmenu{grid-template-columns:repeat(3,1fr);gap:6px;padding:0 calc(12px + env(safe-area-inset-right)) 10px 6px}
+ .lmenu button{min-height:0;height:min(64px,17vh);padding:4px 10px;border-radius:8px}
+ .lmenu button b{font-size:19px}.lmenu button i{font-size:10.5px}
+ .lmenu .big{min-height:0;height:min(80px,21vh)}.lmenu .big b{font-size:28px}
+ .lhero .nm{font-size:30px;bottom:4%}
+ .panel .ph{height:44px}.panel .ph h3{font-size:22px}.panel .back{width:40px;min-height:34px}
+ #hpane{padding:8px calc(12px + env(safe-area-inset-right)) 16px calc(12px + env(safe-area-inset-left))}
+ .tiers{gap:5px;margin-bottom:4px}.tt{padding:4px 10px}.tt b{font-size:16px}
+ .scrl{gap:12px;padding:6px 4px 10px}
+ .scl{flex-basis:min(600px,80vw);min-height:0;transform:scale(.97)}
+ .scl .sct{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:16px;row-gap:3px;padding:12px 26px;align-content:start}
+ .scl .ano,.scl h4,.scl p{grid-column:1}
+ .scl .ano{font-size:38px;grid-row:1}.scl h4{font-size:21px;grid-row:2}.scl p{display:block;grid-row:3;font-size:11.5px}
+ .scl .bossl{grid-column:2;grid-row:1/3;margin:0;align-self:start}.scl .mis{grid-column:2;grid-row:3/5}
+ .scl .bossl .bimg{width:40px;height:40px;flex-basis:40px}.scl .bossl b{font-size:15px}
+ .scl.ghost{flex-basis:min(220px,40vw)}.scl.ghost .sct{display:flex}
+ .scl .stamp{font-size:24px;top:8px;right:16px}
+ .scnav{margin-top:0}.scnav button{min-height:30px}.scnav span{font-size:15px}
+ #ovM .box h2{font-size:28px}.box{padding:14px 16px}
+}
+@media (max-width:520px) and (orientation:portrait){
+ .scl{flex-basis:84vw}
+ #title h1{font-size:min(20vw,90px)}
+}
+@media (max-height:520px) and (orientation:landscape){#ovL .choices{grid-template-columns:repeat(3,minmax(0,1fr))}#ovL .ch .d{font-size:11px}}
+@media (max-height:380px) and (orientation:landscape){
+ #bAtk,#bDash,#bUlt,#bQ,#bE,#bMode,#skb,.hud .pz,.hud .qx{zoom:.8}
+ .hud .hmis{font-size:9.5px;top:76px;line-height:1.4}
+ #bZi{top:calc(50% + 14px)}#bZo{top:calc(50% + 52px)}
+}
+</style>
+</head>
+<body>
+<div class="scr on" id="title"><div class="bg" style="background-image:url(img/b_title.webp)"></div>
+ <div class="in"><h1>야화<span class="kanji">夜花</span></h1><div class="sub">귀신 베는 밤 — 다이쇼 칠년, 제도의 어둠 속에서</div>
+ <div class="btns"><button class="red" id="tStart">출진</button><button id="tHub">야경단 본부</button><button id="tOpt">설정</button><button id="tQuit">종료</button></div></div>
+ </div>
+<div class="scr" id="hub"><div class="bg" id="hubBg" style="background-image:url(img/b_sakura.webp)"></div>
+ <div class="topbar"><b class="logo">야경단 본부</b><div class="res" id="hres"></div><button class="ic" data-h="opt" aria-label="설정">⚙</button><button class="ic" id="hExit" aria-label="나가기">⏻</button></div>
+ <div class="lobby" id="lobby"><div class="lhero" id="lHero"></div>
+  <div class="lmenu"><button class="big" data-h="go"><b>출전</b><i>出陣</i></button><button data-h="hunt"><b>검사</b><i>剣士</i></button><button data-h="pet"><b>펫</b><i>式神</i></button><button data-h="train"><b>수련</b><i>修練</i></button><button data-h="arms"><b>무구고</b><i>武具</i></button><button data-h="book"><b>기록</b><i>記録</i></button></div></div>
+ <div class="panel" id="hpanel"><div class="ph"><button class="back" id="hBack">◀</button><h3 id="hTitle"></h3></div><div id="hpane"></div></div></div>
+<div class="scr" id="game"><canvas id="cv"></canvas>
+ <div class="hud"><div class="xp"><i id="hXp"></i></div><div class="lv" id="hLv">Lv 1</div><div class="tm" id="hTm">00:00</div>
+  <div class="kc" id="hKc"></div>
+  <div class="me"><div class="p" id="hPor"></div><div><div class="hpb"><i id="hHp"></i></div><div class="trb" id="hTr"><i></i><span><b></b></span></div><div class="slots" id="hW"></div><div class="slots" id="hP"></div></div></div>
+  <div class="boss" id="hBoss"><b id="hBossN"></b><div class="bar"><i id="hBossB" style="background:linear-gradient(90deg,#5a0a10,#ff3a3f)"></i></div><small id="hBossC">승리: 칠야귀 격파 · 패배: 체력 0</small></div>
+  <div class="toast2" id="hMsg"></div><div class="bark" id="hBark"><b></b><span></span></div>
+  <button class="mode" id="bMode">자동 공격</button><div class="skb" id="skb"></div><button class="atk" id="bAtk">베기</button><button class="dash" id="bDash">질주</button><button class="ult" id="bUlt">오의</button><button class="usk" id="bQ"></button><button class="usk" id="bE"></button><button class="pz" id="bPause" aria-label="일시정지">❚❚</button><button class="pz qx" id="bQuit" aria-label="나가기">✕</button>
+  <div class="joy" id="joy"><i></i></div></div></div>
+<div class="ov" id="ovL"><div class="box"><h2 id="lT">수련의 순간</h2><p class="mute" id="lS" style="margin:-4px 0 12px"></p><div class="choices" id="lC"></div><div class="row" style="margin-top:12px;justify-content:flex-end" id="lB"></div></div></div>
+<div class="ov" id="ovM"><div class="box"><h2 id="mT"></h2><div id="mB"></div><div class="row" id="mBtn" style="margin-top:14px;justify-content:flex-end"></div></div></div>
+<div id="cut"><div class="band"></div><div class="img" id="cImg"></div><div class="tx"><span id="cSub"></span><b id="cName"></b></div></div>
+<div class="scr" id="scene"><div class="bg" id="sBg"></div><div class="pt" id="sPt"></div><button class="voice" id="sVo">음성 켬</button><button class="skip" id="sSk">넘기기</button>
+ <div class="dlg"><div class="who" id="sWho"></div><div class="jp" id="sJp"></div><div class="tx" id="sTx"></div><div class="hint">▼</div></div></div>
+<div id="toast" role="status"></div>
+<div class="scr" id="bye"><div class="in"><h1>야화<span class="kanji">夜花</span></h1><div class="sub">오늘 밤은 여기까지.</div><button class="red" id="byeBack">다시 출진</button></div></div>
+<script src="pfx.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
