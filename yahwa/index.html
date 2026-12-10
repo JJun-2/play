@@ -387,6 +387,16 @@ img{-webkit-user-drag:none;pointer-events:none}
 #ldW{position:fixed;inset:0;z-index:80;display:none;place-items:center;align-content:center;gap:14px;background:rgba(6,5,10,.82);color:#f0dca8;font:400 18px "Song Myung"}#ldW.on{display:grid}
 #ldW .ring{width:46px;height:46px;border-radius:50%;border:3px solid rgba(217,164,65,.25);border-top-color:#d9a441;animation:spin .9s linear infinite;justify-self:center}@keyframes spin{to{transform:rotate(360deg)}}
 #ovL .ch.kf{outline:2px solid #ffd27a;outline-offset:3px;transform:translateY(-4px)}
+
+.hud .pz.spd{right:110px;width:auto;min-width:44px;padding:0 8px;font:700 15px "Noto Sans KR";color:#f0dca8;display:flex;gap:5px;align-items:center;justify-content:center}
+.hud .pz.spd kbd{font-size:10px;padding:0 3px;border:1px solid #6a5a40;border-radius:3px;opacity:.8}
+.hud .pz.spd.on{color:#ffd27a;border-color:#d9a441;box-shadow:0 0 10px rgba(217,164,65,.4)}
+@media (max-height:520px){.hud .pz.spd{right:96px;zoom:.8}}
+
+/* 알림은 기술 칸과 겹치지 않게 위쪽에 */
+#toast{bottom:auto;top:168px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.6);animation:toastIn .25s}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-8px)}}
+@media (max-height:520px){#toast{top:118px;padding:6px 12px;font-size:13px}}
 </style>
 </head>
 <body>
