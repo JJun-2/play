@@ -868,11 +868,12 @@ const s3Ready=k=>S3[k]&&ready(S3[k].img);
 function s3Dir(a){const s=((Math.round(a/(Math.PI/4))%8)+8)%8;return[[2,0],[3,0],[4,0],[3,1],[2,1],[1,1],[0,0],[1,0]][s]}
 function s3Draw(c,k,anim,u,ang,x,y,scl,flash,tint){const S=S3[k],M=S.m,A=M.anims[anim]||M.anims.idle;const [d,fl]=s3Dir(ang+(S.rev&&S.rev[M.anims[anim]?anim:'idle']?Math.PI:0));const F=A.F,fi=A.loop?Math.floor(((u%1)+1)%1*F)%F:Math.min(F-1,Math.floor(clamp(u,0,1)*F));
  const im=img(S.img),W=M.W,H=M.H,s=S.sc*(scl||1),ry=(A.row+d)*H;c.save();c.translate(x,y);if(fl)c.scale(-1,1);
- if(tint){const tf=tintFrame(S,im,tint,fi*W,ry,W,H);c.drawImage(tf,-W/2*s,-S.fy*s,W*s,H*s);if(flash){c.globalCompositeOperation='lighter';c.globalAlpha*=.6;c.drawImage(tf,-W/2*s,-S.fy*s,W*s,H*s)}}
+ const tf=tint?tintFrame(S,im,tint,fi*W,ry,W,H):null;if(tf){c.drawImage(tf,-W/2*s,-S.fy*s,W*s,H*s);if(flash){c.globalCompositeOperation='lighter';c.globalAlpha*=.6;c.drawImage(tf,-W/2*s,-S.fy*s,W*s,H*s)}}
  else{c.drawImage(im,fi*W,ry,W,H,-W/2*s,-S.fy*s,W*s,H*s);if(flash){c.globalCompositeOperation='lighter';c.globalAlpha*=.6;c.drawImage(im,fi*W,ry,W,H,-W/2*s,-S.fy*s,W*s,H*s)}}c.restore()}
 // 색 바꾼 프레임은 한 번만 그려 두고 다시 쓴다 (매 프레임 필터는 느림)
 let TFN=0;const TFC=new Map();
-function tintFrame(S,im,tint,sx,sy,W,H){const k=S.img+'|'+tint+'|'+sx+'|'+sy;let f=TFC.get(k);if(f)return f;if(TFN>1400){TFC.clear();TFN=0}
+const TFB={f:0,n:0};
+function tintFrame(S,im,tint,sx,sy,W,H){const k=S.img+'|'+tint+'|'+sx+'|'+sy;let f=TFC.get(k);if(f)return f;if(TFB.n>=6)return null;if(!TFB.n++)requestAnimationFrame(()=>{TFB.n=0});if(TFN>1400){let d=0;for(const kk of TFC.keys()){TFC.delete(kk);if(++d>=300)break}TFN-=d}
  f=document.createElement('canvas');f.width=W;f.height=H;const x=f.getContext('2d');x.filter=tint;x.drawImage(im,sx,sy,W,H,0,0,W,H);TFC.set(k,f);TFN++;return f}
 function tintSpr(sp,tint){const m=sp._tc||(sp._tc={});if(m[tint])return m[tint];const f=document.createElement('canvas');f.width=sp.width;f.height=sp.height;const x=f.getContext('2d');x.filter=tint;x.drawImage(sp,0,0);return m[tint]=f}
 // 검사 동작 → 구운 애니 (u 범위)
@@ -1093,7 +1094,7 @@ function msg(t,d=1.6){const e=$('hMsg');e.textContent=t;e.style.opacity=1;G.msgT
 
 /* ---------- 메인 루프 ---------- */
 function loop(now){if(!G||G.over)return;let dt=Math.min(.05,(now-G.last)/1000);G.last=now;
- if(!G.paused&&G.cine>0){G.cine-=dt;pxUpd(dt*.35)}else if(!G.paused){const ts=(G.chal&&G.chal.tspd)||1;if(G.hs>0){G.hs-=dt;dt*=.06}else if(G.sm>0){G.sm-=dt;dt*=.35}const sp=G.tut?1:(META.opt.spd||1),sub=Math.min(sp,2),f=sp/sub;for(let k=0;k<sub&&!G.paused&&!G.over;k++)update(dt*f,dt*f*ts)}draw();requestAnimationFrame(loop)}
+ if(!G.paused&&G.cine>0){G.cine-=dt;pxUpd(dt*.35)}else if(!G.paused){const ts=(G.chal&&G.chal.tspd)||1;if(G.hsCd>0){G.hsCd-=dt;G.hs=0}if(G.hs>0){G.hs-=dt;dt*=.06;if(G.hs<=0)G.hsCd=.4}else if(G.sm>0){G.sm-=dt;dt*=.35}const sp=G.tut?1:(META.opt.spd||1),sub=Math.min(sp,2),f=sp/sub;for(let k=0;k<sub&&!G.paused&&!G.over;k++)update(dt*f,dt*f*ts)}draw();requestAnimationFrame(loop)}
 function update(dt,tdt){G.t+=tdt;const T=G.t;catStep(dt);y7Upd(dt);y8Upd(dt);
  // 입력·이동
  let mx=(KEY.arrowright?1:0)-(KEY.arrowleft?1:0),my=(KEY.arrowdown?1:0)-(KEY.arrowup?1:0);
@@ -1187,7 +1188,7 @@ function hit(e,d,el,dot,kb){if(e.dead)return 0;const s=e.s;let m=1,tag=null;cons
   if(tag){G.reacts++;m*=P.react;G.ult+=.5;sfx('react');if(onScreen(e)&&!META.opt.lowfx)G.eff.push({k:'ring',x:e.x,y:e.y,r:46,t:.3,T:.3,c:{증발:'#ffd0a0',융해:'#bff0ff',과부하:'#ff9a3a',감전:'#fff27a',빙결:'#d8f6ff',쇄빙:'#e0f8ff',확산:'#c8ffe0'}[tag]||'#fff'});if(G.arc==='water'||P.s3_suryu)heal(P.s3_suryu?2:1,1);G.eff.push({k:'stamp',x:e.x,y:e.y-e.r-22,ch:tag,tag,t:.8,T:.8})}}
  if(s.mark)m*=1.25*(P.p_mark20?1.2:1);if(s.wet&&P.p_wet20)m*=1.2;if(e.boss&&P.p_boss20)m*=1.2;if(P.p_lowatk&&G.hp<P.maxhp*.5)m*=1.25;if(G.ultBuff>0)m*=1.3;if(G.dmgM)m*=G.dmgM;
  let crit=false;if(!dot&&R()<P.crit){crit=true;m*=1+P.critdmg;if(P.p_critburn){s.burn=2;e.burnD=d*.2}if((s.bleedN||0)>=5){m*=1+s.bleedN*.3;s.bleedN=0;tag='혈폭'}}
- let v=d*m;if(e.shd>0){const ab=Math.min(e.shd,v*.85);e.shd-=ab;v-=ab;if(e.shd<=0){e.shd=0;sfx('parry');G.eff.push({k:'ring',x:e.x,y:e.y,r:70,t:.35,T:.35,c:'#9ad8ff'})}}e.hp-=v;if(G.dlog)G.dlog[G.dsrc||'?']=(G.dlog[G.dsrc||'?']||0)+v;e.fl=crit?.14:.08;if(crit&&!dot){sfx('crit');if(v>40)G.hs=Math.max(G.hs||0,.022)}if(!dot&&R()<.6&&G.pt.length<600){const ec={fire:'#ff9a3a',water:'#9ad8ff',thunder:'#fff27a',frost:'#d8f6ff',blood:'#ff3050',mark:'#ff6a6a',wind:'#c8ffe0'}[el]||'#ffffff';burst('spark',e.x,e.y,crit?6:2,crit?260:180,.22,crit?4:3,ec)}if(kb&&!e.boss){const dx=e.x-G.px,dy=e.y-G.py,dd=hyp(dx,dy)||1;e.kx+=dx/dd*kb;e.ky+=dy/dd*kb}
+ let v=d*m;if(e.shd>0){const ab=Math.min(e.shd,v*.85);e.shd-=ab;v-=ab;if(e.shd<=0){e.shd=0;sfx('parry');G.eff.push({k:'ring',x:e.x,y:e.y,r:70,t:.35,T:.35,c:'#9ad8ff'})}}e.hp-=v;if(G.dlog)G.dlog[G.dsrc||'?']=(G.dlog[G.dsrc||'?']||0)+v;e.fl=crit?.14:.08;if(crit&&!dot){sfx('crit');if(v>60&&G.t-(G._hsT??-9)>1.2){G._hsT=G.t;G.hs=Math.max(G.hs||0,.02)}}if(!dot&&R()<.6&&G.pt.length<600){const ec={fire:'#ff9a3a',water:'#9ad8ff',thunder:'#fff27a',frost:'#d8f6ff',blood:'#ff3050',mark:'#ff6a6a',wind:'#c8ffe0'}[el]||'#ffffff';burst('spark',e.x,e.y,crit?6:2,crit?260:180,.22,crit?4:3,ec)}if(kb&&!e.boss){const dx=e.x-G.px,dy=e.y-G.py,dd=hyp(dx,dy)||1;e.kx+=dx/dd*kb;e.ky+=dy/dd*kb}
  if(!dot||v>30)addNum(e.x,e.y-e.r,Math.round(v),crit?'#ffd23a':dot?'#ff9a6a':'#fff',crit);
  uqOnHit(e,v,el);if(e.hp<=0)kill(e);return v}
 function boom(x,y,r,d){G.eff.push({k:'boom',x,y,r,t:.35,T:.35,c:'rgba(255,130,50,.8)'});burst('ember',x,y,10,r*3,.5,4,'#ffb060');burst('paper',x,y,5,r*2,.6,4,'#fff');for(const e of near(x,y,r))hit(e,d,null,0,40);sfx('boom')}
@@ -1197,7 +1198,7 @@ function kill(e){if(e.dead)return;e.dead=true;uqOnKill(e);if(S3E[e.type]&&s3Read
  if(e.type==='splitter'&&G.en.length<600)for(let i=0;i<2;i++)spawnE('wisp',e.x+(i?18:-18),e.y+rr(-8,8));
  const cm=1+Math.min(.5,G.combo/400)*(G.arc==='combo'?2:1);
  G.gm.push({x:e.x,y:e.y,v:e.xp*cm,c:e.xp>=20?2:e.xp>=4?1:0});
- if(e.elite){G.sm=Math.max(G.sm||0,.25);sfx('elite');G.shake=Math.max(G.shake,META.opt.shake?8:0);G.eff.push({k:'ring',x:e.x,y:e.y,r:150,t:.45,T:.45,c:'#ffd23a'},{k:'nova',x:e.x,y:e.y,r:120,t:.4,T:.4});G.pk.push({k:'chest',x:e.x,y:e.y});if(R()<.5)G.loot++}
+ if(e.elite){if(G.t-(G._smT??-9)>4){G._smT=G.t;G.sm=Math.max(G.sm||0,.25)}sfx('elite');G.shake=Math.max(G.shake,META.opt.shake?8:0);G.eff.push({k:'ring',x:e.x,y:e.y,r:150,t:.45,T:.45,c:'#ffd23a'},{k:'nova',x:e.x,y:e.y,r:120,t:.4,T:.4});G.pk.push({k:'chest',x:e.x,y:e.y});if(R()<.5)G.loot++}
  else{const r=R();if(r<.007*P.luck)G.pk.push({k:'food',x:e.x,y:e.y});else if(r<.025*P.luck)G.pk.push({k:'coin',x:e.x,y:e.y,v:10});else if(r<.028)G.pk.push({k:pick(['bell','ofuda','clock']),x:e.x,y:e.y})}
  if(P.p_heal2&&R()<.02)heal(3,1);if(P.s3_hyeolwol&&R()<.3)heal(P.maxhp*.01,1);if(P.p_killgold&&R()<.08)G.gold+=1;if(P.s3_hong&&R()<.05)boom(e.x,e.y,60,20*P.might)}
 function bossDown(b){burst('ash',b.x,b.y,60,200,2,9,'#231c1e');burst('ember',b.x,b.y,40,260,1.2,5,b.c);G.bossDone=1;$('hBoss').style.display='none';G.boss=null;G.eff.push({k:'boom',x:b.x,y:b.y,r:260,t:.8,T:.8,c:'#ff3a3a'});growl(40,1.5,.6);sfx('evo');G.shake=20;G.dq.push({t:1,f:()=>bark('bossdown',1)});
