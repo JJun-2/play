@@ -10,8 +10,14 @@ a.g{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var
 a.g:hover,a.g:focus-visible{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .ico{font-size:34px}.g h2{margin:0;font-size:22px}.g p{margin:0;color:var(--mute);font-size:14px;line-height:1.55}.tag{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.tag span{font-size:12px;padding:3px 8px;border-radius:99px;background:#221e2c;color:#cfc4b4}
 footer{text-align:center;color:#6a6474;font-size:12px;padding-bottom:30px}
+#upd{max-width:1000px;margin:0 auto 14px;padding:0 16px}#upd .box{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,var(--card),#0f0d14);padding:14px 18px}
+#upd h3{margin:0 0 8px;font-size:15px;color:var(--gold)}#upd ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}#upd li{font-size:13.5px;color:var(--tx);display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+#upd .d{color:var(--mute);font-size:12px;min-width:44px}#upd .gm{color:#f0dca8;font-weight:700}
+.nw{position:absolute;top:12px;right:12px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#d9a441;color:#1a1204}.nw.old{background:#3a3446;color:#d8d0e6}
+a.g{position:relative}.g .un{margin:0;font-size:12.5px;color:#f0dca8;line-height:1.5}
 </style></head><body>
 <header><h1>심심풀이 게임방</h1><p>누르면 바로 실행돼요. 설치·가입 필요 없음.</p></header>
+<section id="upd"></section>
 <main>
 <a class="g" href="yahwa/"><div class="ico">🌙</div><h2>야화: 귀신 베는 밤</h2><p>다이쇼 시대, 귀신을 베는 검사들의 로그라이크 생존 액션. 60막 · 검사 9명.</p><div class="tag"><span>액션</span><span>로그라이크</span><span>PC·모바일</span></div></a>
 <a class="g" href="blackmoon-keep/"><div class="ico">🏰</div><h2>흑월 성채</h2><p>다크 판타지 핵앤슬래시 RPG. 직업·스킬 트리·장비 수집.</p><div class="tag"><span>RPG</span><span>핵앤슬래시</span></div></a>
@@ -19,6 +25,34 @@ footer{text-align:center;color:#6a6474;font-size:12px;padding-bottom:30px}
 <a class="g" href="legion-td/"><div class="ico">🛡️</div><h2>열 개의 군단</h2><p>열 종족의 타워로 막아 내는 디펜스. 친구와 방 코드로 협동·대전.</p><div class="tag"><span>타워 디펜스</span><span>온라인</span></div></a>
 <a class="g" href="dalgeumeum/"><div class="ico">👹</div><h2>달그믐 마을</h2><p>낮엔 탐험하고 밤엔 도깨비를 막는 카드 디펜스.</p><div class="tag"><span>타워 디펜스</span><span>카드</span></div></a>
 </main>
+<script>
+/* 업데이트 표시: 게임을 올릴 때마다 아래 UPDATES 맨 위에 한 줄만 추가하면 이 화면에 자동 표시됩니다. (date: YYYY-MM-DD) */
+const UPDATES=[
+ {g:'sky-arena',date:'2026-12-20',text:'스토리 모드 10챕터(분기·영웅 성장·별 평가·저장), AI 난이도 선택(쉬움/보통/어려움), 낭떠러지 즉사 → 피해+구조'},
+ {g:'sky-arena',date:'2026-12-20',text:'픽셀 이펙트·BGM 5종·효과음 추가, 볼륨 슬라이더, 등반 각도 제한'},
+ {g:'sky-arena',date:'2026-12-20',text:'맵 불규칙화·바닥 없는 맵·랜덤 시작 위치, 파워 눈금, 지원박스, 15분/서든데스, 스킬 자동 발동, 밸런스 조정'},
+ {g:'yahwa',date:'2026-12-20',text:'v7.3 녹음 효과음·북소리, 기합 음성 기본 끔'},
+ {g:'yahwa',date:'2026-12-20',text:'v7.2 게임 중 멈춤 수정'},
+ {g:'yahwa',date:'2026-12-19',text:'v7.1 달밤 조명·안개 · v7.0 타격감·소리·밸런스·새 적'},
+ {g:'blackmoon-keep',date:'2026-12-10',text:'화면 배율 + 최대화 개선'},
+ {g:'legion-td',date:'2026-12-10',text:'화면 배율 + 최대화 개선'},
+ {g:'dalgeumeum',date:'2026-12-10',text:'화면 배율 + 최대화 개선'}
+];
+(function(){
+ const NAMES={'yahwa':'야화','blackmoon-keep':'흑월 성채','sky-arena':'스카이 아레나','legion-td':'열 개의 군단','dalgeumeum':'달그믐 마을'};
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const days=d=>{const[y,m,dd]=d.split('-').map(Number);return Math.round((today-new Date(y,m-1,dd))/864e5)};
+ const label=d=>{const n=days(d);return n<=0?'오늘':n===1?'어제':n<=7?n+'일 전':d.slice(5).replace('-','/')};
+ const first={};UPDATES.forEach(u=>{if(!first[u.g])first[u.g]=u});
+ document.querySelectorAll('a.g').forEach(a=>{
+  const g=(a.getAttribute('href')||'').replace('/','');const u=first[g];if(!u)return;const n=days(u.date);
+  const b=document.createElement('span');b.className='nw'+(n>7?' old':'');b.textContent=n<=0?'🆕 오늘 업데이트':n<=7?'🔄 '+label(u.date)+' 업데이트':'업데이트 '+label(u.date);a.appendChild(b);
+  const p=document.createElement('p');p.className='un';p.textContent='최근 변경: '+u.text;a.insertBefore(p,a.querySelector('.tag'));
+ });
+ const recent=UPDATES.filter(u=>days(u.date)<=7);const box=document.getElementById('upd');
+ if(recent.length){box.innerHTML='<div class="box"><h3>🆕 최근 업데이트 (7일 이내)</h3><ul>'+recent.map(u=>'<li><span class="d">'+label(u.date)+'</span><span class="gm">'+(NAMES[u.g]||u.g)+'</span><span>'+u.text.replace(/</g,'&lt;')+'</span></li>').join('')+'</ul></div>'}
+})();
+</script>
 <footer>개인이 취미로 만든 게임 모음</footer>
 <script>/* 화면 맞춤: ⛶ 최대화(전체 화면) + ⚙ 화면 배율(자동·직접) — 모든 게임 공용 v3 */
 (function(){if(window.__fsfit)return;window.__fsfit=3;const D=document,H=D.documentElement,KEY='fsfit:'+location.pathname;

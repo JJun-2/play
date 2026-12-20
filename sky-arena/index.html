@@ -43,6 +43,7 @@
     --color-indigo-900: oklch(35.9% 0.144 278.697);
     --color-violet-600: oklch(54.1% 0.281 293.009);
     --color-purple-500: oklch(62.7% 0.265 303.9);
+    --color-fuchsia-300: oklch(83.3% 0.145 321.434);
     --color-fuchsia-400: oklch(74% 0.238 322.16);
     --color-rose-300: oklch(81% 0.117 11.638);
     --color-rose-400: oklch(71.2% 0.194 13.428);
@@ -91,6 +92,7 @@
     --radius-xl: 0.75rem;
     --radius-2xl: 1rem;
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
     --blur-sm: 8px;
     --default-transition-duration: 150ms;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -258,6 +260,9 @@
   }
   .relative {
     position: relative;
+  }
+  .static {
+    position: static;
   }
   .inset-0 {
     inset: 0px;
@@ -1270,6 +1275,9 @@
   .text-emerald-400 {
     color: var(--color-emerald-400);
   }
+  .text-fuchsia-300 {
+    color: var(--color-fuchsia-300);
+  }
   .text-indigo-100 {
     color: var(--color-indigo-100);
   }
@@ -1320,6 +1328,12 @@
   }
   .text-white {
     color: var(--color-white);
+  }
+  .accent-emerald-400 {
+    accent-color: var(--color-emerald-400);
+  }
+  .accent-sky-400 {
+    accent-color: var(--color-sky-400);
   }
   .opacity-0 {
     opacity: 0%;
@@ -1395,6 +1409,10 @@
   .duration-300 {
     --tw-duration: 300ms;
     transition-duration: 300ms;
+  }
+  .ease-in-out {
+    --tw-ease: var(--ease-in-out);
+    transition-timing-function: var(--ease-in-out);
   }
   .ease-out {
     --tw-ease: var(--ease-out);
@@ -1554,6 +1572,9 @@
     }
   }
   @media (width >= 48rem) {
+    .md\:block {
+      display: block;
+    }
     .md\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -2016,8 +2037,13 @@
             <button id="toggleBgmBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-400 flex items-center gap-1">
                 <span>🎵</span><span class="hidden sm:inline">BGM</span> <span id="bgmStateLabel">ON</span>
             </button>
+            <input id="bgmVol" type="range" min="0" max="100" value="70" title="배경음 볼륨" class="w-14 hidden md:block accent-emerald-400">
             <button id="toggleSfxBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-sky-400 flex items-center gap-1">
                 <span>🔊</span><span class="hidden sm:inline">효과음</span> <span id="sfxStateLabel">ON</span>
+            </button>
+            <input id="sfxVol" type="range" min="0" max="100" value="70" title="효과음 볼륨" class="w-14 hidden md:block accent-sky-400">
+            <button id="fxQualityBtn" title="이펙트 품질 (느린 PC는 낮음)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-fuchsia-300 flex items-center gap-1">
+                <span>✨</span><span class="hidden sm:inline">이펙트</span> <span id="fxQualityLabel">높음</span>
             </button>
             <button id="fullscreenBtn" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/50 text-xs font-bold text-indigo-200 flex items-center gap-1">
                 <span>⛶</span><span>전체화면</span>
@@ -2057,9 +2083,14 @@
                     </div>
 
                     <div class="pt-2 border-t border-slate-800 space-y-2">
+                        <button id="openStoryBtn" class="st-btn">📖 스토리 모드 (혼자 즐기는 10챕터 모험)</button>
                         <button id="startPracticeBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-sm game-btn">
                             🤖 AI 연습 대전 (혼자 바로 테스트)
                         </button>
+                        <div id="aiLevelRow" class="flex items-center gap-1.5 text-[11px] text-slate-400">
+                            <span class="font-bold">AI 난이도</span>
+                            <button data-ai="easy" class="ai-lv">쉬움</button><button data-ai="normal" class="ai-lv">보통</button><button data-ai="hard" class="ai-lv">어려움</button>
+                        </div>
                         <button id="startLocal2PBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-black text-sm game-btn">
                             👥 같은 기기 2인 대전 (1P vs 2P)
                         </button>
@@ -2223,6 +2254,8 @@
         </section>
 
         <!-- VIEW 3: BATTLE ARENA -->
+        <section id="storyView" class="hidden flex-1 flex flex-col"></section>
+
         <section id="battleView" class="hidden flex-1 flex flex-col gap-2.5">
             <!-- Battle Top HUD -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl px-3 sm:px-4 py-2 grid grid-cols-3 items-center gap-2">
@@ -3434,6 +3467,14 @@
         // 2. AUDIO SYSTEM (BGM & SFX VIA TONE.JS)
         // ==========================================
         let bgmEnabled = true;
+        // ===== AI 난이도 (쉬움/보통/어려움) =====
+        const AI_LV = {
+            easy:   { name: '쉬움',   ang: 14, pow: 0.16, wind: 0,   wild: 0.45, wildErr: 0.35, ult: 0.35, skill: 0.5, chase: 0.5 },
+            normal: { name: '보통',   ang: 9,  pow: 0.09, wind: 0.5, wild: 0.22, wildErr: 0.25, ult: 0.65, skill: 0.8, chase: 0.65 },
+            hard:   { name: '어려움', ang: 7,  pow: 0.03, wind: 1,   wild: 0,    wildErr: 0,    ult: 1,    skill: 1,   chase: 0.7 }
+        };
+        let aiLevel = 'normal';
+        try { const sv = localStorage.getItem('sa_ai'); if (sv && AI_LV[sv]) aiLevel = sv; } catch (e) {}
         let sfxEnabled = true;
         let audioStarted = false;
         let bgmLoop = null;
@@ -3448,33 +3489,68 @@
             } catch (e) {}
         }
 
+        // ----- 볼륨 버스 (BGM / 효과음 따로) -----
+        let bgmVol = 70, sfxVol = 70, busBgm = null, busSfx = null, suddenOn = false;
+        try { bgmVol = Number(localStorage.getItem('sa_bgmvol') ?? 70); sfxVol = Number(localStorage.getItem('sa_sfxvol') ?? 70); } catch (e) {}
+        const volDb = (v) => v <= 0 ? -100 : 20 * Math.log10(Math.max(0.0001, v / 100)) + 3;
+        function ensureBuses() {
+            if (busBgm) return;
+            busBgm = new Tone.Volume(volDb(bgmVol)).toDestination();
+            busSfx = new Tone.Volume(volDb(sfxVol)).toDestination();
+        }
+        // ----- 분위기별 BGM: 패드 + 베이스 + 아르페지오 + 드럼(전투/클라이맥스/서든데스) -----
+        const BGM_MOODS = {
+            lobby:   { bpm: 84,  drums: 0, arp: 2, chords: [['C2', 'E4', 'G4', 'C5'], ['A1', 'C4', 'E4', 'A4'], ['F1', 'A3', 'C4', 'F4'], ['G1', 'B3', 'D4', 'G4']] },
+            waiting: { bpm: 92,  drums: 0, arp: 1, chords: [['D2', 'F4', 'A4', 'D5'], ['Bb1', 'D4', 'F4', 'Bb4'], ['F2', 'A3', 'C4', 'F4'], ['C2', 'E4', 'G4', 'C5']] },
+            battle:  { bpm: 108, drums: 1, arp: 1, chords: [['E2', 'G3', 'B3', 'E4'], ['C2', 'E3', 'G3', 'C4'], ['G1', 'B3', 'D4', 'G4'], ['D2', 'F#3', 'A3', 'D4']] },
+            climax:  { bpm: 126, drums: 2, arp: 1, chords: [['A1', 'C4', 'E4', 'A4'], ['F1', 'A3', 'C4', 'F4'], ['C2', 'E4', 'G4', 'C5'], ['E2', 'G#3', 'B3', 'E4']] },
+            sudden:  { bpm: 140, drums: 3, arp: 1, chords: [['D2', 'F4', 'A4', 'D5'], ['Bb1', 'D4', 'F4', 'Bb4'], ['G1', 'Bb3', 'D4', 'G4'], ['A1', 'C#4', 'E4', 'A4']] }
+        };
+        let bgmStep = 0, bgmKit = null;
         function startBgmLoop() {
             if (bgmLoop) return;
-            const synth = new Tone.PolySynth(Tone.Synth, {
-                oscillator: { type: 'triangle' },
-                envelope: { attack: 0.04, decay: 0.2, sustain: 0.15, release: 0.4 },
-                volume: -18
-            }).toDestination();
-
-            const patterns = {
-                lobby: ['C4', 'E4', 'G4', 'B4', 'A4', 'G4', 'E4', 'D4'],
-                waiting: ['D4', 'F4', 'A4', 'C5', 'Bb4', 'A4', 'G4', 'E4'],
-                battle: ['E3', 'G3', 'B3', 'E4', 'D4', 'B3', 'A3', 'G3'],
-                climax: ['A3', 'C4', 'E4', 'A4', 'G#4', 'E4', 'F4', 'D4']
+            ensureBuses();
+            const lp = new Tone.Filter(1500, 'lowpass').connect(busBgm);
+            const hp = new Tone.Filter(7000, 'highpass').connect(busBgm);
+            const bp = new Tone.Filter(1800, 'bandpass').connect(busBgm);
+            bgmKit = {
+                pad: new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.5, decay: 0.4, sustain: 0.6, release: 1.4 }, volume: -25 }).connect(lp),
+                bass: new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.01, decay: 0.18, sustain: 0.3, release: 0.12 }, volume: -22 }).connect(new Tone.Filter(520, 'lowpass').connect(busBgm)),
+                arp: new Tone.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: 0.01, decay: 0.16, sustain: 0.05, release: 0.25 }, volume: -19 }).connect(busBgm),
+                kick: new Tone.MembraneSynth({ pitchDecay: 0.04, octaves: 6, envelope: { attack: 0.001, decay: 0.28, sustain: 0, release: 0.1 }, volume: -15 }).connect(busBgm),
+                hat: new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.045, sustain: 0 }, volume: -31 }).connect(hp),
+                snare: new Tone.NoiseSynth({ noise: { type: 'pink' }, envelope: { attack: 0.001, decay: 0.14, sustain: 0 }, volume: -24 }).connect(bp),
+                alarm: new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.005, decay: 0.1, sustain: 0, release: 0.05 }, volume: -27 }).connect(busBgm)
             };
-            let step = 0;
+            const ARP = [0, 1, 2, 3, 2, 1, 2, 1];
+            Tone.Transport.bpm.value = (BGM_MOODS[currentBgmMood] || BGM_MOODS.lobby).bpm;
             bgmLoop = new Tone.Loop((time) => {
-                if (!bgmEnabled) return;
-                const notes = patterns[currentBgmMood] || patterns.lobby;
-                const note = notes[step % notes.length];
-                synth.triggerAttackRelease(note, '8n', time);
-                step++;
-            }, '4n').start(0);
+                if (!bgmEnabled || bgmVol <= 0) { bgmStep++; return; }
+                const M = BGM_MOODS[currentBgmMood] || BGM_MOODS.lobby, K = bgmKit;
+                const pos = bgmStep % 8, ch = M.chords[Math.floor(bgmStep / 8) % M.chords.length];
+                if (pos === 0) K.pad.triggerAttackRelease([ch[1], ch[2], ch[3]], '1m', time);
+                // 베이스: 로비/대기는 마디 첫 박만, 전투 이상은 리듬 있게
+                if (M.drums === 0) { if (pos === 0 || pos === 4) K.bass.triggerAttackRelease(ch[0], '4n', time); }
+                else if (pos === 0 || pos === 3 || pos === 4 || (M.drums >= 2 && (pos === 6 || pos === 7))) K.bass.triggerAttackRelease(ch[0], '8n', time);
+                // 아르페지오
+                if (pos % M.arp === 0) K.arp.triggerAttackRelease(ch[1 + (ARP[pos] % 3)] , '8n', time, pos === 0 ? 0.9 : 0.55);
+                // 드럼
+                if (M.drums >= 1) {
+                    if (pos === 0 || pos === 4 || (M.drums >= 2 && (pos === 2 || pos === 6))) K.kick.triggerAttackRelease('C1', '8n', time);
+                    if (M.drums >= 2 && (pos === 2 || pos === 6)) K.snare.triggerAttackRelease('16n', time);
+                    if (pos % 2 === 1 || M.drums >= 3) K.hat.triggerAttackRelease('32n', time);
+                }
+                if (M.drums >= 3 && (pos === 0 || pos === 4)) K.alarm.triggerAttackRelease(pos === 0 ? 'A5' : 'D#5', '16n', time);
+                bgmStep++;
+            }, '8n').start(0);
             Tone.Transport.start();
         }
 
         function setBgmMood(mood) {
+            if (suddenOn && mood !== 'lobby' && mood !== 'waiting') mood = 'sudden';
+            if (mood === currentBgmMood) return;
             currentBgmMood = mood;
+            try { if (audioStarted && BGM_MOODS[mood]) Tone.Transport.bpm.rampTo(BGM_MOODS[mood].bpm, 1.5); } catch (e) {}
         }
 
         // 효과음: 악기를 한 번만 만들어 재사용 (예전엔 소리마다 새로 만들어 쌓였음)
@@ -3482,7 +3558,7 @@
         const sfxLast = {};
         function getKit() {
             if (sfxKit) return sfxKit;
-            const lim = new Tone.Limiter(-4).toDestination();
+            ensureBuses(); const lim = new Tone.Limiter(-4).connect(busSfx);
             const lp = new Tone.Filter(2600, 'lowpass').connect(lim);
             sfxKit = {
                 lead: new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'square' }, envelope: { attack: 0.004, decay: 0.12, sustain: 0, release: 0.08 }, volume: -20 }).connect(lim),
@@ -3500,7 +3576,7 @@
             ensureAudio();
             try {
                 const nowMs = performance.now();
-                if (sfxLast[type] && nowMs - sfxLast[type] < (type === 'explosion' ? 35 : 25)) return;
+                if (sfxLast[type] && nowMs - sfxLast[type] < (type === 'explosion' ? 35 : type === 'step' ? 120 : type === 'tick' ? 400 : type === 'type' ? 40 : 25)) return;
                 sfxLast[type] = nowMs;
                 if (typeof Tone === 'undefined') return;
                 const k = getKit(), t0 = Tone.now() + 0.005;
@@ -3528,6 +3604,15 @@
                 else if (type === 'win') { ['C5', 'E5', 'G5', 'C6', 'G5', 'C6'].forEach((n, i) => k.bell.triggerAttackRelease(n, '8n', t0 + i * 0.14)); }
                 else if (type === 'lose') { ['E4', 'D4', 'C4', 'A3'].forEach((n, i) => k.saw.triggerAttackRelease(n, '8n', t0 + i * 0.2)); }
                 else if (type === 'death') { k.boom.triggerAttackRelease('C0', '2n', t0); k.noise.triggerAttackRelease('2n', t0); }
+                else if (type === 'type') { k.lead.triggerAttackRelease(['A5', 'C6', 'E6'][Math.floor(Math.random() * 3)], '128n', t0, 0.35); }
+                else if (type === 'step') { k.boom.triggerAttackRelease('A1', '64n', t0, 0.22); k.noise.triggerAttackRelease('64n', t0, 0.25); }
+                else if (type === 'land') { k.boom.triggerAttackRelease('E1', '16n', t0, 0.6); k.noise.triggerAttackRelease('32n', t0, 0.5); }
+                else if (type === 'crate_drop') { ['A6', 'F6', 'D6', 'A5', 'F5', 'D5'].forEach((n, i) => k.lead.triggerAttackRelease(n, '64n', t0 + i * 0.07)); k.boom.triggerAttackRelease('C1', '8n', t0 + 0.5); }
+                else if (type === 'crate_boom') { k.noise.triggerAttackRelease('4n', t0); k.boom.triggerAttackRelease('C1', '4n', t0); k.bell.triggerAttackRelease('A6', '16n', t0 + 0.02); }
+                else if (type === 'skill') { ['E5', 'A5', 'C#6', 'E6'].forEach((n, i) => k.saw.triggerAttackRelease(n, '32n', t0 + i * 0.04)); k.bell.triggerAttackRelease('A6', '8n', t0 + 0.18); k.hiss.triggerAttackRelease('16n', t0); }
+                else if (type === 'tick') { k.lead.triggerAttackRelease('E6', '64n', t0); }
+                else if (type === 'turn') { k.bell.triggerAttackRelease('E5', '16n', t0); k.bell.triggerAttackRelease('B5', '16n', t0 + 0.09); }
+                else if (type === 'sudden') { [0, 0.3, 0.6].forEach(d => { k.saw.triggerAttackRelease('A4', '8n', t0 + d); k.saw.triggerAttackRelease('D#5', '8n', t0 + d + 0.15); }); k.boom.triggerAttackRelease('A0', '4n', t0); }
             } catch (e) {}
         }
 
@@ -3537,6 +3622,13 @@
             document.getElementById('bgmStateLabel').textContent = bgmEnabled ? 'ON' : 'OFF';
         });
 
+        {
+            const bv = document.getElementById('bgmVol'), sv = document.getElementById('sfxVol');
+            bv.value = bgmVol; sv.value = sfxVol;
+            bv.addEventListener('input', () => { bgmVol = Number(bv.value); if (busBgm) busBgm.volume.value = volDb(bgmVol); try { localStorage.setItem('sa_bgmvol', bgmVol); } catch (e) {} ensureAudio(); });
+            sv.addEventListener('input', () => { sfxVol = Number(sv.value); if (busSfx) busSfx.volume.value = volDb(sfxVol); try { localStorage.setItem('sa_sfxvol', sfxVol); } catch (e) {} });
+            sv.addEventListener('change', () => playSound('click'));
+        }
         document.getElementById('toggleSfxBtn').addEventListener('click', () => {
             ensureAudio();
             sfxEnabled = !sfxEnabled;
@@ -3729,11 +3821,11 @@
         }
 
         function switchView(viewId) {
-            ['lobbyView', 'waitingRoomView', 'battleView'].forEach(id => {
+            ['lobbyView', 'waitingRoomView', 'battleView', 'storyView'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
             });
             document.getElementById(viewId).classList.remove('hidden');
-            if (viewId === 'lobbyView') setBgmMood('lobby');
+            if (viewId === 'lobbyView' || viewId === 'storyView') setBgmMood('lobby');
             else if (viewId === 'waitingRoomView') setBgmMood('waiting');
             else if (viewId === 'battleView') setBgmMood('battle');
         }
@@ -3863,10 +3955,21 @@
             }
         });
 
+        // AI 난이도 선택
+        (function () {
+            const st = document.createElement('style');
+            st.textContent = '.ai-lv{padding:3px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;color:#cbd5e1;font-weight:800;font-size:11px}.ai-lv.on{background:#10b981;color:#022c22;border-color:#34d399}';
+            document.head.appendChild(st);
+            const paint = () => document.querySelectorAll('.ai-lv').forEach(b => b.classList.toggle('on', b.dataset.ai === aiLevel));
+            document.querySelectorAll('.ai-lv').forEach(b => b.addEventListener('click', () => { aiLevel = b.dataset.ai; try { localStorage.setItem('sa_ai', aiLevel); } catch (e) {} paint(); playSound('click'); }));
+            paint();
+        })();
+
         // Start AI Practice Mode
         document.getElementById('startPracticeBtn').addEventListener('click', () => {
             ensureAudio();
             playSound('click');
+            if (typeof storyCtx !== 'undefined') storyCtx = null;
             isPracticeMode = true;
             isLocal2PMode = false;
             isLanP2PMode = false;
@@ -4885,8 +4988,8 @@
                 zones: built.zones || [],
                 crateTaken: [],
                 crateEx: 0,
-                p1: { unitId: p1RealId, hp: u1.hp, maxHp: u1.hp, sp: 0, x: p1X, y: p1Y, angle: 45, power: 60, facing: p2X >= p1X ? 1 : -1, fuel: FUEL_MAX, shield: 0, usedItems: [] },
-                p2: { unitId: p2RealId, hp: u2.hp, maxHp: u2.hp, sp: 0, x: p2X, y: p2Y, angle: 45, power: 60, facing: p2X >= p1X ? -1 : 1, fuel: FUEL_MAX, shield: 0, usedItems: [] }
+                p1: { unitId: p1RealId, hp: Math.round(u1.hp * sMul('hpMul1')), maxHp: Math.round(u1.hp * sMul('hpMul1')), sp: 0, x: p1X, y: p1Y, angle: 45, power: 60, facing: p2X >= p1X ? 1 : -1, fuel: FUEL_MAX, shield: 0, usedItems: [] },
+                p2: { unitId: p2RealId, hp: Math.round(u2.hp * sMul('hpMul2')), maxHp: Math.round(u2.hp * sMul('hpMul2')), sp: 0, x: p2X, y: p2Y, angle: 45, power: 60, facing: p2X >= p1X ? -1 : 1, fuel: FUEL_MAX, shield: 0, usedItems: [] }
             };
 
             await mutateRoom({
@@ -4958,7 +5061,7 @@
             battle.camX = Math.max(0, Math.min(W - VIEW_WW, battle[getMySide()].x - VIEW_WW / 2));
             battle.camY = Math.max(-140, Math.min(H - VIEW_HH, battle[getMySide()].y - VIEW_HH * 0.65));
             battle.timedOut = false; battle.timeoutDone = false; battle.suddenShown = false; battle.warn5 = false; battle.warn1 = false;
-            powerCaps.p1 = battle.p1.power || 60; powerCaps.p2 = battle.p2.power || 60; lastShotPower = null;
+            powerCaps.p1 = battle.p1.power || 60; powerCaps.p2 = battle.p2.power || 60; lastShotPower = null; suddenOn = false; battle._tickSec = 0; setBgmMood('battle');
             switchView('battleView');
             renderBattleItemSlots();
             updateBattleHUD();
@@ -4992,6 +5095,13 @@
             document.getElementById('hudP2SpBar').style.width = `${ultProgress(p2)}%`;
 
             if (p1.hp / p1.maxHp <= 0.35 || p2.hp / p2.maxHp <= 0.35) setBgmMood('climax');
+            try {
+                const me = battle[getMySide()], vg = document.getElementById('lowHpVig');
+                if (vg) vg.classList.toggle('on', !!(battle.active && me && me.hp > 0 && me.hp / me.maxHp <= 0.3));
+                const tk = battle.turnCount + battle.turn;
+                if (battle._turnKey !== tk) { battle._turnKey = tk; if (battle.turn === getMySide() && battle.turnCount > 1) playSound('turn'); }
+                storyHud();
+            } catch (e) {}
 
             const turnOwnerName = battle.turn === 'p1' ? '1P의 턴' : '2P의 턴';
             document.getElementById('hudTurnBanner').textContent = `T${battle.turnCount} · ${turnOwnerName}`;
@@ -5134,6 +5244,8 @@
             if (left <= 60000 && !battle.warn1) { battle.warn1 = true; showBattleToast('⏱ 종료 1분 전!'); }
             // 서든 데스: 시작 8분부터 15분까지 수면이 서서히 차오름
             const elapsed = Date.now() - battle.startedAt;
+            if (elapsed >= SUDDEN_AT && !suddenOn) { suddenOn = true; setBgmMood('sudden'); playSound('sudden'); showBattleToast('⚠️ 서든 데스! 수면이 차오릅니다'); }
+            if (left <= 10000 && left > 0 && Math.ceil(left / 1000) !== battle._tickSec) { battle._tickSec = Math.ceil(left / 1000); playSound('tick'); }
             const baseHazard = H - 28;
             if (elapsed >= SUDDEN_AT) {
                 battle.hazardY = baseHazard - Math.min(baseHazard - 240, ((elapsed - SUDDEN_AT) / (TIME_LIMIT_MS - SUDDEN_AT)) * (baseHazard - 240));
@@ -5151,6 +5263,96 @@
                 showVictory();
             }
         }
+
+
+        // ==========================================
+        // 픽셀 이펙트 (pixelfx 방식: 팔레트 램프 + 4x4 베이어 디더 + 가산 글로우)
+        // ==========================================
+        let fxQuality = 'high';
+        try { fxQuality = localStorage.getItem('sa_fxq') || 'high'; } catch (e) {}
+        const hex2rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+        const PX_PAL = {
+            fire: ['#1a0b0b', '#6b1a0a', '#c2410c', '#f97316', '#fbbf24', '#fff7c2'],
+            ice: ['#0b1d3a', '#1d4e89', '#38a3d8', '#7dd3fc', '#d9f4ff', '#ffffff'],
+            electric: ['#1b1040', '#4c2a9c', '#7c5cff', '#38bdf8', '#fde047', '#ffffff'],
+            holy: ['#3b2a05', '#a16207', '#facc15', '#fde68a', '#fffbe6', '#ffffff'],
+            poison: ['#0a2a14', '#15803d', '#4ade80', '#a3e635', '#ecfccb', '#ffffff'],
+            arcane: ['#2a0a3f', '#6b21a8', '#a855f7', '#e879f9', '#fbcfe8', '#ffffff']
+        };
+        const PX_RGB = {}; Object.keys(PX_PAL).forEach(k => PX_RGB[k] = PX_PAL[k].map(hex2rgb));
+        function palForColor(hex) {
+            try {
+                const [r, g, b] = hex2rgb(hex), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+                if (d < 28) return 'holy';
+                let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+                if (h < 48 || h >= 340) return 'fire';
+                if (h < 68) return 'holy';
+                if (h < 170) return 'poison';
+                if (h < 250) return 'ice';
+                if (h < 285) return 'electric';
+                return 'arcane';
+            } catch (e) { return 'fire'; }
+        }
+        const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
+        function pxHash(x, y, sd) { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(sd, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+        function pxNoise(x, y, sd) {
+            const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+            const a = pxHash(xi, yi, sd), b = pxHash(xi + 1, yi, sd), c = pxHash(xi, yi + 1, sd), d = pxHash(xi + 1, yi + 1, sd);
+            return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+        }
+        const PX_S = 3;   // 픽셀 한 칸 = 월드 3px
+        function spawnPx(kind, x, y, R, pal, dur) {
+            if (fxQuality === 'low' || !battle) return;
+            const list = battle.pxfx || (battle.pxfx = []);
+            if (list.length > 9) list.shift();
+            R = Math.max(10, Math.min(190, R));
+            list.push({ kind, x, y, R, pal: PX_PAL[pal] ? pal : 'fire', t: 0, dur: dur || (24 + R * 0.2), seed: (Math.random() * 997) | 0, cv: null, img: null });
+        }
+        function drawPx(ctx) {
+            if (!battle.pxfx || !battle.pxfx.length) return;
+            battle.pxfx = battle.pxfx.filter(f => {
+                f.t += 1 / f.dur; const t = f.t; if (t >= 1) return false;
+                const rp = f.R / PX_S, n = Math.ceil(rp * 1.35) * 2, c = n / 2, ramp = PX_RGB[f.pal], L = ramp.length;
+                if (!f.cv) { f.cv = document.createElement('canvas'); f.cv.width = f.cv.height = n; f.img = f.cv.getContext('2d').createImageData(n, n); }
+                const data = f.img.data, e = 1 - Math.pow(1 - t, 2.2), rad = rp * (0.3 + 0.7 * e), life = 1 - t, rise = t * rp * 0.28;
+                const fade = t > 0.62 ? Math.max(0, (1 - t) / 0.38) : 1;
+                for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+                    const dx = i - c + 0.5, dy = j - c + 0.5 + rise, o = (j * n + i) * 4;
+                    const d = Math.hypot(dx, dy * 1.08) / rad;
+                    const nz = pxNoise(dx * 0.2, dy * 0.2 - t * 2.6, f.seed) * 0.7 + pxNoise(dx * 0.5, dy * 0.5, f.seed + 7) * 0.3;
+                    let v = (1 - d) * 1.25 + (nz - 0.5) * 0.95;
+                    const bay = BAYER4[(j & 3) * 4 + (i & 3)];
+                    if (v <= 0.04 || bay > fade * 1.02) { data[o + 3] = 0; continue; }
+                    if (v < 0.14 && bay > v * 7) { data[o + 3] = 0; continue; }
+                    const heat = v * (0.3 + 0.7 * life) + (t < 0.14 ? 0.35 : 0);
+                    const lvl = Math.max(0, Math.min(L - 1, Math.round(heat * (L - 1) + (bay - 0.5) * 0.9)));
+                    const col = ramp[lvl]; data[o] = col[0]; data[o + 1] = col[1]; data[o + 2] = col[2]; data[o + 3] = 255;
+                }
+                f.cv.getContext('2d').putImageData(f.img, 0, 0);
+                const prev = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(f.cv, f.x - c * PX_S, f.y - c * PX_S, n * PX_S, n * PX_S);
+                ctx.imageSmoothingEnabled = prev;
+                // 가산 글로우(빛 버퍼)
+                const gr = f.R * (1.1 + 0.9 * e), g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, gr), gc = PX_PAL[f.pal][3];
+                g.addColorStop(0, gc); g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 * life * life * (t < 0.14 ? 1.5 : 1); ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(f.x, f.y, gr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                return true;
+            });
+        }
+        {
+            const btn = document.getElementById('fxQualityBtn'), lb = document.getElementById('fxQualityLabel');
+            const paint = () => { lb.textContent = fxQuality === 'low' ? '낮음' : '높음'; };
+            paint();
+            btn.addEventListener('click', () => { fxQuality = fxQuality === 'low' ? 'high' : 'low'; try { localStorage.setItem('sa_fxq', fxQuality); } catch (e) {} paint(); playSound('click'); });
+        }
+        // 저체력 붉은 테두리 맥동
+        (function () {
+            const st = document.createElement('style');
+            st.textContent = '@keyframes saLow{0%,100%{opacity:.25}50%{opacity:.9}}#lowHpVig{position:fixed;inset:0;pointer-events:none;z-index:25;box-shadow:inset 0 0 130px 20px rgba(220,38,38,.7);opacity:0;transition:opacity .4s}#lowHpVig.on{animation:saLow 1.1s ease-in-out infinite}';
+            document.head.appendChild(st);
+            const d = document.createElement('div'); d.id = 'lowHpVig'; document.body.appendChild(d);
+        })();
 
         // ===== 지원 상자: 시작 후 5분마다 투하 → 착지 후 1분 뒤 폭발(주변 약한 피해, 체력 1은 남김) =====
         const CRATE_INTERVAL = 300000, CRATE_FUSE = 60000, CRATE_FALL = 2200, CRATE_RADIUS = 130, CRATE_MAXDMG = 60;
@@ -5172,7 +5374,7 @@
         function explodeCrate(c) {
             c.boom = true;
             battle.crateEx = Math.max(battle.crateEx, c.k);
-            playSound('explosion');
+            playSound('crate_boom'); spawnPx('boom', c.x, c.y, 92, 'fire');
             battle.shakeTimer = 10; battle.shakeIntensity = 5;
             battle.shockwaves.push({ x: c.x, y: c.y, r: 6, maxR: CRATE_RADIUS * 1.2, alpha: 0.9, color: '#fb923c' });
             for (let i = 0; i < 26; i++) {
@@ -5200,6 +5402,7 @@
         }
         function applyFall(side, oldY, newY) {
             const drop = newY - oldY;
+            if (drop > 24) playSound('land');
             if (drop <= 60 || newY >= battle.hazardY) return 0;
             const u = battle[side];
             const dmg = Math.min(90, Math.round((drop - 60) * 0.22));
@@ -5226,6 +5429,7 @@
             }
             battle.crates.forEach(c => {
                 c.y = crateYAt(c.x) - 14;
+                if (!c.snd && now >= c.dropAt && now < c.dropAt + CRATE_FALL) { c.snd = 1; playSound('crate_drop'); }
                 if (!c.taken && !c.boom && now >= c.dropAt + CRATE_FALL + CRATE_FUSE) explodeCrate(c);
             });
         }
@@ -5386,7 +5590,7 @@
                 if (!c.taken && !c.boom && nowT >= c.dropAt + CRATE_FALL && Math.abs(p.x - c.x) < 28 && Math.abs(p.y - c.y) < 60) {
                     c.taken = true;
                     if (!battle.crateTaken.includes(c.k)) battle.crateTaken.push(c.k);
-                    playSound('heal');
+                    playSound('heal'); spawnPx('boom', p.x, p.y - 24, 46, 'holy');
                     p.hp = Math.min(p.maxHp, p.hp + 250);
                     p.sp = Math.min(100, p.sp + 40);
                     if (p === battle[myStatSide() || 'p1'] && !isLocal2PMode) statCount('crates', 'crate');
@@ -5395,6 +5599,12 @@
             });
         }
 
+        // 도보 등반 한계각: 느리고 무거운 유닛 35°, 보통 40°, 빠른 유닛 45° (그 이상은 벽 → 점프/대시/비행 특기로 넘어야 함)
+        function climbAngleOf(unitId) {
+            const sp = (UNITS_MAP[unitId] || {}).speed || 3;
+            return sp < 3 ? 35 : sp < 3.6 ? 40 : 45;
+        }
+        let lastSteepToast = 0;
         function moveUnit(side, dir) {
             const p = battle[side];
             const u = UNITS_MAP[p.unitId];
@@ -5404,12 +5614,14 @@
 
             const step = u.speed * (mp.friction || 1.0) * 1.7;
             const nextX = Math.max(25, Math.min(W - 25, p.x + dir * step));
-            const nextY = standY(nextX, p.y, 28);
-            if (nextY - p.y < -28) return; // Too steep cliff
+            const maxRise = Math.max(2, step * Math.tan(climbAngleOf(p.unitId) * Math.PI / 180));
+            const nextY = standY(nextX, p.y, maxRise);
+            if (nextY - p.y < -maxRise - 0.01) return;
             const dy = nextY - p.y;
+            if (dy < -maxRise) return;
 
             const windAssist = (dir === Math.sign(battle.wind) && battle.wind !== 0) ? 0.75 : (dir === -Math.sign(battle.wind) && battle.wind !== 0) ? 1.35 : 1.0;
-            const slope = dy < 0 ? Math.min(2.6, 1 + (-dy / step) * 0.9) : Math.max(0.75, 1 - (dy / step) * 0.12);
+            const slope = dy < 0 ? Math.min(3.2, 1 + (-dy / step) * 1.4) : Math.max(0.75, 1 - (dy / step) * 0.12);
             let cost = 2.6 * moveCostOf(mp) * slope * windAssist * (WEATHER_MOVE[battle.weather] || 1);
             if (p.unitId === 'mech_zero') cost *= 0.7;
             p.fuel = Math.max(0, p.fuel - cost);
@@ -5417,6 +5629,7 @@
             const oldY = p.y;
             p.x = nextX;
             p.y = nextY;
+            playSound('step');
             applyFall(side, oldY, nextY);
             pickupCrates(p);
             updateBattleHUD();
@@ -5554,6 +5767,7 @@
             for (let i = 0; i < 32; i++) { const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3.2; battle.particles.push({ x: p.x, y: p.y - 20, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.6, color, size: 2 + Math.random() * 3, life: 34 + Math.random() * 20 }); }
             for (let i = 0; i < 16; i++) battle.particles.push({ x: p.x + (Math.random() - 0.5) * 26, y: p.y - 4 - Math.random() * 10, vx: (Math.random() - 0.5) * 0.5, vy: -3.2 - Math.random() * 3, color: '#ffffff', size: 2 + Math.random() * 2, life: 40 + Math.random() * 18 });
             addFloatingText(p.x, p.y - 100, '✨ 스킬 발동!', color, 19);
+            playSound('skill'); spawnPx('boom', p.x, p.y - 20, 56, palForColor(color));
         }
         async function broadcastFx(side, text, color, kind) {
             showFx(side, text, color, kind);
@@ -5835,6 +6049,7 @@
                 const d1 = battle.p1.hp <= 0, d2 = battle.p2.hp <= 0;
                 result = (d1 && d2) ? 'draw' : d2 ? 'p1' : 'p2';
             }
+            if (storyCtx) { storyBattleEnd(battle.storyForce || result); return; }
             if (!isLocal2PMode && battle.turnCount >= 4) {
                 const won = result === getMySide();
                 const gain = isPracticeMode ? (won ? 40 : 10) : (won ? 150 : 50);
@@ -5956,6 +6171,8 @@
             battle.shakeTimer = proj.ult ? 16 : 9;
             battle.shakeIntensity = proj.ult ? 9 : 4.5;
             battle.shockwaves.push({ x, y, r: 6, maxR: radius * 1.45, alpha: 0.95, color: proj.ult ? '#fde047' : (attUnit.color || '#38bdf8') });
+            spawnPx('boom', x, y, radius * (proj.sub ? 0.8 : 1.15), palForColor(attUnit.color || '#f97316'));
+            if (proj.ult) spawnPx('boom', x, y, radius * 1.7, 'fire');
             if (proj.ult) {
                 ultFlashDom();
                 ['#f97316', '#ef4444', '#ffffff'].forEach((c, k) => battle.shockwaves.push({ x, y, r: 4 + k * 10, maxR: radius * (2.1 + k * 0.7), alpha: 0.9, color: c }));
@@ -6053,6 +6270,7 @@
                     if (battle.weather === '⚡ 번개 구름') dmg *= 1.15;
                     dmg *= defMultOf(target.unitId);
                     dmg *= 0.9;   // 전체 피해량 -10%
+                    dmg = storyDmg(proj.side, targetSide, dmg);
                     if (targetSide !== proj.side) {
                         if (proj.direct) { dmg *= 1.2; addFloatingText(target.x, target.y - 96, '🎯 직격 +20%', '#f9a8d4', 15); }
                         const cb = attacker.combo || 0;
@@ -6072,11 +6290,12 @@
                     const finalDmg = Math.round(dmg);
                     target.hp = Math.max(0, target.hp - finalDmg);
                     vfx[targetSide].hit = performance.now();
+                    spawnPx('boom', target.x, target.y - 22, 18 + Math.min(34, finalDmg * 0.06), 'fire', 18);
                     if (targetSide !== proj.side && proj.side === myStatSide()) statDamage(finalDmg);
                     playSound(finalDmg >= target.maxHp * 0.18 ? 'crit' : 'hit');
                     if (finalDmg >= target.maxHp * 0.15) { edgeFlash(targetSide === getMySide() ? 'rgba(239,68,68,0.75)' : 'rgba(253,224,71,0.55)'); battle.shakeTimer = Math.max(battle.shakeTimer, 10); battle.shakeIntensity = Math.max(battle.shakeIntensity, 7); }
                     if (target.hp <= 0) {
-                        playSound('death');
+                        playSound('death'); spawnPx('boom', target.x, target.y - 20, 120, 'fire');
                         ['#ef4444', '#f97316', '#fff'].forEach((c, k) => battle.shockwaves.push({ x: target.x, y: target.y - 20, r: 4 + k * 8, maxR: 90 + k * 40, alpha: 0.95, color: c }));
                         for (let i = 0; i < 50; i++) { const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 8; battle.particles.push({ x: target.x, y: target.y - 20, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, color: ['#fde047', '#f97316', '#ef4444', '#e2e8f0'][i % 4], size: 3 + Math.random() * 4, life: 55, max: 55 }); }
                         battle.shakeTimer = 30; battle.shakeIntensity = 14;
@@ -6113,6 +6332,19 @@
             }
         }
 
+        function rescuePos(x0, otherSide) {
+            const lim = battle.hazardY - 34, other = battle[otherSide];
+            for (let d = 0; d < W; d += 10) for (const sx of [x0 + d, x0 - d]) {
+                const xi = Math.round(sx); if (xi < 40 || xi > W - 40) continue;
+                if (other && Math.abs(other.x - xi) < 50) continue;
+                let y = null;
+                const cands = [battle.terrain[xi]];
+                battle.slabs.forEach(L => { if (L.t[xi] >= 0) cands.push(L.t[xi]); });
+                cands.forEach(c => { if (c < lim && (y === null || c < y)) y = c; });
+                if (y !== null) return { x: xi, y };
+            }
+            return null;
+        }
         async function finishTurnSequence(side, params) {
             battle.animatingShot = false;
 
@@ -6124,9 +6356,20 @@
                 uObj.y = standY(gx, oldY, 6);
                 if (uObj.y >= battle.hazardY) uObj.y = Math.max(uObj.y, battle.terrain[gx]);
                 applyFall(s, oldY, uObj.y);
-                if (uObj.y >= battle.hazardY) {
-                    uObj.hp = 0;
-                    addFloatingText(uObj.x, battle.hazardY - 30, '💀 심연 추락 낙사!', '#ef4444', 20);
+                if (uObj.y >= battle.hazardY && uObj.hp > 0) {
+                    // 즉사하지 않고: 최대 체력의 30% 피해 + 가까운 안전한 발판으로 구조 (체력이 바닥나면 그때 패배)
+                    const fallDmg = Math.round(uObj.maxHp * 0.3);
+                    uObj.hp = Math.max(0, uObj.hp - fallDmg);
+                    addFloatingText(uObj.x, battle.hazardY - 30, `🌊 추락! -${fallDmg}`, '#ef4444', 20);
+                    if (uObj.hp > 0) {
+                        const rp = rescuePos(uObj.x, s === 'p1' ? 'p2' : 'p1');
+                        if (rp) {
+                            spawnPx('boom', uObj.x, battle.hazardY - 20, 40, 'ice');
+                            uObj.x = rp.x; uObj.y = rp.y;
+                            addFloatingText(rp.x, rp.y - 64, '🛟 구조됨', '#7dd3fc', 17);
+                            spawnPx('boom', rp.x, rp.y - 24, 40, 'holy'); playSound('teleport');
+                        } else uObj.hp = 0;
+                    }
                 }
             });
 
@@ -6153,6 +6396,7 @@
             battle[nextSide].fuel = FUEL_MAX;
             battle[nextSide].specUsed = 0;
             battle[nextSide].sp = Math.min(100, battle[nextSide].sp + 15);
+            if (storyTurnCheck(nextSide)) return;
 
             // Dynamic Wind & Weather
             const weathers = ['☀️ 맑음', '🌪️ 강풍 폭풍', '⚡ 번개 구름', '🌧️ 여우비', '❄️ 눈보라'];
@@ -6185,10 +6429,11 @@
             ai.facing = dir;
 
             // Slight tactical movement
-            for (let i = 0; i < 6; i++) moveUnit('p2', Math.random() > 0.3 ? dir : -dir);
+            const LV = AI_LV[aiLevel] || AI_LV.normal;
+            for (let i = 0; i < 6; i++) moveUnit('p2', Math.random() < LV.chase ? dir : -dir);
 
             const dx = Math.abs(target.x - ai.x);
-            const angle = Math.max(35, Math.min(72, Math.round(45 + (Math.random() * 14 - 7))));
+            const angle = Math.max(30, Math.min(75, Math.round(45 + (Math.random() * 2 - 1) * LV.ang)));
             const mpA = MAPS_MAP[selectedMapId] || MAPS_DB[0];
             const gA = mpA.gravity || 0.28;
             const rad = angle * Math.PI / 180;
@@ -6197,17 +6442,18 @@
             for (let it = 0; it < 3; it++) {
                 v = Math.sqrt(Math.max(1, need) * gA / Math.max(0.2, Math.sin(2 * rad)));
                 const T = 2 * v * Math.sin(rad) / gA;
-                const drift = 0.5 * 0.016 * battle.wind * T * T * dir;   // 진행 방향으로 밀리는 거리
+                const drift = 0.5 * 0.016 * battle.wind * LV.wind * T * T * dir;   // 진행 방향으로 밀리는 거리
                 need = Math.max(30, dx - drift);
             }
-            const estPower = Math.max(20, Math.min(100, Math.round(((v - 3.2) / 22.5) * 100 * (1 + (Math.random() * 0.06 - 0.03)))));
+            let estPower = Math.max(20, Math.min(100, Math.round(((v - 3.2) / 22.5) * 100 * (1 + (Math.random() * 2 - 1) * LV.pow))));
+            if (Math.random() < LV.wild) estPower = Math.max(15, Math.min(100, Math.round(estPower * (1 + (Math.random() < 0.5 ? -1 : 1) * (0.15 + Math.random() * LV.wildErr)))));
             ai.angle = angle;
             ai.power = estPower;
-            const useUlt = ultAvailable(ai);
+            const useUlt = ultAvailable(ai) && Math.random() < LV.ult;
             if (useUlt) { ai.ultCdUntil = battle.turnCount + ULT_CD_TURNS; ai.combo = 0; ai.comboDmg = 0; }
             // AI도 스킬과 특수 공격을 가끔 사용
             let aiItem = null;
-            if (Math.random() < SKILL_PROC) {
+            if (Math.random() < SKILL_PROC * LV.skill) {
                 const k = UNIT_SKILL[ai.unitId] || 'shield', sk = SKILL_KINDS[k];
                 if (k === 'shield') ai.shield = 1;
                 else if (k === 'heal') ai.hp = Math.min(ai.maxHp, ai.hp + 170);
@@ -6330,6 +6576,529 @@
             battle[mySide].hp = 0;
             finishTurnSequence(mySide, {});
         });
+
+        // ==========================================
+        // 스토리 모드: 10챕터 · 선택지 분기 · 영웅 성장 · 별 평가 · 진행 저장
+        // ==========================================
+        const STORY_KEY = 'sa_story_v1';
+        const HERO_NAME = '에이';
+        let storyCtx = null, storySave = null, storySaveOk = true, storyBusy = false;
+        const LV_MAX = 15, ALLOC_MAX = 8;
+        const xpNeed = (l) => 90 + 55 * (l - 1);
+        function defaultSave() {
+            return { hero: 'knight', lvl: 1, xp: 0, sp: 0, alloc: { hp: 0, atk: 0, def: 0 }, prog: {}, flags: {}, endings: [], seenIntro: false,
+                unlocked: ['knight', 'cannon', 'mage_fire', 'ninja', 'medic', 'sniper'] };
+        }
+        function loadStory() {
+            try { const j = localStorage.getItem(STORY_KEY); storySave = Object.assign(defaultSave(), j ? JSON.parse(j) : {}); }
+            catch (e) { storySave = defaultSave(); }
+            if (!storySave.unlocked.includes(storySave.hero)) storySave.hero = 'knight';
+        }
+        function saveStory() { try { localStorage.setItem(STORY_KEY, JSON.stringify(storySave)); storySaveOk = true; } catch (e) { storySaveOk = false; } }
+        function heroMuls() {
+            const l = storySave.lvl - 1, a = storySave.alloc, f = storySave.flags;
+            return { hp: 1 + 0.03 * l + 0.05 * a.hp, atk: 1 + 0.015 * l + 0.04 * a.atk, def: Math.max(0.6, 1 - 0.03 * a.def) };
+        }
+        function addXp(n) {
+            const ups = []; storySave.xp += n;
+            while (storySave.lvl < LV_MAX && storySave.xp >= xpNeed(storySave.lvl)) { storySave.xp -= xpNeed(storySave.lvl); storySave.lvl++; storySave.sp++; ups.push(storySave.lvl); }
+            if (storySave.lvl >= LV_MAX) storySave.xp = 0;
+            return ups;
+        }
+        const sMul = (k) => storyCtx ? storyCtx[k] : 1;
+        function storyDmg(att, tgt, d) {
+            if (!storyCtx) return d;
+            d *= att === 'p1' ? storyCtx.atkMul : storyCtx.dmgMul2;
+            if (tgt === 'p1') d *= storyCtx.defMul;
+            return d;
+        }
+
+        // ---------- 등장인물 ----------
+        const CAST = {
+            hero: { u: 'HERO', n: HERO_NAME },
+            seraph: { u: 'medic', n: '세라핌' }, arthur: { u: 'knight', n: '아서' }, kage: { u: 'ninja', n: '카게' },
+            glacia: { u: 'mage_ice', n: '글라시아' }, ignis: { u: 'mage_fire', n: '이그니스' }, musashi: { u: 'samurai', n: '무사시' },
+            valk: { u: 'cannon', n: '약탈대장 발키리' }, thor: { u: 'thunder', n: '폭풍장군 토르' }, bomb: { u: 'bomber', n: '폭격 편대장' },
+            venom: { u: 'poison', n: '독안개 술사 베놈' }, drac: { u: 'vampire', n: '핏빛 백작' }, prism: { u: 'laser_bot', n: '감시 AI 프리즘' },
+            baha: { u: 'dragon', n: '공허의 사도 바하무트' }, omega: { u: 'omega_mech', n: '공허 군주 오메가' }
+        };
+        const SL = (k, t, fx) => ({ k, t, fx });   // k: 등장인물 키 (null이면 해설)
+
+        const PROLOGUE = [
+            SL(null, '하늘 위에 떠 있는 대륙 아우레일.\n수십 개의 섬이 바람과 포성으로 이어진 세계였다.'),
+            SL(null, '그러던 어느 날, 하늘이 갈라지고 공허의 균열에서 \'오메가\'가 깨어났다.', 'flash'),
+            SL(null, '섬들은 하나둘 추락하기 시작했다.\n그리고 막내 섬 엘리시움의 젊은 포격수 한 명이 포대 앞에 선다.')
+        ];
+
+        // ---------- 챕터 ----------
+        const STORY_STAGES = [
+            { sub: 'CHAPTER 1', title: '낙하하는 섬', bg: 'dawn', map: 'grassland', xp: 70, pts: 60, unlock: null,
+              boss: { k: 'valk', hp: 0.8, dmg: 0.7, ai: 'easy' }, obj: { type: 'defeat', text: '약탈대장 발키리를 격파하라' }, par: { r: 7, hp: 0.6 },
+              tip: '←→ 이동 · ↑↓ 각도 · 파워 조절 후 Space로 발사! 바람 표시를 꼭 확인하세요.',
+              intro: () => [
+                SL(null, '엘리시움 섬 외곽 포대. 새벽, 낯선 포성이 울린다.'),
+                SL('seraph', '에이, 일어났군요. 약탈대가 섬 외곽까지 들어왔어요.'),
+                SL('hero', '포대는 준비됐어요. 어떻게 하면 되죠?'),
+                SL('seraph', '각도와 파워를 맞춰 쏘세요. 바람을 읽는 게 핵심이에요.\n이동은 ←→, 발사는 Space!'),
+                SL('valk', '하하! 이 섬의 포대는 우리가 접수한다!', 'shake'),
+                SL('hero', '여긴 내가 지킨다. 덤벼!')],
+              outro: () => [
+                SL('valk', '으윽… 철수한다! 하지만 하늘의 균열이 곧 모두를 삼킬 거다!'),
+                SL('seraph', '잘했어요, 에이. 하지만 저 하늘을 보세요…'),
+                SL(null, '북쪽 하늘이 검게 갈라져 있다. 균열은 천천히, 그러나 확실히 넓어지고 있었다.', 'flash')] },
+            { sub: 'CHAPTER 2', title: '폭풍 협곡', bg: 'storm', map: 'storm_gorge', xp: 85, pts: 70, unlock: 'thunder',
+              boss: { k: 'thor', hp: 0.95, dmg: 0.8, ai: 'easy' }, obj: { type: 'limit', n: 10, text: '10라운드 안에 폭풍장군 토르를 격파하라' }, par: { r: 7, hp: 0.5 },
+              intro: () => [
+                SL('seraph', '균열의 바람이 협곡에 폭풍을 몰고 왔어요. 이곳을 지나야 다른 섬들과 연락이 닿아요.'),
+                SL('hero', '바람이 거세네요. 탄도가 크게 휠 것 같아요.'),
+                SL('thor', '번개가 길을 열어 주마! 공허 군주님의 뜻을 거스르는 자는 재가 된다!', 'shake'),
+                SL('hero', '군주…? 그게 누구죠?')],
+              outro: () => [
+                SL('thor', '크윽… 군주는… 하늘의 모든 섬을… 잠재우려…'),
+                SL('seraph', '\'오메가\'… 균열을 만든 존재가 있다는 말이군요.'),
+                SL('hero', '그렇다면 막을 수 있어요. 그를 쓰러뜨리면.')] },
+            { sub: 'CHAPTER 3', title: '갈림길의 봉화', bg: 'sky', map: 'sky_island', xp: 100, pts: 80, unlock: 'duke',
+              boss: { k: 'bomb', hp: 1.0, dmg: 0.85, ai: 'normal' }, obj: { type: 'survive', n: 7, text: '폭격을 7라운드 버티거나 편대장을 격파하라' }, par: { r: 7, hp: 0.5 },
+              intro: () => [
+                SL('kage', '(그림자 속에서) 쉿. 에이, 봉화가 두 군데서 타오르고 있어.'),
+                SL('kage', '남쪽 숲 마을은 독안개에, 서쪽 성채는 군단에 포위됐어. 둘 다 구할 순 없겠지.'),
+                SL('bomb', '정보원 따위가 설치는군! 전 편대, 폭격 개시!', 'shake'),
+                SL('hero', '먼저 이 폭격부터 버텨야겠어!')],
+              outro: () => [SL('kage', '시간이 없어. 어느 쪽으로 가겠어?')],
+              choice: { q: '봉화가 두 갈래로 타오른다. 어디로 향할까?', key: 'route', opts: [
+                { label: '🌲 숲 마을을 구하러 간다 (독 늪 전투)', flags: { route: 'village' } },
+                { label: '🏰 기사단과 합류해 성채를 지킨다 (성채 전투)', flags: { route: 'castle' } }] } },
+            { sub: 'CHAPTER 4', title: '갈림길의 전장', bg: 'swamp', map: 'swamp', xp: 115, pts: 90, unlock: 'poison',
+              boss: { k: 'venom', hp: 1.1, dmg: 0.9, ai: 'normal' }, obj: { type: 'defeat', text: '독안개 술사 베놈을 격파하라' }, par: { r: 8, hp: 0.5 },
+              variant: (f) => f.route === 'castle'
+                ? { title: '무너지는 성채', bg: 'castle', map: 'tiered_fort', unlock: 'vampire', boss: { k: 'drac', hp: 1.1, dmg: 0.9, ai: 'normal' }, obj: { type: 'defeat', text: '핏빛 백작을 격파하라' },
+                    intro: () => [
+                      SL('arthur', '자네가 에이인가. 성채의 기사단장 아서라네. 지원군이 와 줘서 다행이야.'),
+                      SL('hero', '아서 님, 적의 지휘관은 어디에?'),
+                      SL('drac', '크큭, 성벽 위의 쥐새끼들. 오늘 밤 모두 내 만찬이 되겠군.', 'shake'),
+                      SL('arthur', '이 성채는 선왕께서 남기신 마지막 보루다. 물러설 수 없어!')],
+                    outro: () => [
+                      SL('drac', '말도 안 돼… 군주의 힘을 받은 내가…'),
+                      SL('arthur', '고맙네, 에이. 이 은혜는 반드시 갚지.'),
+                      SL('arthur', '북쪽 설원 쪽에서 이상한 한기가 느껴진다는 보고가 있어. 조심하게.')] }
+                : { intro: () => [
+                      SL(null, '숲 마을은 짙은 독안개에 잠겨 있었다. 마을 사람들이 쓰러진 채 숨을 몰아쉰다.'),
+                      SL('seraph', '독이 너무 퍼졌어요. 원인을 없애지 않으면 치유도 소용없어요.'),
+                      SL('venom', '키히히… 안개 속에서 숨 쉴 수 있는 건 나뿐이지!', 'shake'),
+                      SL('hero', '이 안개, 반드시 걷어 내겠어!')],
+                    outro: () => [
+                      SL('venom', '쿨럭… 내 안개가… 걷힌다…'),
+                      SL('seraph', '독이 사라지고 있어요! 마을 분들이 눈을 뜨고 있어요.'),
+                      SL('hero', '다행이다…. 하지만 북쪽에서 이상한 한기가 느껴져요.')] } },
+            { sub: 'CHAPTER 5', title: '빙하의 침묵', bg: 'ice', map: 'glacier', xp: 130, pts: 100, unlock: 'mage_ice',
+              boss: { k: 'glacia', hp: 1.15, dmg: 0.9, ai: 'normal' }, obj: { type: 'limit', n: 12, text: '12라운드 안에 글라시아를 격파하라' }, par: { r: 9, hp: 0.5 },
+              intro: () => [
+                SL(null, '북쪽 설원. 모든 섬의 소리가 얼어붙은 듯 조용하다.'),
+                SL('glacia', '멈추세요. 이 얼음 아래에서, 균열의 속삭임이 들려요.'),
+                SL('hero', '당신도 균열의 힘에 홀린 건가요?'),
+                SL('glacia', '아니요…. 이건 선택이에요. 쌍둥이 형제를 구하려면 오메가에게 이겨야 하니까.', 'flash'),
+                SL('glacia', '그래서 당신의 포격을 시험하겠어요. 살아남아 보세요!')],
+              outro: () => [
+                SL('glacia', '졌네요. …형제가 용암의 협곡에서 홀로 싸우고 있어요.'),
+                SL('glacia', '부탁이에요, 그 아이를 막아 줘요. 그리고 가능하다면…구해 줘요.')] },
+            { sub: 'CHAPTER 6', title: '용암의 맹세', bg: 'lava', map: 'lava_river', xp: 150, pts: 110, unlock: 'wind_elf',
+              boss: { k: 'ignis', hp: 1.2, dmg: 1.0, ai: 'normal' }, obj: { type: 'defeat', text: '이그니스를 쓰러뜨려라' }, par: { r: 9, hp: 0.45 },
+              intro: () => [
+                SL('ignis', '글라시아가 널 보냈나? 쓸데없는 짓을.', 'shake'),
+                SL('ignis', '오메가는 이 하늘의 낡은 섬들을 모두 태우고 새 세상을 약속했다. 나는 그 맹세를 믿어.'),
+                SL('hero', '그 약속은 거짓이에요. 섬이 떨어지면 모두가 죽어요!'),
+                SL('ignis', '말은 포격으로 증명해라!')],
+              outro: () => [
+                SL('ignis', '…졌군. 나는, 속은 건가.'),
+                SL(null, '이그니스가 무릎을 꿇는다. 그의 눈 속의 불꽃이 흔들리고 있다.')],
+              choice: { q: '쓰러진 이그니스가 눈을 감는다. 어떻게 할까?', key: 'mercy', opts: [
+                { label: '🤝 손을 내밀어 살려 준다', flags: { mercy: true }, say: [SL('hero', '일어나요. 이제 함께 오메가를 막아요.'), SL('ignis', '…빚을 졌군. 그 은혜, 반드시 갚겠다.')] },
+                { label: '⚔️ 공허의 사도로 보고 단호히 처단한다', flags: { mercy: false }, say: [SL('hero', '미안해요. 당신을 살려 둘 수는 없어요.'), SL(null, '용암의 불꽃이 잦아든다. 승리는 했지만 마음 한구석이 서늘하다.')] }] } },
+            { sub: 'CHAPTER 7', title: '잠들지 않는 기계 도시', bg: 'cyber', map: 'cyber_city', xp: 170, pts: 120, unlock: 'laser_bot',
+              boss: { k: 'prism', hp: 1.25, dmg: 0.9, ai: 'hard' }, obj: { type: 'limit', n: 10, text: '10라운드 안에 감시 AI 프리즘을 정지시켜라' }, par: { r: 8, hp: 0.5 },
+              intro: () => [
+                SL(null, '하늘 도시 네온시티. 주인을 잃은 감시 시스템이 도시 전체를 지키고 있다.'),
+                SL('kage', '이 도시의 중앙 서버가 균열에 감염됐어. 이걸 멈춰야 도시 통신망이 살아나.'),
+                SL('prism', '침입자 확인. 배제 프로토콜, 가동.', 'shake'),
+                SL('hero', '감정 없는 상대라면 오히려 읽기 쉬울지도 몰라!')],
+              outro: () => [
+                SL('prism', '시스템… 정지… 마지막 기록을… 전송…'),
+                SL('kage', '잠깐, 좌표가 찍혔어! 북동쪽 유적에서 균열의 에너지가 흘러나오고 있어.')] },
+            { sub: 'CHAPTER 8', title: '유적의 결투', bg: 'ruins', map: 'ruins_floors', xp: 190, pts: 130, unlock: 'samurai',
+              boss: { k: 'musashi', hp: 1.2, dmg: 1.0, ai: 'hard' }, obj: { type: 'defeat', text: '검호 무사시를 쓰러뜨려라' }, par: { r: 9, hp: 0.45 },
+              intro: () => [
+                SL(null, '고대 유적 깊은 곳. 홀로 서 있는 검객의 그림자가 보인다.'),
+                SL('musashi', '오메가의 부름을 받은 건 아니다. 다만, 이 땅에서 가장 강한 포격수와 겨뤄 보고 싶었을 뿐.'),
+                SL('hero', '비켜요. 우리는 지금 하늘을 구해야 해요.'),
+                SL('musashi', '내 칼을 넘으면 비켜 주마. 자, 어떻게 하겠나?')],
+              outro: (f) => f.rival
+                ? [SL('musashi', '훌륭한 결투였다. 약속대로 길을 열지. …이 칼도 하늘을 위해 쓰겠다.')]
+                : [SL('musashi', '…기습이라니. 이긴 건 너지만, 무사의 혼은 얻지 못했군.')],
+              pre: { q: '무사시가 칼집에 손을 얹는다…', opts: [
+                { label: '🗡️ 정정당당히 결투를 받는다', flags: { rival: true }, say: [SL('hero', '좋아요. 정면으로 갑니다.'), SL('musashi', '그래야지. 와라!')], mod: null },
+                { label: '🎯 틈을 노려 기습한다 (적 체력 -15% · 적 공격 +15%)', flags: { rival: false }, say: [SL('hero', '(숨을 죽이고 조준한다…)'), SL('musashi', '…기습인가!? 비겁하군!', 'shake')], mod: { hp: 0.85, dmg: 1.15 } }] } },
+            { sub: 'CHAPTER 9', title: '심연의 문', bg: 'abyss', map: 'abyss', xp: 220, pts: 150, unlock: 'angel_arch',
+              boss: { k: 'baha', hp: 1.0, dmg: 0.85, ai: 'hard' }, obj: { type: 'limit', n: 14, text: '14라운드 안에 공허의 사도를 격파하라' }, par: { r: 11, hp: 0.45 },
+              intro: (f) => [
+                SL(null, '모든 섬의 가장 아래, 심연의 문. 균열의 중심으로 가는 마지막 관문이다.'),
+                ...(f.mercy ? [SL('ignis', '여기까지 왔군. 문은 내 불꽃으로 열겠다. 먼저 간다고 했지, 에이.'), SL('hero', '고마워요, 이그니스. (동료의 힘: 공격 +5%)')]
+                            : [SL('seraph', '이그니스를 그렇게 보낸 건…누구도 탓하지 않아요. 하지만 이 문 앞에서는 혼자예요.')]),
+                SL('baha', '작은 포격수여, 이곳까지 오다니. 하지만 내 황금빛 날개는 포탄도 삼킨다!', 'shake')],
+              outro: (f) => [
+                SL('baha', '군주님… 용서를… 하늘이… 열린…다…', 'flash'),
+                SL(null, '심연의 문이 갈라지며 하늘 끝으로 이어지는 빛의 계단이 나타났다.'),
+                ...(f.rival ? [SL('musashi', '여기서부터는 내 칼도 함께 가지.')] : [])] },
+            { sub: 'FINAL CHAPTER', title: '공허의 균열', bg: 'void', map: 'meteor_belt', xp: 300, pts: 300, unlock: 'dragon',
+              boss: { k: 'omega', hp: 1.35, dmg: 0.85, ai: 'hard' }, obj: { type: 'defeat', text: '공허 군주 오메가를 격파하라' }, par: { r: 12, hp: 0.4 },
+              intro: (f) => [
+                SL(null, '균열 한가운데. 부서진 섬들의 파편이 떠다니는 곳에 거대한 기계 신이 서 있다.'),
+                SL('omega', '필멸의 포격수여. 낙하는 모든 존재의 끝이다. 거스르지 마라.', 'shake'),
+                SL('hero', '끝은 내가 정해요. 우리가 쏘아 올린 모든 포탄이 이어 온 하늘이니까!'),
+                ...(f.mercy ? [SL('ignis', '(멀리서) 불꽃을 보낸다, 에이!')] : []),
+                ...(f.rival ? [SL('musashi', '(멀리서) 길은 내가 벤다. 가라!')] : []),
+                SL(null, '— 최후의 포격전이 시작된다 —', 'flash')],
+              outro: () => [SL('omega', '이럴 수가… 하늘이… 나를… 거부…', 'flash')] }
+        ];
+
+        const ENDINGS = {
+            true: { title: '🌅 TRUE END · 하늘을 잇는 포성', lines: (f) => [
+                SL(null, '오메가가 사라지고 균열이 닫힌다. 하늘의 섬들은 천천히 다시 떠오르기 시작했다.', 'flash'),
+                SL('ignis', '불꽃으로 닫은 문은 내가 지키마. …고맙다, 에이.'),
+                SL('musashi', '다음엔 검과 포 중 무엇이 강한지 겨뤄 보자.'),
+                SL('seraph', '이제 모든 섬이 다시 이어질 거예요. 당신 덕분에요.'),
+                SL('hero', '아니요, 우리 모두의 포성이에요.'),
+                SL(null, '새벽 하늘 위로 포성 한 발이 울려 퍼진다. 그것은 이별이 아니라 새로운 시작의 신호였다.')] },
+            good: { title: '☀️ GOOD END · 새벽이 오다', lines: (f) => [
+                SL(null, '오메가가 쓰러지고 균열이 닫혔다. 섬들은 가까스로 추락을 멈췄다.', 'flash'),
+                SL('seraph', '모두를 구하진 못했지만, 하늘은 다시 숨 쉬고 있어요.'),
+                SL('hero', '남은 사람들이 새로운 섬을 이어 갈 거예요.'),
+                SL(null, '남겨진 아쉬움을 품은 채, 에이는 포대 위에서 하늘을 올려다본다.')] },
+            lone: { title: '🌙 NORMAL END · 홀로 선 포대', lines: (f) => [
+                SL(null, '오메가가 사라지고 균열이 닫혔다. 그러나 승리의 환호는 조용했다.', 'flash'),
+                SL('seraph', '당신이 지켜 낸 하늘이에요. 하지만… 더 많은 손을 잡을 수도 있었겠죠.'),
+                SL('hero', '…그래도 하늘은 남았어요. 이제부터라도, 다시 이어 가요.'),
+                SL(null, '홀로 서 있던 포대 위로 아침 햇살이 번진다.')] }
+        };
+        function resolveEnding(f) { return f.mercy && f.rival ? 'true' : (f.mercy || f.rival) ? 'good' : 'lone'; }
+        function stageFor(i) {
+            const b = STORY_STAGES[i], v = b.variant ? b.variant(storySave.flags) : {};
+            const st = Object.assign({}, b, v, { i });
+            st.boss = Object.assign({}, b.boss, v.boss || {});
+            const c = CAST[st.boss.k]; st.boss.unit = c.u; st.boss.name = c.n;
+            return st;
+        }
+
+        // ---------- 컷신 엔진 ----------
+        const BG_STYLE = {
+            dawn: 'linear-gradient(#1e3a8a,#f59e0b 85%)', night: 'linear-gradient(#020617,#1e1b4b)', storm: 'linear-gradient(#0f172a,#475569)',
+            sky: 'linear-gradient(#0ea5e9,#bae6fd)', swamp: 'linear-gradient(#052e16,#365314)', castle: 'linear-gradient(#1e293b,#7c2d12)',
+            ice: 'linear-gradient(#0c4a6e,#e0f2fe)', lava: 'linear-gradient(#450a0a,#ea580c)', cyber: 'linear-gradient(#1e1b4b,#7e22ce)',
+            ruins: 'linear-gradient(#292524,#a16207)', abyss: 'linear-gradient(#020617,#0e7490)', void: 'linear-gradient(#000,#581c87)', dark: 'linear-gradient(#020617,#0f172a)'
+        };
+        const BG_PART = { dawn: '☁️', sky: '☁️', storm: '⚡', swamp: '🌿', castle: '🔥', ice: '❄️', lava: '🔥', cyber: '✦', ruins: '🍂', abyss: '🫧', void: '✦', night: '✦', dark: '·' };
+        (function () {
+            const st = document.createElement('style');
+            st.textContent = `
+            #storyScene{position:fixed;inset:0;z-index:90;display:none;overflow:hidden;color:#e2e8f0;user-select:none}
+            #storyScene.on{display:block}
+            .sc-bg{position:absolute;inset:0;transition:background .8s}
+            .sc-p{position:absolute;opacity:.45;animation:scDrift linear infinite;pointer-events:none}
+            @keyframes scDrift{from{transform:translateX(105vw)}to{transform:translateX(-15vw)}}
+            .sc-slot{position:absolute;bottom:175px;width:min(220px,30vw);aspect-ratio:220/260;transition:filter .25s,transform .25s}
+            #scL{left:5%}#scR{right:5%}
+            .sc-slot canvas{width:100%;height:100%}
+            .sc-slot.dim{filter:brightness(.45) saturate(.7);transform:scale(.96)}
+            .sc-inL{animation:scInL .55s cubic-bezier(.2,1.5,.4,1)}.sc-inR{animation:scInR .55s cubic-bezier(.2,1.5,.4,1)}
+            @keyframes scInL{from{transform:translateX(-180px);opacity:0}to{transform:none;opacity:1}}
+            @keyframes scInR{from{transform:translateX(180px);opacity:0}to{transform:none;opacity:1}}
+            .sc-box{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;width:min(880px,94vw);min-height:135px;background:rgba(2,6,23,.9);border:2px solid #38bdf8;border-radius:16px;padding:18px 20px 12px;cursor:pointer}
+            .sc-name{position:absolute;top:-17px;left:20px;background:#0ea5e9;color:#02111f;font-weight:900;padding:3px 14px;border-radius:10px;font-size:14px}
+            .sc-text{font-size:17px;line-height:1.7;min-height:76px;white-space:pre-wrap}
+            .sc-text.narr{text-align:center;font-style:italic;color:#cbd5e1}
+            .sc-next{position:absolute;right:16px;bottom:8px;font-size:12px;color:#7dd3fc;animation:scBlink 1s infinite}
+            @keyframes scBlink{50%{opacity:.2}}
+            .sc-skip{position:absolute;top:14px;right:16px;padding:6px 12px;border-radius:10px;background:rgba(15,23,42,.8);border:1px solid #475569;color:#cbd5e1;font-size:12px;font-weight:800;cursor:pointer;z-index:3}
+            .sc-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+            .sc-flash.go{animation:scFlash .6s}
+            @keyframes scFlash{0%{opacity:.9}100%{opacity:0}}
+            .sc-shake{animation:scShake .5s}
+            @keyframes scShake{0%,100%{transform:none}15%{transform:translate(-10px,6px)}35%{transform:translate(9px,-7px)}55%{transform:translate(-7px,-4px)}75%{transform:translate(6px,5px)}}
+            .sc-title{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;animation:scFadeIn .5s}
+            .sc-title .a{font-size:15px;letter-spacing:.45em;color:#7dd3fc;animation:scZoom 2.4s forwards}
+            .sc-title .b{font-size:clamp(30px,7vw,60px);font-weight:900;color:#fff;margin-top:10px;animation:scZoom 2.4s forwards;text-shadow:0 0 30px #38bdf8}
+            @keyframes scZoom{from{transform:scale(.8);opacity:0}25%{opacity:1}to{transform:scale(1.08);opacity:1}}
+            @keyframes scFadeIn{from{opacity:0}}
+            .sc-panel{position:absolute;inset:0;background:rgba(2,6,23,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:4;padding:20px;text-align:center}
+            .sc-panel .big{font-size:clamp(22px,4.5vw,34px);font-weight:900}
+            .sc-panel .ln{font-size:15px;color:#cbd5e1}
+            .sc-btn{min-width:min(420px,88vw);padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font-weight:900;font-size:15px;border:0;cursor:pointer}
+            .sc-btn.alt{background:#1e293b;border:1px solid #475569}
+            .sc-btn:hover{filter:brightness(1.15)}
+            .sc-stars{font-size:44px;letter-spacing:.15em}.sc-stars i{font-style:normal;display:inline-block;opacity:0;animation:scStar .5s forwards}
+            @keyframes scStar{from{transform:scale(2.4) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+            #storyObj{position:absolute;left:10px;top:122px;z-index:40;background:rgba(2,6,23,.82);border:1px solid #38bdf8;color:#e0f2fe;font-size:12px;font-weight:800;padding:6px 10px;border-radius:10px;display:none;max-width:300px}
+            .st-btn{width:100%;padding:12px;border-radius:12px;background:linear-gradient(90deg,#d946ef,#f43f5e);color:#fff;font-weight:900;font-size:14px;border:0}
+            #storyView{gap:14px}
+            .st-card{background:rgba(15,23,42,.9);border:1px solid #334155;border-radius:16px;padding:14px}
+            .st-ch{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#0f172a;border:1px solid #334155;margin-bottom:8px}
+            .st-ch.lock{opacity:.4}.st-ch.next{border-color:#f472b6;box-shadow:0 0 14px rgba(244,114,182,.35)}
+            .st-ch .no{font-weight:900;color:#f9a8d4;min-width:40px;font-size:12px}
+            .st-mini{padding:3px 9px;border-radius:8px;background:#1e293b;border:1px solid #475569;font-weight:900;font-size:12px;color:#e2e8f0}
+            .st-mini:disabled{opacity:.35}
+            `;
+            document.head.appendChild(st);
+            const d = document.createElement('div'); d.id = 'storyScene';
+            d.innerHTML = '<div class="sc-bg"></div><div class="sc-stage" id="scStage"><div class="sc-slot" id="scL"></div><div class="sc-slot" id="scR"></div></div>' +
+                '<div class="sc-box" id="scBox" style="display:none"><div class="sc-name" id="scName"></div><div class="sc-text" id="scText"></div><div class="sc-next">▶ 클릭 / Space</div></div>' +
+                '<button class="sc-skip" id="scSkip">건너뛰기 ⏭</button><div class="sc-flash" id="scFlash"></div><div id="scOver"></div>';
+            document.body.appendChild(d);
+            const o = document.createElement('div'); o.id = 'storyObj'; const stg = document.getElementById('stageFS') || document.body; if (getComputedStyle(stg).position === 'static') stg.style.position = 'relative'; stg.appendChild(o);
+        })();
+        const $sc = (id) => document.getElementById(id);
+        let scAnim = null;
+        function unitIdOf(k) { const c = CAST[k]; return !c ? null : c.u === 'HERO' ? storySave.hero : c.u; }
+        function drawPortrait(cv, t, facing) {
+            const id = cv._unit, u = UNITS_MAP[id]; if (!u) return;
+            const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
+            x.save(); x.translate(110, 232);
+            const sc = u.rarity === 'hidden' ? 2.0 : u.category === 'mech' ? 2.4 : 3.0; x.scale(sc, sc);
+            try { renderModernCharacterArt(x, u, facing > 0 ? 'p1' : 'p2', facing, t, Math.abs(Math.sin(t * 2.2)) * 1.5); } catch (e) {}
+            x.restore();
+        }
+        function sceneLoop() {
+            scAnim = requestAnimationFrame(sceneLoop);
+            const t = performance.now() / 1000;
+            ['scL', 'scR'].forEach(sid => { const cv = $sc(sid).firstChild; if (cv) drawPortrait(cv, t, sid === 'scL' ? 1 : -1); });
+        }
+        function showScene(bg) {
+            const sc = $sc('storyScene'); sc.classList.add('on');
+            setSceneBg(bg || 'dark');
+            if (!scAnim) sceneLoop();
+        }
+        function hideScene() {
+            $sc('storyScene').classList.remove('on'); $sc('scOver').innerHTML = '';
+            $sc('scL').innerHTML = ''; $sc('scR').innerHTML = ''; $sc('scBox').style.display = 'none';
+            if (scAnim) { cancelAnimationFrame(scAnim); scAnim = null; }
+        }
+        function setSceneBg(bg) {
+            const el = document.querySelector('#storyScene .sc-bg'); el.style.background = BG_STYLE[bg] || BG_STYLE.dark;
+            el.innerHTML = ''; const ch = BG_PART[bg] || '·';
+            for (let i = 0; i < 9; i++) { const p = document.createElement('div'); p.className = 'sc-p'; p.textContent = ch; p.style.top = (Math.random() * 70) + '%'; p.style.fontSize = (16 + Math.random() * 30) + 'px'; p.style.animationDuration = (18 + Math.random() * 26) + 's'; p.style.animationDelay = (-Math.random() * 30) + 's'; el.appendChild(p); }
+        }
+        function sceneFx(fx) {
+            if (fx === 'flash') { const f = $sc('scFlash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); playSound('crit'); }
+            if (fx === 'shake') { const s = $sc('scStage'); const sc = $sc('storyScene'); sc.classList.remove('sc-shake'); void sc.offsetWidth; sc.classList.add('sc-shake'); playSound('explosion', 1); }
+        }
+        function playScene(lines, bg) {
+            return new Promise(resolve => {
+                showScene(bg);
+                $sc('scBox').style.display = 'block';
+                let i = -1, typing = false, tm = null, full = '', done = false;
+                const slotKey = { L: null, R: null };
+                const finish = () => { if (done) return; done = true; clearInterval(tm); $sc('scBox').removeEventListener('click', adv); window.removeEventListener('keydown', onKey, true); $sc('scSkip').onclick = null; $sc('scBox').style.display = 'none'; resolve(); };
+                const type = (txt) => {
+                    const el = $sc('scText'); full = txt; let n = 0; typing = true; el.textContent = '';
+                    clearInterval(tm);
+                    tm = setInterval(() => { n++; el.textContent = full.slice(0, n); if (n % 3 === 0) playSound('type'); if (n >= full.length) { clearInterval(tm); typing = false; } }, 26);
+                };
+                const next = () => {
+                    i++; if (i >= lines.length) return finish();
+                    const ln = lines[i], c = ln.k ? CAST[ln.k] : null;
+                    const nm = $sc('scName'), tx = $sc('scText');
+                    if (c) {
+                        nm.style.display = ''; nm.textContent = c.n; tx.className = 'sc-text';
+                        const side = ln.k === 'hero' ? 'L' : 'R', uid = unitIdOf(ln.k), slot = $sc(side === 'L' ? 'scL' : 'scR');
+                        if (slotKey[side] !== ln.k) {
+                            slot.innerHTML = ''; const cv = document.createElement('canvas'); cv.width = 220; cv.height = 260; cv._unit = uid; slot.appendChild(cv);
+                            slot.classList.remove('sc-inL', 'sc-inR'); void slot.offsetWidth; slot.classList.add(side === 'L' ? 'sc-inL' : 'sc-inR'); slotKey[side] = ln.k; playSound('step');
+                        }
+                        $sc('scL').classList.toggle('dim', side !== 'L'); $sc('scR').classList.toggle('dim', side !== 'R');
+                    } else { nm.style.display = 'none'; tx.className = 'sc-text narr'; $sc('scL').classList.add('dim'); $sc('scR').classList.add('dim'); }
+                    if (ln.fx) sceneFx(ln.fx);
+                    type(ln.t);
+                };
+                const adv = () => { if (typing) { clearInterval(tm); $sc('scText').textContent = full; typing = false; } else next(); };
+                const onKey = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); adv(); } };
+                $sc('scBox').addEventListener('click', adv); window.addEventListener('keydown', onKey, true);
+                $sc('scSkip').onclick = finish;
+                next();
+            });
+        }
+        function titleCard(a, b) {
+            return new Promise(resolve => {
+                showScene('dark'); const over = $sc('scOver');
+                over.innerHTML = `<div class="sc-title"><div class="a">${a}</div><div class="b">${b}</div></div>`;
+                playSound('ultcine');
+                let d = false; const go = () => { if (d) return; d = true; over.innerHTML = ''; resolve(); };
+                over.firstChild.onclick = go; setTimeout(go, 2600);
+            });
+        }
+        // 선택지/패널: html과 버튼 라벨들을 보여 주고 고른 번호를 돌려줌
+        function scPanel(html, labels, alt) {
+            return new Promise(resolve => {
+                const over = $sc('scOver'); $sc('scL').innerHTML = ''; $sc('scR').innerHTML = '';
+                over.innerHTML = `<div class="sc-panel">${html}</div>`;
+                const p = over.firstChild;
+                labels.forEach((l, k) => { const b = document.createElement('button'); b.className = 'sc-btn' + (alt && alt.includes(k) ? ' alt' : ''); b.textContent = l; b.onclick = () => { playSound('click'); over.innerHTML = ''; resolve(k); }; p.appendChild(b); });
+            });
+        }
+        const askChoice = (q, labels) => { playSound('turn'); return scPanel(`<div class="big">${q}</div>`, labels); };
+
+        // ---------- 전투 연결 ----------
+        function startStoryBattle(st, mod) {
+            const m = heroMuls(), f = storySave.flags;
+            const boss = st.boss;
+            storyCtx = {
+                i: st.i, st, mod: mod || null, prevMap: selectedMapId, prevAi: aiLevel,
+                hpMul1: m.hp * (f.rival && st.i === 9 ? 1.05 : 1), atkMul: m.atk * (f.mercy && st.i >= 8 ? 1.05 : 1), defMul: m.def,
+                hpMul2: boss.hp * (mod && mod.hp || 1), dmgMul2: boss.dmg * (mod && mod.dmg || 1), turnLog: 0
+            };
+            selectedMapId = st.map; aiLevel = boss.ai;
+            isPracticeMode = true; isLocal2PMode = false; isLanP2PMode = false; currentRoomId = 'practice_room';
+            currentRoomData = {
+                title: `📖 ${st.sub} · ${st.title}`, status: 'waiting', mapId: st.map,
+                p1: { uid: myUserId, name: HERO_NAME + ' (' + myNickname + ')', tankId: storySave.hero, items: selectedItems, ready: true },
+                p2: { uid: 'ai_bot', name: boss.name, tankId: boss.unit, items: BASE_KIT.slice(), ready: true },
+                chat: [{ sender: '시스템', text: '📖 ' + st.obj.text, isSystem: true, time: Date.now() }], battle: null
+            };
+            enterWaitingRoom(currentRoomId);
+            document.getElementById('readyOrStartBtn').click();
+            setTimeout(() => { if (st.tip) showBattleToast('💡 ' + st.tip); else showBattleToast('🎯 목표: ' + st.obj.text); }, 900);
+        }
+        function storyRound() { return Math.ceil(battle.turnCount / 2); }
+        function storyHud() {
+            const el = document.getElementById('storyObj'); if (!el) return;
+            if (!storyCtx || !battle.active) { el.style.display = 'none'; return; }
+            const o = storyCtx.st.obj, r = storyRound();
+            el.style.display = 'block';
+            el.innerHTML = `📖 ${storyCtx.st.sub}<br>🎯 ${o.text}` + (o.n ? `<br>⏳ 라운드 ${Math.min(r, o.n)} / ${o.n}` : `<br>⏳ 라운드 ${r}`);
+        }
+        // 턴이 넘어갈 때: 제한 라운드/생존 목표 판정
+        function storyTurnCheck(nextSide) {
+            if (!storyCtx || nextSide !== 'p1') return false;
+            const o = storyCtx.st.obj, round = (battle.turnCount + 1) / 2;
+            if (o.type === 'limit' && round > o.n) { battle.storyForce = 'p2'; showVictory(); return true; }
+            if (o.type === 'survive' && round > o.n) { battle.storyForce = 'p1'; showVictory(); return true; }
+            return false;
+        }
+        function starRow(n) { return [0, 1, 2].map(k => `<i style="animation-delay:${0.4 + k * 0.45}s;color:${k < n ? '#facc15' : '#475569'}">${k < n ? '★' : '☆'}</i>`).join(''); }
+        async function storyBattleEnd(result) {
+            const c = storyCtx; storyCtx = null; storyBusy = true;
+            const me = battle.p1, en = battle.p2, rounds = storyRound(), forced = battle.storyForce; battle.storyForce = null;
+            const win = result === 'p1' && me.hp > 0;
+            const myPct = Math.max(0, me.hp) / me.maxHp, enPct = Math.max(0, en.hp) / en.maxHp;
+            selectedMapId = c.prevMap; aiLevel = c.prevAi;
+            leaveRoomCleanup(); victoryShown = false;
+            const st = c.st; hideScene(); showScene(win ? st.bg : 'dark');
+            storyHud();
+            try {
+                if (!win) {
+                    playSound('lose');
+                    const why = forced === 'p2' ? '제한 라운드를 넘겨 버렸다…' : '에이가 쓰러졌다…';
+                    const k = await scPanel(`<div class="big">💀 패배</div><div class="ln">${why}</div>`, ['🔁 다시 도전', '📖 스토리 지도로'], [1]);
+                    if (k === 0) { storyBusy = false; hideScene(); return runChapter(st.i); }
+                    hideScene(); storyBusy = false; return openStory();
+                }
+                playSound('win');
+                await playScene(st.outro(storySave.flags), st.bg);
+                let stars = 1;
+                if (st.obj.type === 'survive') { if (enPct <= 0.5) stars++; } else if (rounds <= st.par.r) stars++;
+                if (myPct >= st.par.hp) stars++;
+                const first = !storySave.prog[st.i], prev = (storySave.prog[st.i] || {}).stars || 0;
+                const xp = Math.round((st.xp + 20 * stars) * (first ? 1 : 0.5));
+                const ups = addXp(xp);
+                const pts = first ? st.pts : Math.round(st.pts * 0.2); grantPoints(pts);
+                storySave.prog[st.i] = { stars: Math.max(prev, stars) };
+                let unlockMsg = '';
+                if (st.unlock && !storySave.unlocked.includes(st.unlock)) { storySave.unlocked.push(st.unlock); unlockMsg = `🔓 영웅 해금: ${UNITS_MAP[st.unlock].name}`; }
+                saveStory();
+                const lines = [`라운드 ${rounds} · 남은 체력 ${Math.round(myPct * 100)}%`, `✨ 경험치 +${xp}   💰 포인트 +${pts}`];
+                if (ups.length) lines.push(`🆙 레벨 업! Lv.${storySave.lvl} (스킬 포인트 +${ups.length})`);
+                if (unlockMsg) lines.push(unlockMsg);
+                if (stars === 3) lines.push('🌟 완벽한 승리!');
+                await scPanel(`<div class="big">🏆 ${st.title} 클리어!</div><div class="sc-stars">${starRow(stars)}</div>${lines.map(l => `<div class="ln">${l}</div>`).join('')}`, ['계속']);
+                if (st.choice) {
+                    const idx = await askChoice(st.choice.q, st.choice.opts.map(o => o.label));
+                    const o = st.choice.opts[idx]; Object.assign(storySave.flags, o.flags || {}); saveStory();
+                    if (o.say) await playScene(o.say, st.bg);
+                }
+                if (st.i === 9) {
+                    const e = ENDINGS[resolveEnding(storySave.flags)];
+                    await titleCard('ENDING', e.title);
+                    await playScene(e.lines(storySave.flags), 'dawn');
+                    const key = resolveEnding(storySave.flags); if (!storySave.endings.includes(key)) storySave.endings.push(key); saveStory();
+                    const total = Object.values(storySave.prog).reduce((a, b) => a + (b.stars || 0), 0);
+                    await scPanel(`<div class="big">THE END</div><div class="ln">${e.title}</div><div class="ln">영웅 Lv.${storySave.lvl} · 별 ${total} / 30 · 엔딩 ${storySave.endings.length} / 3</div><div class="ln">플레이해 주셔서 감사합니다!</div>`, ['스토리 지도로']);
+                }
+            } finally { hideScene(); storyBusy = false; }
+            openStory();
+        }
+        async function runChapter(i) {
+            if (storyBusy) return; storyBusy = true;
+            try {
+                ensureAudio(); const st = stageFor(i); showScene('dark');
+                if (i === 0 && !storySave.seenIntro) { await playScene(PROLOGUE, 'night'); storySave.seenIntro = true; saveStory(); }
+                await titleCard(st.sub, st.title);
+                await playScene(st.intro(storySave.flags), st.bg);
+                let mod = null;
+                if (st.pre) {
+                    const idx = await askChoice(st.pre.q, st.pre.opts.map(o => o.label)), o = st.pre.opts[idx];
+                    Object.assign(storySave.flags, o.flags || {}); mod = o.mod || null; saveStory();
+                    if (o.say) await playScene(o.say, st.bg);
+                }
+                hideScene(); storyBusy = false;
+                startStoryBattle(st, mod);
+            } catch (e) { hideScene(); storyBusy = false; }
+        }
+
+        // ---------- 스토리 지도 화면 ----------
+        function openStory() {
+            if (!storySave) loadStory();
+            isPracticeMode = false; isLocal2PMode = false; isLanP2PMode = false;
+            switchView('storyView'); renderStory();
+        }
+        let storyLoop = null;
+        function renderStory() {
+            const v = document.getElementById('storyView'), s = storySave, m = heroMuls();
+            const unitOpts = s.unlocked.map(id => `<option value="${id}" ${id === s.hero ? 'selected' : ''}>${UNITS_MAP[id].name}</option>`).join('');
+            const total = Object.values(s.prog).reduce((a, b) => a + (b.stars || 0), 0);
+            const stat = (k, label, effect) => `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px"><span style="width:62px;font-weight:800">${label}</span><button class="st-mini" data-a="-${k}" ${s.alloc[k] <= 0 ? 'disabled' : ''}>−</button><b style="width:30px;text-align:center">${s.alloc[k]}</b><button class="st-mini" data-a="+${k}" ${(s.sp <= 0 || s.alloc[k] >= ALLOC_MAX) ? 'disabled' : ''}>＋</button><span style="color:#94a3b8">${effect}</span></div>`;
+            let chs = '';
+            for (let i = 0; i < 10; i++) {
+                const st = stageFor(i), p = s.prog[i], open = i === 0 || s.prog[i - 1], next = open && !p && (i === 0 || s.prog[i - 1]);
+                chs += `<div class="st-ch ${open ? '' : 'lock'} ${next ? 'next' : ''}"><div class="no">${i === 9 ? 'FINAL' : 'CH.' + (i + 1)}</div><div style="flex:1"><div style="font-weight:900">${open ? st.title : '??? (잠김)'}</div><div style="font-size:11px;color:#94a3b8">${open ? '🎯 ' + st.obj.text : '이전 챕터를 클리어하세요'}</div></div><div style="color:#facc15;letter-spacing:2px">${p ? '★'.repeat(p.stars) + '☆'.repeat(3 - p.stars) : ''}</div><button class="st-mini" data-go="${i}" ${open ? '' : 'disabled'}>${p ? '다시' : '시작'}</button></div>`;
+            }
+            v.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 class="font-display" style="font-size:22px;color:#f9a8d4">📖 스토리 모드 · 하늘의 마지막 포성</h2><div style="display:flex;gap:8px"><button class="st-mini" id="stReset">🗑 새로 시작</button><button class="st-mini" id="stBack">← 로비로</button></div></div>
+            ${storySaveOk ? '' : '<div style="color:#fca5a5;font-size:12px">⚠ 이 환경에서는 진행 저장이 안 될 수 있어요 (브라우저 저장소 차단).</div>'}
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+              <div class="st-card"><div style="display:flex;gap:12px;align-items:center"><canvas id="stHero" width="220" height="260" style="width:130px;height:154px"></canvas><div style="flex:1">
+                <div style="font-weight:900;font-size:16px">${HERO_NAME} <span style="color:#7dd3fc">Lv.${s.lvl}${s.lvl >= LV_MAX ? ' (MAX)' : ''}</span></div>
+                <div style="height:8px;background:#1e293b;border-radius:6px;margin:6px 0;overflow:hidden"><div style="height:100%;width:${s.lvl >= LV_MAX ? 100 : Math.round(s.xp / xpNeed(s.lvl) * 100)}%;background:linear-gradient(90deg,#38bdf8,#a78bfa)"></div></div>
+                <div style="font-size:11px;color:#94a3b8">경험치 ${s.lvl >= LV_MAX ? 'MAX' : s.xp + ' / ' + xpNeed(s.lvl)}</div>
+                <select id="stHeroSel" style="margin-top:8px;width:100%;background:#0f172a;border:1px solid #475569;border-radius:8px;color:#e2e8f0;padding:4px 6px;font-size:13px">${unitOpts}</select></div></div>
+                <div style="margin-top:10px;font-weight:900;color:#fde68a">스킬 포인트 ${s.sp}</div>
+                ${stat('hp', '체력', `+${Math.round((m.hp - 1) * 100)}%`)}${stat('atk', '공격력', `+${Math.round((m.atk - 1) * 100)}%`)}${stat('def', '방어', `-${Math.round((1 - m.def) * 100)}% 피해`)}
+                <div style="font-size:11px;color:#94a3b8;margin-top:6px">레벨마다 체력 +3% · 공격 +1.5%. 포인트는 자유롭게 재분배(−) 할 수 있어요.</div>
+                <div style="margin-top:8px;font-size:12px;color:#cbd5e1">⭐ 별 ${total} / 30 · 🏁 엔딩 ${s.endings.length} / 3 ${s.endings.map(e => ({ true: '🌅', good: '☀️', lone: '🌙' })[e]).join('')}</div></div>
+              <div class="st-card"><div style="font-weight:900;margin-bottom:8px">챕터</div>${chs}</div></div>`;
+            document.getElementById('stBack').onclick = () => { playSound('click'); switchView('lobbyView'); };
+            document.getElementById('stReset').onclick = () => { if (confirm('스토리 진행을 모두 지우고 새로 시작할까요?')) { storySave = defaultSave(); saveStory(); renderStory(); } };
+            document.getElementById('stHeroSel').onchange = (e) => { storySave.hero = e.target.value; saveStory(); };
+            v.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+                const a = b.dataset.a, k = a.slice(1);
+                if (a[0] === '+' && storySave.sp > 0 && storySave.alloc[k] < ALLOC_MAX) { storySave.alloc[k]++; storySave.sp--; }
+                else if (a[0] === '-' && storySave.alloc[k] > 0) { storySave.alloc[k]--; storySave.sp++; }
+                saveStory(); playSound('click'); renderStory();
+            });
+            v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { playSound('click'); runChapter(Number(b.dataset.go)); });
+            if (storyLoop) cancelAnimationFrame(storyLoop);
+            const cv = document.getElementById('stHero');
+            const tick = () => { if (document.getElementById('storyView').classList.contains('hidden') || !cv.isConnected) { storyLoop = null; return; } cv._unit = storySave.hero; drawPortrait(cv, performance.now() / 1000, 1); storyLoop = requestAnimationFrame(tick); };
+            tick();
+        }
+        document.getElementById('openStoryBtn').addEventListener('click', () => { ensureAudio(); playSound('click'); openStory(); });
+        loadStory();
+
 
         // ==========================================
         // 6. CANVAS RENDERING LOOP
@@ -7126,6 +7895,8 @@
                 return pt.life > 0;
             });
 
+            drawPx(ctx);
+
             // Floating Damage / Heal Texts
             battle.floatingTexts = battle.floatingTexts.filter(ft => {
                 ft.y += ft.vy;
@@ -7185,5 +7956,6 @@ html.fsfit,html.fsfit body{overflow:hidden!important;overscroll-behavior:none}`;
   D.addEventListener('fullscreenchange',()=>{if(!D.fullscreenElement&&fs)setFs(false);else burst()});addEventListener('resize',burst);window.visualViewport&&visualViewport.addEventListener('resize',burst);
   setTimeout(burst,300);setTimeout(apply,1500)};
  D.body?init():addEventListener('DOMContentLoaded',init)})();
-</script></body>
+</script>
+</body>
 </html>
