@@ -145,7 +145,7 @@ L.wrap = s => {
         for (const o of f) if (o.al && o.side !== e.side) { let d = Math.hypot(o.x - e.x, o.y - e.y); if (d > see) continue; if (o.D.fx.taunt) d -= 1.2; if (o === e.tg) d -= .6; if (d < bd) { bd = d; b = o; } } e.tg = b; }
       const sp = e.D.spd * (1 - e.sl), T = e.tg; e.cd -= dt * (1 - e.sl * .5) * (ha.some(h => Math.hypot(h.x - e.x, h.y - e.y) < 3.2) && !e.side ? 1.18 : 1);
       if (T) {
-        const dx = T.x - e.x, dy = T.y - e.y, d = Math.hypot(dx, dy) || .01, rg = e.D.rng + (T.D.sz + e.D.sz - 2) * .3;
+        const dx = T.x - e.x, dy = T.y - e.y; if (Math.abs(dx) > .15) e.fc = dx < 0 ? 1 : 0; const d = Math.hypot(dx, dy) || .01, rg = e.D.rng + (T.D.sz + e.D.sz - 2) * .3;
         if (d > rg) { e.x += dx / d * sp * dt; e.y += dy / d * sp * dt; }
         else if (e.cd <= 0) {
           e.cd = e.D.cd; e.a = .25; const fx = e.D.fx; let v = e.dmg * rage; if (!e.side) { let m = 0; for (const h of au) if (h !== e && Math.hypot(h.x - e.x, h.y - e.y) < 3.2) m = .12; v *= 1 + m; }
@@ -155,7 +155,7 @@ L.wrap = s => {
           if (fx.splash) { ev('x', fi, +T.x.toFixed(1), +T.y.toFixed(1), fx.splash, e.d); for (const o of f) if (o !== T && o.al && o.side !== e.side && Math.hypot(o.x - T.x, o.y - T.y) <= fx.splash) hurt(f, fi, e, o, v * .45, 1); }
           if (fx.chain) { let c = T, vv = v; const did = new Set([T]); for (let k = 0; k < fx.chain; k++) { let b = null, bd = 2.8; for (const o of f) if (o.al && o.side !== e.side && !did.has(o)) { const q = Math.hypot(o.x - c.x, o.y - c.y); if (q < bd) { bd = q; b = o; } } if (!b) break; vv *= .7; did.add(b); ev('s', fi, +c.x.toFixed(1), +c.y.toFixed(1), +b.x.toFixed(1), +b.y.toFixed(1), e.d, -1, b.id); hurt(f, fi, e, b, vv, 1); c = b; } }
         }
-      } else if (e.side) e.x -= sp * dt;
+      } else if (e.side) { e.x -= sp * dt; e.fc = 1; } else e.fc = 0;
       if (e.side && fi < N && e.x < 1.2 && e.al) { e.al = 0; const p = s.pl[fi]; p.leak++; const k = Object.assign({}, e, { al: 1, x: 17 + Math.random() * 2, tg: null, by: null }); G.f[N + p.team].push(k); ev('l', fi); }
     }
     for (let i = 0; i < f.length; i++) { const a = f[i]; if (!a.al) continue; for (let j = i + 1; j < f.length; j++) { const b = f[j]; if (!b.al) continue; const dx = b.x - a.x, dy = b.y - a.y, r = .27 * (a.D.sz + b.D.sz); if (Math.abs(dx) > r || Math.abs(dy) > r) continue; const d = Math.hypot(dx, dy) || .01; if (d < r) { const k = (r - d) / d * .25; if (!a.king) { a.x -= dx * k; a.y -= dy * k; } if (!b.king) { b.x += dx * k; b.y += dy * k; } } } }
@@ -179,7 +179,7 @@ L.wrap = s => {
   G.snap = since => ({
     s: { mode: s.mode, draft: s.draft, diff: s.diff, wave: s.wave, ph: s.ph, tm: Math.max(0, Math.ceil(s.tm)), over: s.over, win: s.win, sp: s.sp, teams: s.teams.map(t => ({ hp: Math.round(t.hp), max: Math.round(t.max), up: t.up })) },
     pl: s.pl.map(p => ({ i: p.i, name: p.name, bot: p.bot, ai: p.ai, team: p.team, race: p.race, opt: p.opt, ros: p.ros, gold: Math.floor(p.gold), cry: p.cry, inc: p.inc, work: p.work, un: p.un, rd: p.rd, kills: p.kills, leak: p.leak, sent: p.sent, q: p.q, rr: p.rr, dmg: Math.round(p.dmg), lg: p.lg || 0 })),
-    f: G.f.map(f => f.filter(e => e.al || e.king).map(e => [e.id, e.d, e.side, +e.x.toFixed(2), +e.y.toFixed(2), Math.max(0, Math.round(e.hp / e.max * 100)), e.t, (e.a > 0 ? 1 : 0) | (e.sl > 0 ? 2 : 0) | (e.st > 0 ? 4 : 0) | (e.dotT > 0 ? 8 : 0) | (e.tg && e.tg.al && e.cd < .24 && !(e.st > 0) && Math.hypot(e.tg.x - e.x, e.tg.y - e.y) <= e.D.rng + (e.tg.D.sz + e.D.sz - 2) * .3 + .25 ? 16 : 0), e.u || 0])),
+    f: G.f.map(f => f.filter(e => e.al || e.king).map(e => [e.id, e.d, e.side, +e.x.toFixed(2), +e.y.toFixed(2), Math.max(0, Math.round(e.hp / e.max * 100)), e.t, (e.a > 0 ? 1 : 0) | (e.sl > 0 ? 2 : 0) | (e.st > 0 ? 4 : 0) | (e.dotT > 0 ? 8 : 0) | (e.tg && e.tg.al && e.cd < .24 && !(e.st > 0) && Math.hypot(e.tg.x - e.x, e.tg.y - e.y) <= e.D.rng + (e.tg.D.sz + e.D.sz - 2) * .3 + .25 ? 16 : 0) | ((e.fc == null ? e.side : e.fc) ? 32 : 0), e.u || 0])),
     ev: G.ev.filter(e => e[0] > (since || 0)), es: G.es });
   G.save = () => JSON.stringify(s);
   return G;
