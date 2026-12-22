@@ -1,35 +1,25 @@
-// 공격 동작: 그림 한 장을 그물로 나눠 휘게 해서 준비, 휘두르기, 되돌아오기 자세를 만든다
+// 공격 동작: 그림에서 팔, 무기, 머리, 날개를 떼어 내 관절을 축으로 움직인다 (부위와 각도는 rig.js)
 window.ANIM = (() => {
-  // 동작별 [몸 기울임, 팔 회전, 팔 뻗기, 들어 올림, 돌진, 뛰기, 몸 회전]
-  const ST = {
-    slash: [.13, .62, .05, 0, .3, .04, .1], punch: [.14, .2, .16, 0, .34, .03, .08], bash: [.12, .08, .14, 0, .36, 0, .06], claw: [.15, .5, .08, 0, .32, .06, .1],
-    thrust: [.12, .1, .2, 0, .32, 0, .05], slam: [.12, .6, .04, .05, .24, .24, .07], slamB: [.12, .6, .04, .05, .24, .24, .07], bite: [.05, -.12, .13, 0, .42, .12, .1],
-    bow: [-.1, -.06, -.07, 0, -.1, 0, -.04], gun: [-.12, -.16, -.09, 0, -.14, 0, -.06], throw: [.18, .6, .08, 0, .14, .05, .1], cast: [.07, -.4, .05, .07, .06, .07, .02], drum: [.08, .5, 0, .03, .04, .1, .02], breath: [.1, .16, .1, .02, .16, .05, .06] };
+  // 몸 전체의 움직임 [앞으로 딛기, 뛰어오름, 상체 기울임]
+  const ST = { slash: [.1, 0, .05], punch: [.12, 0, .06], bash: [.16, 0, .04], claw: [.12, 0, .05], thrust: [.1, 0, .03], slam: [.08, .1, .05], bite: [.18, .06, .04], bow: [-.03, 0, -.02], gun: [-.05, 0, -.03], throw: [.05, 0, .06], cast: [0, .03, .02], drum: [0, .02, .02], breath: [.04, .05, .04] };
   const D = ('bash bow cast slash bash claw cast slash slam bow cast bite punch throw gun slam bash gun cast slam ' +
     'claw throw cast thrust slash throw breath breath slash gun throw slash slash throw drum slam punch cast cast cast ' +
     'claw bite bite bite bow cast slam slash bite throw slash throw slam').split(' ');
   const PJ = { 1: 'arrow', 9: 'arrow', 17: 'shot', 29: 'arrow', 44: 'arrow', 13: 'lob', 14: 'lob', 30: 'lob', 49: 'lob', 51: 'lob', 21: 'spear', 25: 'spear', 33: 'spear', 18: 'zap', 26: 'breath', 27: 'breath' };
   // 원본 그림이 왼쪽을 보는 것들 (무기나 머리가 왼쪽)
-  const sd = d => d >= 56 ? d - 56 : d, LF = new Set([10, 11, 14, 18, 20, 23, 27, 35]), left = d => (d >= 40 && d < 52) || LF.has(sd(d)), sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-  function warp(d, x, y, t) { const s = ST[D[sd(d)]], back = D[sd(d)] === 'slamB', u = left(d) ? 1 - x : x, up = 1 - y; let X = u, Y = y;
-    const f = back ? sm(.5, .15, u) : sm(.48, .82, u), W = f * sm(.05, .4, up), B = (back ? sm(.5, .85, u) : sm(.5, .18, u)) * sm(.1, .4, up);
-    const rot = (a, px, py) => { const c = Math.cos(a), k = Math.sin(a), dx = X - px, dy = Y - py; X = px + dx * c - dy * k; Y = py + dx * k + dy * c; };
-    rot(s[1] * t * W * (back ? -1 : 1), .5, .5); rot(-s[1] * .3 * t * B, .5, .5);
-    X += s[2] * t * W + s[0] * t * Math.pow(up, 1.5); Y += Math.abs(s[0] * t) * .22 * up - s[3] * (t > 0 ? t : t * .6) * up;
-    return [left(d) ? 1 - X : X, Y]; }
-  const P = 240, PAD = 48, K = P / 352, N = 9, memo = new Map(); let budget = 0;
-  function tri(c, im, sx, sy, a, b, q) { // a,b,q: [원본x, 원본y, 결과x, 결과y]
-    const mx = (a[2] + b[2] + q[2]) / 3, my = (a[3] + b[3] + q[3]) / 3, g = p => { const dx = p[2] - mx, dy = p[3] - my, l = Math.hypot(dx, dy) || 1; return [p[2] + dx / l * .9, p[3] + dy / l * .9]; };
-    const det = (b[0] - a[0]) * (q[1] - a[1]) - (q[0] - a[0]) * (b[1] - a[1]); if (!det) return; const m = i => [((b[i] - a[i]) * (q[1] - a[1]) - (q[i] - a[i]) * (b[1] - a[1])) / det, ((q[i] - a[i]) * (b[0] - a[0]) - (b[i] - a[i]) * (q[0] - a[0])) / det], h = m(2), v = m(3);
-    c.save(); c.beginPath(); [a, b, q].map(g).forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.clip(); c.transform(h[0], v[0], h[1], v[1], a[2] - h[0] * a[0] - h[1] * a[1], a[3] - v[0] * a[0] - v[1] * a[1]); c.drawImage(im, sx, sy, 256, 256, 0, 0, 256, 256); c.restore(); }
-  function pose(d, t, im, k) { const i = Math.round(t * 5); if (!i) return null; const key = d * 20 + i + 6; let o = memo.get(key); if (o) return o; if (budget <= 0) return null; budget--;
-    o = document.createElement('canvas'); o.width = o.height = P; const c = o.getContext('2d'), sx = k % 4 * 256, sy = Math.floor(k / 4) * 256, G = [];
-    for (let y = 0; y <= N; y++) for (let x = 0; x <= N; x++) { const w = warp(d, x / N, y / N, i / 5); G.push([x / N * 256, y / N * 256, (w[0] * 256 + PAD) * K, (w[1] * 256 + PAD) * K]); }
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const j = y * (N + 1) + x; tri(c, im, sx, sy, G[j], G[j + 1], G[j + N + 1]); tri(c, im, sx, sy, G[j + 1], G[j + N + 2], G[j + N + 1]); }
-    memo.set(key, o); return o; }
-  // q: 화면 속 병사 상태. 돌려주는 값 -1 은 끝까지 젖힌 자세, 1 은 끝까지 친 자세
-  function phase(q, wind, n, dt, sp) { const len = .5 / Math.pow(sp, .7), p = (n - (q.at || -9)) / len;
-    if (p < 1) { if (p < .17) return q.w0 + (1 - q.w0) * (1 - Math.pow(1 - p / .17, 2)); if (p < .42) return 1; const z = (p - .42) / .58; return 1 - z * z * (3 - 2 * z); }
-    q.wu = Math.max(0, Math.min(1, (q.wu || 0) + (wind ? dt * 6 * sp : -dt * 5))); return -q.wu * (2 - q.wu); }
-  return { ST, D, left, PJ, pose, phase, frame() { budget = 5; }, body: d => ST[D[sd(d)]], P, SCALE: 352 / 256, PADK: PAD / 256, style: d => D[sd(d)], sd, pj: d => PJ[sd(d)] };
+  const sd = d => d >= 56 ? d - 56 : d, LF = new Set([10, 11, 14, 18, 20, 23, 27, 35, 47]), left = d => (d >= 40 && d < 52) || LF.has(sd(d));
+  // 자세 t: -1 끝까지 젖힘, 0 평소, 1 끝까지 침. 부위마다 회전과 이동을 행렬로 돌려준다
+  const mat = (p, t) => { const v = t < 0 ? p[2] : p[3], k = Math.abs(t), a = v[0] * k * Math.PI / 180, z = 1 + (v[3] - 1) * k, c = Math.cos(a) * z, s = Math.sin(a) * z, [x, y] = p[1]; return [c, s, -s, c, x - c * x + s * y + v[1] * k, y - s * x - c * y + v[2] * k]; };
+  const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+  const has = d => !!RIG[sd(d)], swing = d => has(d) && RIG[sd(d)].some(p => p[4].tip);
+  // 256 크기 칸 좌표로 몸통과 부위를 그린다
+  function draw(c, d, t, base, k, parts) { const R = RIG[sd(d)], M = R.map((p, i) => mat(p, p[4].rel && t > 0 ? 0 : t)); c.drawImage(base, k % 4 * 256, (k >> 2) * 256, 256, 256, 0, 0, 256, 256);
+    for (let i = R.length - 1; i >= 0; i--) { const p = R[i], q = p[0], m = p[4].p != null ? mul(M[p[4].p], M[i]) : M[i]; if (p[4].rel && t > .12) continue; c.save(); c.transform(...m); c.drawImage(parts, q[0], q[1], q[2], q[3], q[4], q[5], q[2], q[3]); c.restore(); } }
+  // 무기 끝이 지나간 자리: t0에서 t1까지의 [끝, 손잡이 쪽] 점들
+  function trail(d, t0, t1) { const R = RIG[sd(d)], p = R && R.find(p => p[4].tip); if (!p) return null; const [x, y] = p[4].tip, ix = x + (p[1][0] - x) * .38, iy = y + (p[1][1] - y) * .38, o = []; for (let i = 0; i <= 10; i++) { const m = mat(p, t0 + (t1 - t0) * i / 10); o.push([m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5], m[0] * ix + m[2] * iy + m[4], m[1] * ix + m[3] * iy + m[5]]); } return o; }
+  // q: 화면 속 병사 상태
+  function phase(q, wind, n, dt, sp) { const len = .62 / Math.pow(sp, .7), p = (n - (q.at || -9)) / len; q.sw = 0;
+    if (p < 1) { if (p < .2) { const k = p / .2; q.sw = 1; return q.w0 + (1 - q.w0) * k * k * (3 - 2 * k); } if (p < .48) { q.sw = p < .34 ? 1 - (p - .2) / .14 : 0; return 1; } const z = (p - .48) / .52; return 1 - z * z * (3 - 2 * z); }
+    q.wu = Math.max(0, Math.min(1, (q.wu || 0) + (wind ? dt * 4.5 * sp : -dt * 4))); return -q.wu * q.wu * (3 - 2 * q.wu); }
+  return { D, left, draw, trail, has, swing, phase, body: d => ST[D[sd(d)]], style: d => D[sd(d)], sd, pj: d => PJ[sd(d)] };
 })();
