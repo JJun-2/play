@@ -10,8 +10,8 @@ window.ANIM = (() => {
     'claw bite bite bite bow cast slam slash bite throw slash throw slam').split(' ');
   const PJ = { 1: 'arrow', 9: 'arrow', 17: 'shot', 29: 'arrow', 44: 'arrow', 13: 'lob', 14: 'lob', 30: 'lob', 49: 'lob', 51: 'lob', 21: 'spear', 25: 'spear', 33: 'spear', 18: 'zap', 26: 'breath', 27: 'breath' };
   // 원본 그림이 왼쪽을 보는 것들 (무기나 머리가 왼쪽)
-  const LF = new Set([10, 11, 14, 18, 20, 23, 27, 35]), left = d => (d >= 40 && d < 52) || LF.has(d), sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-  function warp(d, x, y, t) { const s = ST[D[d]], back = D[d] === 'slamB', u = left(d) ? 1 - x : x, up = 1 - y; let X = u, Y = y;
+  const sd = d => d >= 56 ? d - 56 : d, LF = new Set([10, 11, 14, 18, 20, 23, 27, 35]), left = d => (d >= 40 && d < 52) || LF.has(sd(d)), sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  function warp(d, x, y, t) { const s = ST[D[sd(d)]], back = D[sd(d)] === 'slamB', u = left(d) ? 1 - x : x, up = 1 - y; let X = u, Y = y;
     const f = back ? sm(.5, .15, u) : sm(.48, .82, u), W = f * sm(.05, .4, up), B = (back ? sm(.5, .85, u) : sm(.5, .18, u)) * sm(.1, .4, up);
     const rot = (a, px, py) => { const c = Math.cos(a), k = Math.sin(a), dx = X - px, dy = Y - py; X = px + dx * c - dy * k; Y = py + dx * k + dy * c; };
     rot(s[1] * t * W * (back ? -1 : 1), .5, .5); rot(-s[1] * .3 * t * B, .5, .5);
@@ -31,5 +31,5 @@ window.ANIM = (() => {
   function phase(q, wind, n, dt, sp) { const len = .5 / Math.pow(sp, .7), p = (n - (q.at || -9)) / len;
     if (p < 1) { if (p < .17) return q.w0 + (1 - q.w0) * (1 - Math.pow(1 - p / .17, 2)); if (p < .42) return 1; const z = (p - .42) / .58; return 1 - z * z * (3 - 2 * z); }
     q.wu = Math.max(0, Math.min(1, (q.wu || 0) + (wind ? dt * 6 * sp : -dt * 5))); return -q.wu * (2 - q.wu); }
-  return { ST, D, left, PJ, pose, phase, frame() { budget = 5; }, body: d => ST[D[d]], P, SCALE: 352 / 256, PADK: PAD / 256, style: d => D[d] };
+  return { ST, D, left, PJ, pose, phase, frame() { budget = 5; }, body: d => ST[D[sd(d)]], P, SCALE: 352 / 256, PADK: PAD / 256, style: d => D[sd(d)], sd, pj: d => PJ[sd(d)] };
 })();
