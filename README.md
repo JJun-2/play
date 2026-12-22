@@ -11,9 +11,10 @@
 | 야화: 귀신 베는 밤 | `yahwa/` | 로그라이크 생존 액션 |
 | 흑월 성채 | `blackmoon-keep/` | 핵앤슬래시 RPG |
 | 스카이 아레나 | `sky-arena/` | 턴제 포격 대전 |
-| 열 개의 군단 | `legion-td/` | 타워 디펜스 (온라인 협동·대전) |
+| 열 개의 군단 | `legion-td/` | 군단 디펜스 (혼자, 온라인 1~4인) |
 | 달그믐 마을 | `dalgeumeum/` | 카드 타워 디펜스 |
 
 ## 사용한 외부 자료
 - 달그믐 마을 타일: Kenney Tiny Town (CC0) — `dalgeumeum/assets/Kenney-Tiny-Town-License.txt`
 - 야화 효과: pixelfx (MIT), 3D 모델 일부: Quaternius (CC0)
+- 열 개의 군단: 그림은 AI 이미지 도구로 직접 제작, 음악과 효과음은 코드로 합성, 온라인 연결은 PeerJS (MIT) — `legion-td/peerjs-LICENSE.txt`
