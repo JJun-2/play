@@ -151,9 +151,9 @@ L.wrap = s => {
           e.cd = e.D.cd; e.a = .25; const fx = e.D.fx; let v = e.dmg * rage; if (!e.side) { let m = 0; for (const h of au) if (h !== e && Math.hypot(h.x - e.x, h.y - e.y) < 3.2) m = .12; v *= 1 + m; }
           if (fx.heal) { let b = null, r = .92; for (const o of f) if (o.al && o.side === e.side && !o.king && o.hp / o.max < r && Math.hypot(o.x - e.x, o.y - e.y) < 5) { r = o.hp / o.max; b = o; } if (b) { b.hp = Math.min(b.max, b.hp + e.dmg * fx.heal); ev('h', fi, +b.x.toFixed(1), +b.y.toFixed(1)); } }
           const hit = [T]; if (fx.multi) { for (const o of f) { if (hit.length > fx.multi - 1) break; if (o !== T && o.al && o.side !== e.side && Math.hypot(o.x - e.x, o.y - e.y) <= rg) hit.push(o); } }
-          for (const o of hit) { ev(e.D.rng > 2 ? 's' : 'm', fi, +e.x.toFixed(1), +e.y.toFixed(1), +o.x.toFixed(1), +o.y.toFixed(1), e.d); hurt(f, fi, e, o, v); }
+          for (const o of hit) { ev(e.D.rng > 2 ? 's' : 'm', fi, +e.x.toFixed(1), +e.y.toFixed(1), +o.x.toFixed(1), +o.y.toFixed(1), e.d, e.id, o.id); hurt(f, fi, e, o, v); }
           if (fx.splash) { ev('x', fi, +T.x.toFixed(1), +T.y.toFixed(1), fx.splash, e.d); for (const o of f) if (o !== T && o.al && o.side !== e.side && Math.hypot(o.x - T.x, o.y - T.y) <= fx.splash) hurt(f, fi, e, o, v * .45, 1); }
-          if (fx.chain) { let c = T, vv = v; const did = new Set([T]); for (let k = 0; k < fx.chain; k++) { let b = null, bd = 2.8; for (const o of f) if (o.al && o.side !== e.side && !did.has(o)) { const q = Math.hypot(o.x - c.x, o.y - c.y); if (q < bd) { bd = q; b = o; } } if (!b) break; vv *= .7; did.add(b); ev('s', fi, +c.x.toFixed(1), +c.y.toFixed(1), +b.x.toFixed(1), +b.y.toFixed(1), e.d); hurt(f, fi, e, b, vv, 1); c = b; } }
+          if (fx.chain) { let c = T, vv = v; const did = new Set([T]); for (let k = 0; k < fx.chain; k++) { let b = null, bd = 2.8; for (const o of f) if (o.al && o.side !== e.side && !did.has(o)) { const q = Math.hypot(o.x - c.x, o.y - c.y); if (q < bd) { bd = q; b = o; } } if (!b) break; vv *= .7; did.add(b); ev('s', fi, +c.x.toFixed(1), +c.y.toFixed(1), +b.x.toFixed(1), +b.y.toFixed(1), e.d, -1, b.id); hurt(f, fi, e, b, vv, 1); c = b; } }
         }
       } else if (e.side) e.x -= sp * dt;
       if (e.side && fi < N && e.x < 1.2 && e.al) { e.al = 0; const p = s.pl[fi]; p.leak++; const k = Object.assign({}, e, { al: 1, x: 17 + Math.random() * 2, tg: null, by: null }); G.f[N + p.team].push(k); ev('l', fi); }
@@ -179,7 +179,7 @@ L.wrap = s => {
   G.snap = since => ({
     s: { mode: s.mode, draft: s.draft, diff: s.diff, wave: s.wave, ph: s.ph, tm: Math.max(0, Math.ceil(s.tm)), over: s.over, win: s.win, sp: s.sp, teams: s.teams.map(t => ({ hp: Math.round(t.hp), max: Math.round(t.max), up: t.up })) },
     pl: s.pl.map(p => ({ i: p.i, name: p.name, bot: p.bot, ai: p.ai, team: p.team, race: p.race, opt: p.opt, ros: p.ros, gold: Math.floor(p.gold), cry: p.cry, inc: p.inc, work: p.work, un: p.un, rd: p.rd, kills: p.kills, leak: p.leak, sent: p.sent, q: p.q, rr: p.rr, dmg: Math.round(p.dmg), lg: p.lg || 0 })),
-    f: G.f.map(f => f.filter(e => e.al || e.king).map(e => [e.id, e.d, e.side, +e.x.toFixed(2), +e.y.toFixed(2), Math.max(0, Math.round(e.hp / e.max * 100)), e.t, (e.a > 0 ? 1 : 0) | (e.sl > 0 ? 2 : 0) | (e.st > 0 ? 4 : 0) | (e.dotT > 0 ? 8 : 0), e.u || 0])),
+    f: G.f.map(f => f.filter(e => e.al || e.king).map(e => [e.id, e.d, e.side, +e.x.toFixed(2), +e.y.toFixed(2), Math.max(0, Math.round(e.hp / e.max * 100)), e.t, (e.a > 0 ? 1 : 0) | (e.sl > 0 ? 2 : 0) | (e.st > 0 ? 4 : 0) | (e.dotT > 0 ? 8 : 0) | (e.tg && e.tg.al && e.cd < .24 && !(e.st > 0) && Math.hypot(e.tg.x - e.x, e.tg.y - e.y) <= e.D.rng + (e.tg.D.sz + e.D.sz - 2) * .3 + .25 ? 16 : 0), e.u || 0])),
     ev: G.ev.filter(e => e[0] > (since || 0)), es: G.es });
   G.save = () => JSON.stringify(s);
   return G;
