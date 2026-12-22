@@ -1,1 +1,3 @@
 Sound effects: SFX Kit by Wyzowl via @fastmotion/sfx (npm), CC0-1.0 public domain.
+Music instruments (m_*.mp3): FluidR3 GM SoundFont by Frank Wen, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), via gleitz/midi-js-soundfonts; notes trimmed and normalised.
+Character lines (v_*.mp3): AI-synthesised speech made with Supertonic 3 (Supertone, OpenRAIL-M). Not recordings of real people.
