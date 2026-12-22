@@ -397,6 +397,34 @@ img{-webkit-user-drag:none;pointer-events:none}
 #toast{bottom:auto;top:168px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.6);animation:toastIn .25s}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-8px)}}
 @media (max-height:520px){#toast{top:118px;padding:6px 12px;font-size:13px}}
+
+/* ===== v8 ===== */
+.golay{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.goside{display:flex;flex-direction:column;gap:10px;min-width:0}.goside .card{margin:0!important;padding:10px 12px}
+.gobar{position:sticky;bottom:-28px;z-index:5;padding:14px 0 28px;background:linear-gradient(transparent,#0d070b 34%)}
+.gobar #goRun{width:100%;min-height:58px;font-size:20px;box-shadow:0 6px 26px rgba(200,40,46,.45)}
+@media(min-width:1080px){#hpane:has(.golay){max-width:1320px}.golay{grid-template-columns:minmax(0,1fr) 430px;align-items:start}.goside button{min-height:38px}}
+.lhero{-webkit-mask-image:none!important;mask-image:none!important}
+.lhero .hi{position:absolute;left:44%;transform:translateX(-50%);bottom:0;height:100%;max-width:96%;aspect-ratio:3/4;background:center bottom/contain no-repeat;-webkit-mask:linear-gradient(90deg,transparent 0,#000 12%,#000 86%,transparent 99%),linear-gradient(0deg,transparent 0,#000 16%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 0,#000 12%,#000 86%,transparent 99%) intersect,linear-gradient(0deg,transparent 0,#000 16%)}
+.lhero .nm{z-index:1}
+body:has(#ovM.on) #toast{top:auto;bottom:26px}
+.res{display:flex;gap:14px;font-weight:500}.res b{color:#ffe0a0;font-weight:700}
+.bark{top:auto;left:14px;bottom:64px}
+.by{margin:0 0 10px;color:#e8b8a8}.by b{color:#ff8a7a}.rh{margin:14px 0 6px;font-size:18px}
+.dmg>div{display:grid;grid-template-columns:minmax(84px,132px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:4px 0}.dmg i{height:10px;background:#2a1c20;border-radius:5px;overflow:hidden}.dmg i b{display:block;height:100%;background:linear-gradient(90deg,#c8282e,#f0b050)}.dmg em{font-style:normal;color:#d8c8b0;font-variant-numeric:tabular-nums}
+.goals{margin-top:6px;line-height:1.7;font-size:14px}
+#boot{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08);z-index:9;transition:opacity .4s}#boot i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c8282e,#ffcf7a);transition:width .2s}#boot.done{opacity:0}
+html:has(#ovL.on) #fsfitBar,html:has(#ovM.on) #fsfitBar{display:none!important}
+@media(max-height:520px),(max-width:520px){#fsfitBar{zoom:1!important}html:has(#title.on) #fsfitBar{bottom:auto;top:10px;left:auto;right:10px}html:has(#hub.on) #fsfitBar{display:none!important}.bark{bottom:60px;max-width:230px;padding:4px 10px}.bark b{font-size:15px}.res{gap:8px;font-size:12px}
+ .gobar{bottom:-16px;padding:8px 0 16px}.gobar #goRun{min-height:48px;font-size:17px}}
+@media(max-width:520px){.res span{display:block;line-height:1.15}.dmg>div{grid-template-columns:92px minmax(0,1fr) auto;font-size:12.5px;gap:6px}}
+#ovM #mBtn{position:sticky;bottom:-1px;background:linear-gradient(transparent,#120a0e 30%);padding:14px 0 4px;z-index:3}
+@media(max-width:1079px){.golay{display:flex;flex-direction:column}.goside{display:contents}}
+#title h1+*,#title p,.sub{word-break:keep-all}
+body:has(#ovL.on) #toast{opacity:0!important}
+@media(max-height:520px) and (orientation:landscape){.hmis{top:122px!important}.bark{left:112px;bottom:14px}}
+@media(max-width:520px){body:has(#ovM.on) #toast{bottom:auto;top:6px}}
+@media(max-width:520px){.hud .tm{left:57%!important;top:12px!important;font-size:19px!important}.hud .me .hpb{width:78px}.hud .me .trb{width:92px}}
 </style>
 </head>
 <body>
@@ -407,7 +435,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 <div class="scr" id="hub"><div class="bg" id="hubBg" style="background-image:url(img/b_sakura.webp)"></div>
  <div class="topbar"><b class="logo">야경단 본부</b><div class="res" id="hres"></div><button class="ic" data-h="opt" aria-label="설정">⚙</button><button class="ic" id="hExit" aria-label="나가기">⏻</button></div>
  <div class="lobby" id="lobby"><div class="lhero" id="lHero"></div>
-  <div class="lmenu"><button class="big" data-h="go"><b>출전</b><i>出陣</i></button><button data-h="hunt"><b>검사</b><i>剣士</i></button><button data-h="pet"><b>펫</b><i>式神</i></button><button data-h="train"><b>수련</b><i>修練</i></button><button data-h="arms"><b>무구고</b><i>武具</i></button><button data-h="book"><b>기록</b><i>記録</i></button></div></div>
+  <div class="lmenu"><button class="big" data-h="go"><b>출진</b><i>出陣</i></button><button data-h="hunt"><b>검사</b><i>剣士</i></button><button data-h="pet"><b>펫</b><i>式神</i></button><button data-h="train"><b>수련</b><i>修練</i></button><button data-h="arms"><b>무구고</b><i>武具</i></button><button data-h="book"><b>기록</b><i>記録</i></button></div></div>
  <div class="panel" id="hpanel"><div class="ph"><button class="back" id="hBack">◀</button><h3 id="hTitle"></h3></div><div id="hpane"></div></div></div>
 <div class="scr" id="game"><canvas id="cv"></canvas>
  <div class="hud"><div class="xp"><i id="hXp"></i></div><div class="lv" id="hLv">Lv 1</div><div class="tm" id="hTm">00:00</div>
