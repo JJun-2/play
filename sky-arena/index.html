@@ -2816,7 +2816,7 @@
             shield:   { name: '수호 방벽', icon: '🛡️', color: '#38bdf8', inst: true, desc: '다음 피격 1회 피해 60% 감소' },
             heal:     { name: '응급 치유', icon: '💚', color: '#4ade80', inst: true, desc: '즉시 체력 +170' },
             teleport: { name: '단거리 도약', icon: '🌀', color: '#a78bfa', inst: true, desc: '바라보는 방향으로 약 300px 순간이동' },
-            double:   { name: '속사 사격', icon: '✌️', color: '#fde047', item: 'double_fire', desc: '다음 공격 2연속 발사' },
+            double:   { name: '속사 사격', icon: '✌️', color: '#fde047', item: 'double_fire', desc: '다음 포격을 2번 연속 발사' },
             power:    { name: '화력 증폭', icon: '💥', color: '#fb923c', item: 'power_up', desc: '다음 공격 피해 +35%' },
             crit:     { name: '급소 조준', icon: '🔍', color: '#facc15', item: 'crit_lens', desc: '다음 공격 치명타(1.5배)' },
             guide:    { name: '유도 보정', icon: '🎯', color: '#2dd4bf', item: 'guide_laser', desc: '다음 포탄이 적 근처에서 자동 유도' },
@@ -2837,8 +2837,8 @@
         const skillOf = (uid) => SKILL_KINDS[UNIT_SKILL[uid] || 'shield'];
 
         const ITEMS_DB = [
-            { id: 'double_fire', name: '더블 샷', icon: '✌️', desc: '포탄을 2연속 발사 (피해 70%x2)' },
-            { id: 'triple_fire', name: '트리플 샷', icon: '🔱', desc: '포탄을 3연속 발사 (피해 55%x3)' },
+            { id: 'double_fire', name: '더블 샷', icon: '✌️', desc: '포격을 통째로 2번 연속 (특수탄 포함, 각 피해 80%)' },
+            { id: 'triple_fire', name: '트리플 샷', icon: '🔱', desc: '포격을 통째로 3번 연속 (특수탄 포함, 각 피해 65%)' },
             { id: 'power_up', name: '화약 증폭제', icon: '💥', desc: '이번 턴 공격력 +35% 증가' },
             { id: 'mega_blast', name: '초대형 탄두', icon: '💣', desc: '폭발 반경과 지형 파괴력 1.8배' },
             { id: 'repair_small', name: '긴급 수리키트', icon: '🩹', desc: '즉시 체력 +220 회복' },
@@ -2848,9 +2848,9 @@
             { id: 'no_wind', name: '무풍 안정장치', icon: '🧭', desc: '이번 발사는 바람 영향을 받지 않음' },
             { id: 'sp_charge', name: '궁극기 배터리', icon: '🔋', desc: '연속 명중 2회·피해 30% 상태로 즉시 충전 (쿨타임 중엔 효과 없음)' },
             { id: 'fuel_tank', name: '보조 추진기', icon: '⛽', desc: '이동 기력(연료) 100% 즉시 회복' },
-            { id: 'banana_bomb', name: '슈퍼 바나나탄', icon: '🍌', desc: '착탄 시 4개의 바나나 자탄 추가 폭발!' },
-            { id: 'holy_grenade', name: '할렐루야 성탄', icon: '✝️', desc: '엄청난 충격파와 함께 치명타 폭발' },
-            { id: 'sniper_bullet', name: '철갑 저격탄', icon: '🔫', desc: '탄속 증가, 바람 저항 감소, 관통 피해' },
+            { id: 'banana_bomb', name: '슈퍼 바나나탄', icon: '🍌', desc: '착탄 후 좌우로 4번 추가 폭발' },
+            { id: 'holy_grenade', name: '할렐루야 성탄', icon: '✝️', desc: '폭발 범위 +35%, 피해 +35%' },
+            { id: 'sniper_bullet', name: '철갑 저격탄', icon: '🔫', desc: '탄속 +20%, 바람 영향 절반, 방어막 관통' },
             { id: 'drill_shell', name: '지형 붕괴탄', icon: '⛏️', desc: '지형을 깊게 파내어 낙사를 유도' },
             { id: 'vamp_fang', name: '흡혈 코팅탄', icon: '🧛', desc: '입힌 피해의 50%만큼 체력 흡수' },
             { id: 'crit_lens', name: '치명타 조준경', icon: '🔍', desc: '이번 공격 무조건 치명타(1.5배) 적중' },
@@ -2858,8 +2858,8 @@
             { id: 'anti_gravity', name: '부유 풍선탄', icon: '🎈', desc: '중력이 절반으로 줄어 멀리 날아감' },
             { id: 'teleport_beacon', name: '전술 도약기', icon: '🌀', desc: '발사 대신 탄착 지점으로 순간이동!' },
             { id: 'smoke_screen', name: '연막 회복탄', icon: '🌫️', desc: '방어막 생성 + 체력 +150 회복' },
-            { id: 'lightning_rod', name: '피뢰침 탄두', icon: '⚡', desc: '착탄 지점에 추가 번개 낙뢰 소환' },
-            { id: 'meteor_call', name: '소형 운석요청', icon: '☄️', desc: '폭발 반경 증가 + 화염 추가 피해' },
+            { id: 'lightning_rod', name: '피뢰침 탄두', icon: '⚡', desc: '착탄 지점에 낙뢰: 근처 적에게 추가 피해 110' },
+            { id: 'meteor_call', name: '소형 운석요청', icon: '☄️', desc: '폭발 반경 1.7배 + 화염 추가 피해 60' },
             { id: 'emp_pulse', name: 'EMP 교란탄', icon: '📡', desc: '적의 보호막을 즉시 소멸시키고 피해' },
             { id: 'berserk_core', name: '광폭화 코어', icon: '💢', desc: '체력 100 소모 대신 공격력 +60%' },
             { id: 'ice_shard', name: '냉각 질소탄', icon: '❄️', desc: '적중 시 적의 다음 턴 이동력 봉쇄' },
@@ -3522,24 +3522,26 @@
         function drawSprite(ctx, u, facing, t) {
             const B = spriteBox(u); if (!B) return false;
             const P = POSE || {}, mech = u.category === 'mech', drone = u.id === 'bomber' || u.id === 'mech_zero', k = B.w / B.S.w;
-            const walk = P.walk || 0, ph = P.phase || 0, aim = P.aim || 0, rec = P.recoil || 0, hurt = P.hurt || 0, air = P.air || 0;
+            const walk = P.walk || 0, ph = P.phase || 0, aim = P.aim || 0, rec = P.recoil || 0, hurt = P.hurt || 0, air = P.air || 0, hd = P.hd ?? -1, osc = P.osc || 0, kick = P.kick || 0;
             ctx.save(); ctx.scale(facing, 1); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
             const paint = () => {
                 const R = rigOf(u);
                 if (!R) {
                     ctx.save();
-                    if (drone) { ctx.translate(0, -6 + Math.sin(t * 2.2) * 2.2); ctx.rotate(walk * 0.13 - rec * 0.1); }
-                    else { ctx.translate(-rec * 5, Math.sin(ph * 9) * 0.35 * walk); ctx.translate(-B.w * .3, 0); ctx.rotate(-rec * 0.07 - walk * 0.018 + hurt * .05); ctx.translate(B.w * .3, 0); }
+                    if (drone) { ctx.translate(hd * kick * 15, -6 + Math.sin(t * 2.2) * 2.2 + kick * 13 * (u.id === 'mech_zero' ? .55 : 1)); ctx.translate(0, -B.h * .5); ctx.rotate(walk * 0.13 - rec * 0.1 + hd * osc * .5); ctx.translate(0, B.h * .5); }   // 공중 기체: 밀려나며 고도를 잃고 기우뚱
+                    else { ctx.translate(-rec * 5, Math.sin(ph * 9) * 0.35 * walk); ctx.translate(-B.w * .3, 0); ctx.rotate(-rec * 0.07 - walk * 0.018); ctx.translate(B.w * .3, 0);
+                        // 차량: 궤도는 땅에 붙은 채 차체가 서스펜션처럼 출렁이고, 맞은 반대쪽으로 들리며 밀림
+                        const px = hd * B.w * .36; ctx.translate(hd * kick * 7, 0); ctx.translate(px, 0); ctx.rotate(hd * kick * .15); ctx.translate(-px, 0); ctx.transform(1, 0, -hd * osc * .34, 1 - Math.abs(osc) * .1, 0, 0); }
                     ctx.drawImage(B.S.im, -B.w / 2, -B.h + 2, B.w, B.h); ctx.restore(); return;
                 }
                 const small = u.id === 'golem' || u.id === 'omega_mech' || u.id === 'dragon', A = u.id === 'dragon' ? 26 : small ? 34 : 58;   // 보폭(그림 좌표)
                 const breathe = Math.sin(t * 2) * (1 - walk), bob = Math.abs(Math.cos(ph)) * walk;
                 ctx.save(); ctx.translate(-B.w / 2, -B.h + 2); ctx.scale(k, k);
-                const lean = walk * 0.06 - aim * 0.09 + rec * 0.17 - hurt * 0.13 + air * 0.08;
-                const upper = () => { ctx.translate(R.hx, R.hy); ctx.rotate(lean); ctx.scale(1, 1 + breathe * 0.006); ctx.translate(-R.hx + rec * 7 - aim * 4 - hurt * 6, -R.hy - bob * 5 + aim * 2); };
+                const heavy = small, lean = walk * 0.06 - aim * 0.09 + rec * 0.17 + hd * hurt * (heavy ? .13 : .24) + hd * osc * (heavy ? .1 : .05) + air * 0.08;
+                const upper = () => { ctx.translate(R.hx, R.hy); ctx.rotate(lean); ctx.scale(1, 1 + breathe * 0.006); ctx.translate(-R.hx + rec * 7 - aim * 4 + hd * hurt * (heavy ? 9 : 14), -R.hy - bob * 5 + aim * 2); };
                 if (R.back) { ctx.save(); upper(); ctx.drawImage(R.back, 0, 0); ctx.restore(); }
                 R.legs.forEach((L, i) => {
-                    const q = ph + L.ph * Math.PI, sw = (Math.sin(q) * A - (L.sp || 0) * (small ? .45 : .82)) * walk + (L.ph ? 1 : -1) * (rec * 9 - aim * 3) + air * (L.ph ? 14 : -12), up = Math.max(0, Math.cos(q)) * (small ? 15 : 34) * walk + air * (L.ph ? 26 : 12);
+                    const q = ph + L.ph * Math.PI, sw = (Math.sin(q) * A - (L.sp || 0) * (small ? .45 : .82)) * walk + (L.ph ? 1 : -1) * (rec * 9 - aim * 3) + ((L.ph ? 1 : -1) === hd ? hd * hurt * (heavy ? 16 : 34) : 0) + air * (L.ph ? 14 : -12), up = Math.max(0, Math.cos(q)) * (small ? 15 : 34) * walk + ((L.ph ? 1 : -1) === hd ? hurt * (heavy ? 8 : 16) : 0) + air * (L.ph ? 26 : 12);
                     ctx.save(); ctx.translate(L.px, L.py - bob * 3); ctx.rotate(-Math.atan2(sw, L.len)); ctx.scale(1, 1 - up / L.len + bob * 3 / L.len); ctx.translate(-L.px, -L.py);
                     if (R.limb && (walk > .02 || rec > .02 || air > .02)) { ctx.strokeStyle = R.limb; ctx.lineWidth = 27; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(L.px, L.py + 24); ctx.lineTo(L.tx, L.ty + 10); ctx.stroke(); }
                     ctx.drawImage(L.c, 0, 0); ctx.restore();
@@ -5399,6 +5401,7 @@
                 if (tc && battle.active) {
                     const ms = getMySide(), A = tacticsOf(ms), D = tacticsOf(ms === 'p1' ? 'p2' : 'p1'), o = [];
                     if (A.adv) o.push('상성 우위 +10%'); if (D.adv) o.push('상성 불리'); if (A.high) o.push('고지대 +12%'); if (D.high) o.push('적이 고지대'); if (D.trench) o.push('내 참호 -18% 피해'); if (A.trench) o.push('적 참호: 직격 필요');
+                    const it = battle[ms].activeItem; if (it && ITEMS_MAP[it]) o.unshift('장착: ' + ITEMS_MAP[it].name);
                     tc.textContent = o.join(' · ');
                 }
             } catch (e) {}
@@ -5913,7 +5916,7 @@
         const AIM_LABEL = { off: '끔', short: '짧게', full: '전체' };
         // o: { x, y, angle, power, facing, item, kind } — 실제 발사와 같은 물리. pts 가 필요 없으면 lite
         function simShot(side, o, lite) {
-            const foe = battle[side === 'p1' ? 'p2' : 'p1'], K = o.kind ? ATK_KINDS[o.kind] : null, rad = (o.angle * Math.PI) / 180, spd = shotSpeed(o.power), item = o.item;
+            const foe = battle[side === 'p1' ? 'p2' : 'p1'], K = o.kind ? ATK_KINDS[o.kind] : null, rad = (o.angle * Math.PI) / 180, item = o.item, spd = shotSpeed(o.power) * (item === 'sniper_bullet' ? 1.2 : 1);
             let x = o.x + o.facing * 22 * (Math.cos(rad) >= 0 ? 1 : -1), y = o.y - 24, vx = Math.cos(rad) * spd * o.facing, vy = -Math.sin(rad) * spd;
             const mapObj = MAPS_MAP[selectedMapId] || MAPS_DB[0], wf = (item === 'no_wind' ? 0 : item === 'sniper_bullet' ? .008 : .016) * (selectedMapId === 'sky_island' ? 1.35 : 1) * (K ? K.w ?? 1 : 1);
             const base = mapObj.gravity || .28, grav = (item === 'gravity_heavy' ? base * 1.5 : item === 'anti_gravity' ? base * .55 : base) * (K && K.g || 1), pts = []; let hit = null;
@@ -6589,7 +6592,7 @@
 
             battle.tac = tacticsOf(side);
             const rad = (params.angle * Math.PI) / 180;
-            const speed = shotSpeed(params.power);
+            const speed = shotSpeed(params.power) * (params.item === 'sniper_bullet' ? 1.2 : 1);
             const vx = Math.cos(rad) * speed * params.facing;
             const vy = -Math.sin(rad) * speed;
 
@@ -6597,16 +6600,16 @@
             const kindKey = (params.mode === 's' && !params.ult) ? atkOf(p.unitId)[2] : null;
             const K = kindKey ? ATK_KINDS[kindKey] : null;
             const ultTriple = params.ult && ['cannon', 'pirate', 'wind_elf', 'alchemy', 'angel_arch'].includes(p.unitId);
-            const itemCount = params.item === 'triple_fire' || ultTriple ? 3 : params.item === 'double_fire' ? 2 : 0;
-            const shotCount = itemCount || (K ? K.n : 1);
-            const dmgScale = itemCount ? (itemCount === 3 ? 0.55 : 0.7) : (K ? K.dmg : 1.0);
+            const volleys = params.item === 'triple_fire' ? 3 : params.item === 'double_fire' ? 2 : 1, vGap = volleys === 3 ? 52 : 66;   // 포격(특수탄 묶음 포함)을 통째로 다시 쏨
+            const shotCount = ultTriple ? 3 : (K ? K.n : 1);
+            const dmgScale = (ultTriple ? 0.55 : (K ? K.dmg : 1.0)) * (volleys === 3 ? 0.65 : volleys === 2 ? 0.8 : 1);
             let sd = (params.seed || 1) >>> 0;
             const rnd = () => { sd = (sd + 0x6D2B79F5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
             const spreadJ = K ? K.spread : 0;
             playSound(params.ult ? 'ult' : 'fire', kindKey);
             vfx[side].fire = performance.now();
 
-            for (let i = 0; i < shotCount; i++) {
+            for (let v = 0; v < volleys; v++) for (let i = 0; i < shotCount; i++) {
                 const jx = spreadJ ? (rnd() - 0.5) * 2 * spreadJ * 1.6 : 0;
                 const jy = spreadJ ? (rnd() - 0.5) * 2 * spreadJ * 1.2 : 0;
                 battle.projectiles.push({
@@ -6616,12 +6619,12 @@
                     vx: vx + (i - (shotCount - 1) / 2) * (K && K.spread ? 0.2 : 0.45) + jx,
                     vy: vy - i * 0.35 + jy,
                     minY: params.y - 24,
-                    delay: i * 10 + (params.ult ? 120 : 0),
+                    delay: v * vGap + i * 10 + (params.ult ? 120 : 0), volley: i === 0 ? v : 0, vIdx: v, volleys,
                     item: params.item,
                     ult: params.ult,
                     dmgScale,
                     rMul: K ? K.r : 1, gMul: K ? K.g : 1, wMul: K ? K.w : 1,
-                    split: K && K.split ? K.split : 0, carve: K && K.carve ? K.carve : 1,
+                    split: (K && K.split ? K.split : 0) + (params.item === 'banana_bomb' ? 4 : 0), carve: (K && K.carve ? K.carve : 1) * (v < volleys - 1 ? 0.08 : 1),
                     col: UNITS_MAP[p.unitId].color, kind: kindKey,
                     sz: params.ult ? 8 : ({ fan: 4, heavy: 8, snipe: 3, cluster: 6, rapid: 4, drill: 6 }[kindKey] || 5),
                     trail: []
@@ -6662,6 +6665,25 @@
             const a = battle[side], t = battle[side === 'p1' ? 'p2' : 'p1'];
             return { high: t.y - a.y >= 70, trench: inTrench(t), adv: ROLE_BEATS[ROLE_OF[a.unitId]] === ROLE_OF[t.unitId] };
         }
+        // 연속 포격 사이: 파인 땅으로 유닛을 내려놓음 (낙하 피해도 이때 적용, 낭떠러지는 턴 끝에 처리)
+        function settleUnits() {
+            ['p1', 'p2'].forEach(k => { const q = battle[k]; if (q.hp <= 0) return; const gx = Math.max(0, Math.min(W - 1, Math.round(q.x))), y0 = q.y, y1 = standY(gx, y0, 6); if (y1 >= battle.hazardY || y1 === y0) return; q.y = y1; applyFall(k, y0, y1); });
+        }
+        // 피격: 맞은 방향과 세기를 기록하고 재질에 맞는 파편을 튀김
+        function markHit(side, x, dmg) {
+            const p = battle[side], v = vfx[side], now = performance.now(), pow = Math.max(.35, Math.min(1.35, dmg / (p.maxHp * .16)));
+            v.hitPow = now - v.hit < 260 ? Math.min(1.5, Math.max(v.hitPow || 0, pow) + .12) : pow; v.hit = now; v.hitDir = Math.abs(p.x - x) < 3 ? -(p.facing || 1) : Math.sign(p.x - x);
+            const u = UNITS_MAP[p.unitId], n = Math.round(8 + 12 * pow), dir = v.hitDir;
+            const kind = u.category === 'mech' ? 'metal' : p.unitId === 'golem' ? 'rock' : p.unitId === 'dragon' ? 'scale' : 'cloth';
+            for (let i = 0; i < n; i++) {
+                const a = (Math.random() - .5) * 1.8, sp = 1.5 + Math.random() * 4.5 * pow, vx = Math.cos(a) * sp * dir, vy = Math.sin(a) * sp - 1.8, X = p.x - dir * 10 + (Math.random() - .5) * 16, Y = p.y - 14 - Math.random() * 30;
+                if (kind === 'metal') battle.particles.push(i % 3 ? { x: X, y: Y, vx: vx * 1.3, vy, color: i % 2 ? '#ffd28a' : '#fff3cf', size: 2, life: 22 + Math.random() * 14, max: 36 } : { x: X, y: Y, vx, vy, color: '#3b3f47', size: 1.6 + Math.random() * 2, life: 48, max: 48, deb: 1 });
+                else if (kind === 'rock') battle.particles.push({ x: X, y: Y, vx, vy, color: i % 4 ? '#4c4741' : '#ff9a3c', size: 2 + Math.random() * 3, life: 55, max: 55, deb: i % 4 ? 1 : 0 });
+                else if (kind === 'scale') battle.particles.push({ x: X, y: Y, vx, vy, color: i % 3 ? '#8a6a24' : '#ffcf66', size: 1.6 + Math.random() * 1.8, life: 44, max: 44, deb: i % 3 ? 1 : 0 });
+                else if (i % 2) battle.particles.push({ x: X, y: Y, vx: vx * .4, vy: -.2 - Math.random() * .4, g: -.004, color: '#6b645c', size: 3 + Math.random() * 3, life: 28, max: 28, a: .4 });
+            }
+            if (kind === 'metal' && pow > .7) for (let i = 0; i < 6; i++) battle.particles.push({ x: p.x + (Math.random() - .5) * 26, y: p.y - 26, vx: dir * Math.random() * .6, vy: -.7 - Math.random() * .8, g: -.01, color: '#2b2c31', size: 5 + Math.random() * 5, life: 46, max: 46, a: .5 });
+        }
         function explodeAt(x, y, proj) {
             playSound('explosion', proj.ult ? 3 : proj.sub ? 0 : (proj.rMul || 1) >= 1.25 ? 2 : 1);
             const attacker = battle[proj.side];
@@ -6671,6 +6693,7 @@
             if (proj.item === 'mega_blast' || proj.item === 'meteor_call') radius = 74;
             else if (proj.item === 'drill_shell' || (proj.ult && ['duke', 'drill', 'golem', 'omega_mech', 'dragon'].includes(attacker.unitId))) radius = 82;
             else if (proj.ult) radius = 64;
+            if (proj.item === 'holy_grenade') radius *= 1.35;
             radius = Math.round(radius * (proj.rMul || 1));
 
             battle.shakeTimer = proj.ult ? 16 : 9;
@@ -6764,7 +6787,8 @@
                     const falloff = Math.max(0.35, 1 - dist / (radius + 30));
                     let dmg = attUnit.atk * 1.95 * falloff * proj.dmgScale * highAngleBonus;
 
-                    if (proj.item === 'power_up') dmg *= 1.35;
+                    if (proj.item === 'power_up' || proj.item === 'holy_grenade') dmg *= 1.35;
+                    if (proj.item === 'ice_shard' && targetSide !== proj.side) { battle.iceHit = targetSide; addFloatingText(target.x, target.y - 84, '냉각! 다음 턴 이동 불가', '#7dd3fc', 16); spawnPx('magic', target.x, target.y - 24, 44, 'ice'); }
                     if (proj.item === 'berserk_core') dmg *= 1.6;
                     if (proj.item === 'overdrive') dmg *= 1.25;
                     if (proj.item === 'crit_lens' || (proj.ult && ['samurai', 'laser_bot', 'sniper'].includes(attacker.unitId))) {
@@ -6799,7 +6823,7 @@
 
                     const finalDmg = Math.round(dmg);
                     target.hp = Math.max(0, target.hp - finalDmg);
-                    vfx[targetSide].hit = performance.now();
+                    markHit(targetSide, x, finalDmg);
                     spawnPx('magic', target.x, target.y - 26, 16 + Math.min(26, finalDmg * 0.05), 'fire', 14);
                     if (targetSide !== proj.side && proj.side === myStatSide()) statDamage(finalDmg);
                     playSound(finalDmg >= target.maxHp * 0.18 ? 'crit' : 'hit');
@@ -6826,11 +6850,20 @@
 
             if (attacker.comboAdd) { attacker.combo = Math.min(4, (attacker.combo || 0) + 1); attacker.comboAdd = false; if (attacker.combo === 3 && proj.side === myStatSide()) statCount('combo3', 'combo3'); }
 
+            if (!proj.sub && (proj.item === 'lightning_rod' || proj.item === 'meteor_call')) {
+                const fs = proj.side === 'p1' ? 'p2' : 'p1', foe = battle[fs], bolt = proj.item === 'lightning_rod', near = Math.abs(foe.x - x) < (bolt ? 80 : radius + 22) && Math.abs(foe.y - y) < 130;
+                if (bolt) { (battle.bolts || (battle.bolts = [])).push({ x, y, t: 0, s: Math.random() * 99 }); playSound('crit'); spawnPx('magic', x, y - 6, 60, 'electric'); battle.shakeTimer = 14; battle.shakeIntensity = 7; }
+                if (near && foe.hp > 0) {
+                    const d = Math.round(storyDmg(proj.side, fs, (bolt ? 110 : 60) * proj.dmgScale * defMultOf(foe.unitId))); foe.hp = Math.max(0, foe.hp - d); markHit(fs, x, d); attacker.hitFlag = true; attacker.comboDmg = (attacker.comboDmg || 0) + d;
+                    addFloatingText(foe.x + 26, foe.y - 74, (bolt ? '낙뢰 -' : '화염 -') + d, bolt ? '#a5b4fc' : '#fb923c', 19); if (!bolt) spawnPx('magic', foe.x, foe.y - 20, 40, 'fire'); if (proj.side === myStatSide()) statDamage(d);
+                }
+            }
+
             // 집속탄: 착탄 후 자탄이 좌우로 추가 폭발
             if (proj.split && !proj.sub) {
                 for (let k = 0; k < proj.split; k++) {
                     const ox = (k - (proj.split - 1) / 2) * 42;
-                    explodeAt(x + ox, y, { ...proj, split: 0, sub: true, rMul: (proj.rMul || 1) * 0.55, dmgScale: proj.dmgScale * 0.55, ult: false, carve: 1 });
+                    explodeAt(x + ox, y, { ...proj, split: 0, sub: true, rMul: (proj.rMul || 1) * 0.55, dmgScale: proj.dmgScale * 0.55, ult: false, carve: proj.vIdx < proj.volleys - 1 ? 0.08 : 1 });
                 }
             }
 
@@ -6904,7 +6937,9 @@
             const nextSide = side === 'p1' ? 'p2' : 'p1';
             battle.turn = nextSide;
             battle.turnCount += 1;
-            battle[nextSide].fuel = FUEL_MAX;
+            battle[nextSide].fuel = battle.iceHit === nextSide ? 0 : FUEL_MAX;
+            if (battle.iceHit === nextSide) showBattleToast('냉각 효과: 이번 턴에는 움직일 수 없습니다');
+            battle.iceHit = null;
             battle[nextSide].specUsed = 0;
             battle[nextSide].sp = Math.min(100, battle[nextSide].sp + 15);
             if (storyTurnCheck(nextSide)) return;
@@ -7887,7 +7922,7 @@
             const x = vs.rx ?? p.x, y = Math.min(p.y, H + 40);
             ctx.save(); ctx.translate(x, y); ctx.filter = `brightness(${1 - e * .55}) saturate(${1 - e * .6})`;
             if (mech) { ctx.translate(0, e * 7); ctx.rotate(p.facing * e * .12); } else { ctx.translate(-p.facing * e * 10, -e * 7); ctx.rotate(-p.facing * e * 1.45); }
-            POSE = { hurt: 1 - e }; renderModernCharacterArt(ctx, u, side, p.facing, t, 0); POSE = null; ctx.filter = 'none'; ctx.restore();
+            POSE = { hurt: 1 - e, hd: (vs.hitDir || -1) * p.facing }; renderModernCharacterArt(ctx, u, side, p.facing, t, 0); POSE = null; ctx.filter = 'none'; ctx.restore();
             if (mech && Math.random() < .5) battle.particles.push({ x: x + (Math.random() - .5) * 30, y: y - 24, vx: (Math.random() - .5) * .3, vy: -1 - Math.random() * .7, g: -.01, color: '#26272b', size: 6 + Math.random() * 7, life: 50, max: 50, a: .5 });
         }
         function drawDetailedUnit(side, p, timeSec) {
@@ -7900,9 +7935,9 @@
             ctx.translate(vs.rx, vs.ry);
             const hitAge = nowMs - vs.hit, fireAge = nowMs - vs.fire;
             _charMoving = vs.w > 0.3;
-            if (hitAge < 300) ctx.translate(Math.sin(hitAge * 0.11) * (1 - hitAge / 300) * 3.2, 0);
+            if (hitAge < 180) ctx.translate(Math.sin(hitAge * 0.13) * (1 - hitAge / 180) * 2, 0);
             { const mine = isMyTurn() && side === getMySide() && charge.active, aiAim = side === 'p2' && battle.aiAim; const tgt = mine || aiAim ? 1 : 0; vs.aim = (vs.aim || 0) + (tgt - (vs.aim || 0)) * 0.14;
-              POSE = { walk: vs.w, phase: vs.ph, aim: fireAge < 120 ? 0 : vs.aim, recoil: fireAge < 520 ? (fireAge < 70 ? fireAge / 70 : Math.pow(1 - (fireAge - 70) / 450, 2)) : 0, hurt: hitAge < 420 ? Math.sin(Math.min(1, hitAge / 420) * Math.PI) : 0, air: vs.air || 0 }; }
+              POSE = { walk: vs.w, phase: vs.ph, aim: fireAge < 120 ? 0 : vs.aim, recoil: fireAge < 520 ? (fireAge < 70 ? fireAge / 70 : Math.pow(1 - (fireAge - 70) / 450, 2)) : 0, hurt: hitAge < 460 ? Math.sin(Math.pow(Math.min(1, hitAge / 460), .55) * Math.PI) * Math.min(1.2, vs.hitPow || .6) : 0, hd: (vs.hitDir || -1) * p.facing, osc: hitAge < 1300 ? Math.sin(hitAge * .0155) * Math.exp(-hitAge / 330) * (vs.hitPow || .6) : 0, kick: hitAge < 700 ? (hitAge < 70 ? hitAge / 70 : Math.pow(1 - (hitAge - 70) / 630, 2)) * (vs.hitPow || .6) : 0, air: vs.air || 0 }; }
 
             // Aiming Trajectory Guide Dots (Active Turn Only)
             if (false) {
@@ -8275,6 +8310,11 @@
                 for (const proj of battle.projectiles) {
                     if (proj.delay > 0) {
                         proj.delay -= 1;
+                        if (proj.delay === 0 && proj.vIdx) { if (proj.volley) settleUnits(); const sh = battle[proj.side]; proj.x += sh.x - lastShotMeta.params.x; proj.y += sh.y - lastShotMeta.params.y; proj.minY = proj.y; }
+                        if (proj.delay === 0 && proj.volley) {   // 두 번째·세 번째 포격: 발사 동작과 소리도 다시
+                            const sh = battle[proj.side]; vfx[proj.side].fire = performance.now(); playSound('fire', proj.kind);
+                            addFloatingText(sh.x, sh.y - 100, (proj.volley + 1) + ' / ' + proj.volleys + '번째 포격', '#fcd34d', 17);
+                        }
                         activeList.push(proj);
                         continue;
                     }
@@ -8384,6 +8424,13 @@
             });
 
             drawPx(ctx);
+            if (battle.bolts) battle.bolts = battle.bolts.filter(b => {
+                b.t++; if (b.t > 22) return false; const a = Math.max(0, 1 - b.t / 22) * (b.t % 5 === 3 ? .35 : 1), R = (n) => _hash(b.s + n + (b.t / 4 | 0) * 31) - .5; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';
+                const P = []; for (let i = 0; i <= 14; i++) P.push([b.x + (i === 14 ? 0 : R(i) * 70 * (1 - i / 16)), b.y - 520 * (1 - i / 14)]);
+                [[13, 'rgba(90,110,255,.28)'], [5, 'rgba(150,175,255,.8)'], [2, '#fff']].forEach(([w, c]) => { ctx.globalAlpha = a; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.stroke(); });
+                ctx.lineWidth = 1.5; ctx.strokeStyle = '#c7d2fe'; for (const i of [4, 7, 10]) { ctx.beginPath(); ctx.moveTo(...P[i]); ctx.lineTo(P[i][0] + R(i + 40) * 90, P[i][1] + 34); ctx.lineTo(P[i][0] + R(i + 50) * 130, P[i][1] + 66); ctx.stroke(); }
+                ctx.restore(); return true;
+            });
 
             // Floating Damage / Heal Texts
             battle.floatingTexts = battle.floatingTexts.filter(ft => {
