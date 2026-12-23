@@ -106,7 +106,9 @@ L.wave = (n, seed = 0) => {
   return w;
 };
 const mix = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// 용병이 갈 곳: 군단전은 맞은편 상대, 수성전은 자기 길 (현상금 사냥)
+// 용병이 갈 곳: 군단전은 맞은편 상대. 수성전은 상대가 없어 적 진영을 습격하고(내 길에는 나오지 않음) 다음 적이 약해진다
+L.raid = (c, n) => .25 * c / (c + 1.2 * (60 + 13 * n));
+L.costOf = q => q.reduce((a, d) => a + L.D[d].cost, 0);
 L.foe = (s, p) => { if (s.mode !== 'war') return p; const f = s.pl.filter(q => q.team !== p.team); return f[s.pl.filter(q => q.team === p.team).indexOf(p) % f.length]; };
 const rnd = n => Math.floor(Math.random() * n);
 L.create = o => {
@@ -164,15 +166,18 @@ L.wrap = s => {
   const start = () => {
     s.teams.forEach((T, t) => { while (T.of >= 0) learn(T, t, T.pool[T.of * 3 + rnd(3)]); }); s.wave++; s.ph = 'fight'; s.bt = 0; reset();
     const w = L.wave(s.wave, s.seed), sc = (s.wave === 50 ? .65 : s.wave === 40 ? .55 : s.wave === 30 ? .72 : 1) * L.scale(s.wave) * L.DIFF[s.diff].m * (s.mode === 'war' ? .8 : 1);
+    const note = [], sent = s.pl.map(p => Object.values(p.out).reduce((a, b) => a + b, 0));
     s.pl.forEach((p, i) => {
       p.rd = 0; const f = G.f[i];
       p.un.forEach(u => { const e = ent(D[u.d], 0, L.GX + u.x + .5, u.y + .5, L.TM[u.t], i); gear(e, p); e.t = u.t; e.u = u.id; e.al = 1; f.push(e); });
       let k = 0; const all = []; w.forEach(([d, c, af]) => { for (let j = 0; j < c; j++) all.push([d, sc, 0, af]); });
-      const nw = all.length; p.out = {}; p.q.splice(0, L.MCAP).forEach(d => all.push([d, L.mm(s.wave, s.diff, s.mode === 'hold'), 1]));
+      const nw = all.length; p.out = {};
+      if (s.mode === 'hold') { if (p.q.length) { const k = L.raid(L.costOf(p.q), s.wave); all.forEach(a => a[1] *= 1 - k); note.push([i, `용병 ${p.q.length}마리가 적 진영을 습격. 이번 적 ${Math.round(k * 100)}% 약해짐`]); } p.q = []; }
+      else { const c = p.q.splice(0, L.MCAP); if (c.length) { const from = s.pl.filter(o => sent[o.i] && L.foe(s, o) === p); from.forEach(o => note.push([o.i, `내 용병 ${sent[o.i]}마리가 ${p.name}에게 돌격`])); note.push([i, `${from.map(o => o.name).join(', ') || '상대'}의 용병 ${c.length}마리 습격`]); } c.forEach(d => all.push([d, L.mm(s.wave, s.diff), 1])); }
       all.forEach(([d, m, merc, af]) => { const b = d === 46 || d === 47, e = ent(D[d], 1, L.W - 3.2 + Math.min(3.6, Math.floor(k / L.H) * .7) + Math.random() * .3, b ? L.H / 2 : (k % L.H) + .5, m, i); e.al = 1; if (af) { const A = L.AF[af], o = D[d]; e.af = af; e.D = Object.assign({}, o, { spd: o.spd * (A.spd || 1), cd: o.cd * (A.cd || 1), fx: Object.assign({}, o.fx, A.fx) }); } e.bt = merc ? D[d].cost * .15 : (60 + 13 * s.wave) / nw; if (D[d].fx.shield) { e.sh = e.max * D[d].fx.shield; e.shT = 1e9; } f.push(e); if (!b) k++; });
     });
     s.teams.forEach((T, i) => { const k = ent(D[52], 0, 2.2, L.H / 2, 1, -1); k.max = T.max; k.hp = T.hp; k.dmg = 90 * (1 + .25 * T.up[0]) * (1 + s.wave * .12); k.al = 1; k.king = 1; G.f[N + i].push(k); });
-    ev('w', s.wave);
+    ev('w', s.wave); s.pl.forEach((p, i) => { const m = note.filter(o => o[0] === i).map(o => o[1]); if (m.length) ev('y', i, m); });
   };
   const end = () => {
     s.teams.forEach((T, i) => { T.max *= 1.045; T.hp = Math.min(T.max, Math.max(0, T.hp) * 1.045 + T.max * (.03 + .06 * T.up[2])); });

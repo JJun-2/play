@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>열 개의 군단</title><meta name="description" content="친구와 함께, 또는 혼자 즐기는 군단 디펜스">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261223b"></head><body>
+<link rel="stylesheet" href="style.css?v=20261223c"></head><body>
 <canvas id="cv"></canvas>
 <section id="title" class="scr on"><div class="ttl"><h1>열 개의 군단</h1><p>병사를 세우고, 용병을 보내고, 왕을 지키세요</p>
  <div class="panel menu"><label for="nm">이름</label><input id="nm" maxlength="10" value="용사">
@@ -12,7 +12,7 @@
  <button id="bHow">플레이 방법</button><p id="err" role="status"></p></div></div></section>
 <section id="lobby" class="scr"><div class="panel lob"><h2>출정 준비</h2>
  <div id="codeBox"><span>방 코드 <b id="code">-----</b></span><button id="bLink">초대 링크 복사</button><button id="bCode">코드 복사</button></div>
- <div class="opts"><label>전투 방식<select id="oMode"><option value="war">군단전 2:2 (용병을 보내 상대 왕을 쓰러뜨리기)</option><option value="hold">수성전 (다 함께 50라운드 버티기)</option></select></label>
+ <div class="opts"><label>전투 방식<select id="oMode"><option value="duel">1:1 대결 (용병을 보내 상대 왕을 쓰러뜨리기)</option><option value="war">군단전 2:2 (둘씩 편을 나눠 대결)</option><option value="hold">수성전 (다 함께 50라운드 버티기)</option></select></label>
  <label>종족 정하기<select id="oDraft"><option value="pick">무작위 셋 중 하나</option><option value="free">자유 선택</option><option value="mix">혼합 부대 (골드로 다시 뽑기)</option><option value="chaos">혼돈 (라운드마다 바뀜)</option></select></label>
  <label>난이도<select id="oDiff"><option value="0">쉬움</option><option value="1">보통</option><option value="2">어려움</option><option value="3">지옥</option></select></label></div>
  <div id="seats"></div><p id="lmsg" role="status"></p><div class="row"><button id="bGo" class="pri">출정</button><button id="bBack">나가기</button></div></div></section>
@@ -24,4 +24,4 @@
 </div>
 <div id="toast" role="status"></div>
 <div id="modal" hidden><div class="panel" id="mbox"></div></div>
-<script src="engine.js?v=20261223b"></script><script src="rig.js?v=20261223b"></script><script src="anim.js?v=20261223b"></script><script src="game.js?v=20261223b"></script></body></html>
+<script src="engine.js?v=20261223c"></script><script src="rig.js?v=20261223c"></script><script src="anim.js?v=20261223c"></script><script src="game.js?v=20261223c"></script></body></html>
