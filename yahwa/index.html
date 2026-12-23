@@ -437,6 +437,11 @@ body:has(#ovL.on) #toast{opacity:0!important}
 #fps{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:600 11px monospace;color:#9fdc9f;background:#0009;padding:1px 7px;border-radius:4px;pointer-events:none;z-index:6}
 @media(max-width:520px){.difs b{font-size:13px}.difs i{font-size:11px}}
 body:has(#ovM.on) #toast{top:8px!important;bottom:auto!important}
+.toast2.low{top:73%!important;font-size:clamp(20px,2.7vw,34px)!important}
+@media(max-height:520px){.toast2.low{top:62%!important}}
+@media(max-width:560px){.toast2.low{top:66%!important}}
+@media(min-width:900px){#title .sub{white-space:nowrap}}
+@media(max-aspect-ratio:21/20){#title .in{inset:auto 0 0 0!important;top:auto!important;bottom:0!important;transform:none!important;padding:0 24px calc(72px + env(safe-area-inset-bottom))!important;height:auto!important;display:block!important}#title h1{font-size:min(20vw,96px)!important;margin:0!important}#title .sub{margin:2px 0 14px!important}#title .btns button{min-height:46px!important}}
 </style>
 </head>
 <body>
@@ -465,7 +470,7 @@ body:has(#ovM.on) #toast{top:8px!important;bottom:auto!important}
 <div id="toast" role="status"></div>
 <div class="scr" id="bye"><div class="in"><h1>야화<span class="kanji">夜花</span></h1><div class="sub">오늘 밤은 여기까지.</div><button class="red" id="byeBack">다시 출진</button></div></div>
 <script src="pfx.js?v=64bbb79a"></script>
-<script src="game.js?v=ea9cc49f"></script>
+<script src="game.js?v=31d6c68d"></script>
 <script>/* 화면 맞춤: ⛶ 최대화(전체 화면) + ⚙ 화면 배율(자동·직접) — 모든 게임 공용 v3 */
 (function(){if(window.__fsfit)return;window.__fsfit=3;const D=document,H=D.documentElement,KEY='fsfit:'+location.pathname;
  const st=D.createElement('style');st.textContent=`#fsfitBar{position:fixed;left:10px;bottom:10px;z-index:2147483000;display:flex;gap:6px;align-items:flex-end;font:600 13px/1.3 "Noto Sans KR",sans-serif;zoom:1!important}
