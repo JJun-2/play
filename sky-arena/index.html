@@ -5220,6 +5220,8 @@
             slabs = slabs.map(L => ({ t: stretch(L.t, false), b: stretch(L.b, false) }));
             zones.forEach(z => { if (z.type === 'portal') z.x = Math.round(z.x * S); else { z.x0 = Math.round(z.x0 * S); z.x1 = Math.round(z.x1 * S); } });
             sp = sp.map(o => ({ x: Math.max(40, Math.min(WORLD_W - 40, Math.round(o.x * S))), up: o.up }));
+            const buried = (x) => slabs.forEach(L => { if (L.t[x] >= 0 && L.t[x] > terrain[x] + 1) { L.t[x] = -1; L.b[x] = -1; } }); for (let x = 0; x < WORLD_W; x++) buried(x);
+            slabs.forEach(L => { let a = -1; for (let x = 0; x <= WORLD_W; x++) { const on = x < WORLD_W && L.t[x] >= 0; if (on && a < 0) a = x; if (!on && a >= 0) { if (x - a < 24) for (let q = a; q < x; q++) { L.t[q] = -1; L.b[q] = -1; } a = -1; } } });
             const topSlab2 = (x) => { let m = -1; slabs.forEach(L => { if (L.t[x] >= 0 && (m < 0 || L.t[x] < m)) m = L.t[x]; }); return m; };
             const yOf2 = (o) => (o.up && topSlab2(o.x) >= 0) ? topSlab2(o.x) : terrain[o.x];
             const p1X = sp[0].x, p2X = sp[1].x;
@@ -5768,7 +5770,7 @@
             const xi = Math.max(0, Math.min(W - 1, Math.round(x)));
             let best = null;
             const cands = [battle.terrain[xi]];
-            for (const L of battle.slabs) if (L.t[xi] >= 0) cands.push(L.t[xi]);
+            for (const L of battle.slabs) if (L.t[xi] >= 0 && L.t[xi] <= battle.terrain[xi] + 1) cands.push(L.t[xi]);
             for (const c of cands) if (c >= hintY - maxUp && (best === null || c < best)) best = c;
             return best === null ? battle.terrain[xi] : best;
         }
