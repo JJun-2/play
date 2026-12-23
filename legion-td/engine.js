@@ -45,7 +45,8 @@ M('성문 파괴자', 1900, 65, 1.5, 1.3, 1.3, 'heavy', 'slash', 1, 2, { splash:
 M('일식의 왕', 1500, 40, 1.4, 3, 1.2, 'spirit', 'magic', 1, 3, { splash: 1.6 }, '마지막 보스');
 for (let i = 0; i < 4; i++) L.D.push({ k: 's', i: L.D.length }); // 48~51: 아래 용병 표에서 채움
 L.D.push({ k: 'k', i: 52, name: '성채의 왕', hp: 3200, dmg: 90, cd: .9, rng: 1.7, spd: 2.4, armor: 'heavy', atk: 'magic', sz: 2, fx: { splash: 1.6 } });
-L.KUP = [{ n: '왕의 망치', d: '다음 전투부터 왕 공격력 +25%', c: 40 }, { n: '왕의 갑옷', d: '왕 최대 체력 +20%', c: 40 }, { n: '왕의 숨결', d: '라운드마다 왕 체력 +6% 회복', c: 40 }];
+L.KUP = [{ n: '왕의 망치', d: '다음 전투부터 왕 공격력 +22%' }, { n: '왕의 갑옷', d: '왕 최대 체력 +20%' }, { n: '왕의 숨결', d: '라운드마다 왕 체력 +4% 회복' }];
+L.KMAX = 15; L.kcost = l => 25 + l * 15; // 왕은 이 강화로만 강해진다
 L.TM = [1, 2.4, 5.4, 11, 21]; L.TOP = 4; L.upCost = (d, t) => Math.round(d.cost * [1.3, 2.7, 5, 9][t] / 5) * 5;
 L.workCost = n => 50 + n * 5;
 L.income = (p, wave) => p.inc + p.work * L.WG + 10 + wave * 3; // 라운드가 끝날 때 받는 골드
@@ -88,8 +89,12 @@ const MR = [
   [7, '타락한 묘지기', 520, 'heavy', 'slash', 1.2, 1.9, 1.2, 1.3, 1, { life: .4, brood: 3 }, 1.55, '쓰러지면 졸개 셋이 나옵니다'], [14, '떠돌이 포병', 560, 'heavy', 'magic', 5.6, 1.5, 1.7, 1, 1.3, { splash: 2, siege: .5 }, 1.5, '왕에게 50% 더 큰 피해'], [26, '눈보라 비룡', 600, 'spirit', 'magic', 4.6, 2.4, 1.3, 1.1, 1.1, { slow: [.45, 2], splash: 1.6 }, 1.5, '얼음 숨결로 늦춥니다'], [31, '검은 기사단장', 650, 'heavy', 'slash', 1.1, 2.6, .9, 1.1, 1.4, { crit: [.3, 2.2], exec: [.35, 1.8] }, 1.5, '약해진 병사를 끝장냅니다'], [10, '버섯 장로', 700, 'spirit', 'magic', 4.4, 1.6, 1.4, 1.4, .7, { heal: 3, regen: .015 }, 1.5, '다친 동료를 계속 고칩니다'], [35, '매머드 대장', 760, 'heavy', 'slash', 1.3, 2, 1.4, 1.6, 1.1, { stun: [.25, .9], splash: 1.5 }, 1.7, '들이받아 기절시킵니다'],
   [46, '성벽 분쇄자', 950, 'heavy', 'slash', 1.3, 1.6, 1.4, 1.7, 1, { splash: 1.6, siege: .8 }, 2, '왕에게 80% 더 큰 피해'], [19, '무쇠 거신', 1050, 'heavy', 'slash', 1.3, 1.6, 1.3, 2, .9, { block: .3, stun: [.25, .9] }, 2, '받는 피해 30% 감소, 기절'], [23, '심연의 군주', 1150, 'spirit', 'magic', 2.8, 1.8, 1.2, 1.4, 1, { multi: 5 }, 2, '다섯을 한꺼번에 때립니다'], [15, '화산 거인', 1250, 'heavy', 'magic', 1.4, 1.6, 1.4, 1.7, 1.1, { splash: 1.8, boom: 3 }, 2.1, '쓰러지면 화산처럼 폭발합니다'], [27, '늙은 화룡', 1400, 'spirit', 'magic', 4, 1.9, 1.3, 1.4, 1.2, { splash: 2, dot: [.4, 4] }, 2.2, '넓은 불길을 뿜습니다'], [47, '일식의 기사', 1600, 'heavy', 'magic', 1.6, 1.9, 1.2, 1.6, 1.3, { revive: .5, aura: .12, splash: 1.4 }, 2.3, '한 번 되살아나고 동료의 공격력을 올립니다']];
 L.MERC = MR.map((m, j) => { const old = m[0] >= 48 && m[0] < 52, i = old ? m[0] : L.D.length, t = Math.floor(j / 6); const o = { k: 's', i, src: m[0], mt: t, name: m[1], cost: m[2], cry: Math.max(2, Math.round(m[2] * .1)), ci: Math.max(1, Math.round(m[2] * (.04 + t * .002))), armor: m[3], atk: m[4], rng: m[5], spd: m[6], cd: m[7], hp: m[2] * 9 * m[8], dmg: 2.2 * Math.pow(m[2], .62) * m[7] * m[9], fx: m[10], sz: m[11], tip: m[12] }; if (old) L.D[i] = o; else L.D.push(o); return i; });
-L.MPW = [.35, .2]; // 용병 세기(군단전, 수성전): 같은 라운드 적의 골드 값어치에 맞춰 함께 강해진다
-L.mm = (n, diff = 1, hold = 0) => Math.max(.2, 200 * L.MPW[hold ? 1 : 0] * L.scale(n) * L.DIFF[diff].m / (60 + 13 * n));
+// 중간보스: 10, 20, 30, 40라운드. [그림, 이름, 체력, 공격, 간격, 사거리, 속도, 갑옷, 공격 종류, 효과, 기술 이름, 설명]
+L.BOSS = [[46, '성문 파괴자', 1500, 35, 1.5, 1.3, 1.3, 'heavy', 'slash', { splash: 1.4 }, '성문 강타', '7초마다 땅을 내리쳐 주변을 기절시킵니다'], [23, '심연의 군주', 1180, 22, 1.3, 2.8, 1.2, 'spirit', 'magic', { multi: 4 }, '심연의 부름', '7초마다 졸개 넷을 불러냅니다'], [15, '화산 거인', 1630, 35, 1.5, 1.5, 1.2, 'heavy', 'magic', { splash: 1.6 }, '화산탄', '7초마다 불덩이 셋을 떨어뜨립니다'], [27, '늙은 화룡', 1610, 33, 1.3, 4, 1.3, 'spirit', 'magic', { splash: 1.8 }, '용의 숨결', '7초마다 앞쪽 전체에 불을 뿜습니다']].map((b, j) => { const i = L.D.length; L.D.push({ k: 'b', i, src: b[0], mb: j + 1, name: b[1], hp: b[2], dmg: b[3], cd: b[4], rng: b[5], spd: b[6], armor: b[7], atk: b[8], fx: b[9], sk: b[10], tip: '중간보스: ' + b[11], sz: 2.4, cnt: 1 }); return i; });
+L.bossGift = n => [50 + n * 8, 10 + n]; // 중간보스를 쓰러뜨린 군단이 받는 골드, 수정
+L.duelGift = n => [100 + n * 10, 20 + n * 2]; // 대결 라운드 상품
+L.MPW = .35; // 용병 세기: 같은 라운드 적의 골드 값어치에 맞춰 함께 강해진다
+L.mm = (n, diff = 1) => Math.max(.2, 200 * L.MPW * L.scale(n) * L.DIFF[diff].m / (60 + 13 * n));
 L.CICAP = n => 3 + Math.floor(n / 5); // 한 라운드에 늘릴 수 있는 수정 수입
 L.MCAP = 60; // 한 라운드에 한 길로 가는 용병 수. 넘치면 다음 라운드로
 // 적 특성
@@ -97,7 +102,7 @@ L.AF = [null, { n: '서리', d: '때리면 느려집니다', c: '#7fd4ff', fx: {
 // 라운드 구성: [적 번호, 수, 특성]. 같은 판에서는 항상 같은 결과
 L.wave = (n, seed = 0) => {
   const h = k => { let x = (seed + n * 7919 + k * 104729) | 0; x = Math.imul(x ^ (x >>> 13), 1274126177); return ((x ^ (x >>> 16)) >>> 0); }, clan = (seed % 10 + Math.floor((n - 1) / 3) * 3) % 10, cu = r => 56 + clan * 4 + r, af = k => n >= 4 && (n > 24 || h(k) % 3) ? 1 + h(k + 9) % 5 : 0, c = (d, k) => Math.max(1, Math.round(L.D[d].cnt * k));
-  if (n % 10 === 0) return [[n === 50 ? 47 : 46, n === 40 ? 2 : 1, n > 10 && n < 50 ? 1 + h(4) % 4 : 0], [cu(0), 3 + n / 10, 0], n > 20 ? [cu(1), 2 + n / 10, af(5)] : [40, 3 + n / 10, 0]];
+  if (n % 10 === 0) return [[n === 50 ? 47 : L.BOSS[n / 10 - 1], 1, 0], [cu(0), 3 + n / 10, 0], n > 20 ? [cu(1), 2 + n / 10, af(5)] : [40, 3 + n / 10, 0]];
   if (n % 5 === 0) return [[cu(3), 1, af(1)], [cu(1), c(cu(1), n > 14 ? .7 : .5), 0], [40 + h(2) % 3, 4, 0]];
   const a = 40 + [0, 1, 2, 3, 4, 5, 1, 2, 3][(n - 1) % 10];
   if (n === 1) return [[a, 11, 0]];
@@ -106,9 +111,11 @@ L.wave = (n, seed = 0) => {
   return w;
 };
 const mix = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// 용병이 갈 곳: 군단전은 맞은편 상대. 수성전은 상대가 없어 적 진영을 습격하고(내 길에는 나오지 않음) 다음 적이 약해진다
-L.raid = (c, n) => .25 * c / (c + 1.2 * (60 + 13 * n));
-L.costOf = q => q.reduce((a, d) => a + L.D[d].cost, 0);
+// 수성전의 적 왕: 판 내내 적진에 있고 보낸 용병이 직접 친다. 깎인 체력은 이어지고(FLOOR까지), 50라운드에 최종 보스로 쳐들어온다
+L.EK = 47; L.EKF = .4; // 용병으로 깎을 수 있는 한계
+L.EKH = 100; L.EKD = 1.4; // 적진에서의 체력과 공격(용병 세기 기준)
+L.EKB = [16, .035, .1]; L.EKT = 125; // 최종 보스일 때 체력, 공격, 호위대 배수와 최소 전투 시간(초)
+// 용병이 갈 곳: 군단전은 맞은편 상대
 L.foe = (s, p) => { if (s.mode !== 'war') return p; const f = s.pl.filter(q => q.team !== p.team); return f[s.pl.filter(q => q.team === p.team).indexOf(p) % f.length]; };
 const rnd = n => Math.floor(Math.random() * n);
 L.create = o => {
@@ -126,7 +133,8 @@ L.create = o => {
 L.wrap = s => {
   const G = { s, f: [], ev: [], es: 0, z: [], dead: [], gold: [] }, D = L.D;
   const ev = (...a) => { G.ev.push([++G.es, ...a]); if (G.ev.length > 500) G.ev.splice(0, 200); };
-  const reset = () => { G.f = s.pl.map(() => []).concat(s.teams.map(() => [])); G.z = []; G.dead = G.f.map(() => []); G.gold = G.f.map(() => 0); s.teams.forEach(T => { T.kc = [0, 0, 0]; }); }; reset();
+  if (s.mode === 'hold' && !s.ek) s.ek = { h: 1, fin: 0 }; // 옛 저장도 채움
+  const reset = () => { G.f = s.pl.map(() => []).concat(s.teams.map(() => [])); G.f.push([]); /* 수성전은 적 왕, 군단전은 대결 전장 */ G.z = []; G.dead = G.f.map(() => []); G.gold = G.f.map(() => 0); s.teams.forEach(T => { T.kc = [0, 0, 0]; }); }; reset();
   const N = s.pl.length;
   G.setRace = (p, r) => { p.race = r; p.ros = [0, 1, 2, 3].map(k => r * 4 + k); if (G.guest) G.guest(p); };
   G.roll = p => { p.race = -2; p.ros = [0, 1, 2, 3].map(k => rnd(10) * 4 + k); };
@@ -150,7 +158,7 @@ L.wrap = s => {
       case 'work': { const k = L.workCost(p.work); if (s.ph === 'draft' || p.work >= L.MAXWORK || p.gold < k) return false; p.gold -= k; p.work++; return true; }
       case 'send': { const m = D[L.MERC[c.m | 0]]; let n = Math.max(1, Math.min(10, c.n | 0)), k = 0; if (s.ph === 'draft' || !m || s.wave + (prep ? 1 : 2) < L.MTR[m.mt]) return false; const to = L.foe(s, p); while (n-- && p.gold >= m.cost) { p.gold -= m.cost; p.cry += m.cry; { const g = Math.min(m.ci, Math.max(0, L.CICAP(s.wave + 1) - p.cg)); p.ci += g; p.cg += g; } p.sent++; p.out[m.i] = (p.out[m.i] || 0) + 1; to.q.push(m.i); k++; } return k > 0; }
       case 'gear': { const i = c.i | 0, k = L.gearCost(p.gear[i]); if (s.ph === 'draft' || !L.GEAR[i] || p.gear[i] >= L.GMAX || p.cry < k) return false; p.cry -= k; p.gear[i]++; return true; }
-      case 'king': { const i = c.i | 0; if (s.ph === 'draft' || i < 0 || i > 2) return false; const k = L.KUP[i].c * (T.up[i] + 1); if (T.up[i] > 7 || p.cry < k) return false; p.cry -= k; T.up[i]++; if (i === 1) { T.max *= 1.2; T.hp *= 1.2; } return true; }
+      case 'king': { const i = c.i | 0; if (s.ph === 'draft' || i < 0 || i > 2) return false; const k = L.kcost(T.up[i]); if (T.up[i] >= L.KMAX || p.cry < k) return false; p.cry -= k; T.up[i]++; if (i === 1) { T.max *= 1.2; T.hp *= 1.2; } return true; }
       case 'kpick': { const i = c.i | 0; if (T.of < 0 || i < 0 || i > 2) return false; learn(T, p.team, T.pool[T.of * 3 + i], p.name); return true; }
       case 'kcast': { const i = c.i | 0, fi = c.f == null ? pi : c.f | 0; if (s.ph !== 'fight' || T.ks[i] == null || T.kc[i] > 0 || !(fi === N + p.team || (s.pl[fi] && s.pl[fi].team === p.team)) || !G.f[fi].some(e => e.side)) return false; kcast(T, p.team, i, fi, p.name); return true; }
       case 'reroll': { if (!prep || s.draft !== 'mix') return false; const k = 25 + p.rr * 15; if (p.gold < k) return false; p.gold -= k; p.rr++; G.roll(p); return true; }
@@ -163,27 +171,35 @@ L.wrap = s => {
   const ent = (d, side, x, y, m, o) => ({ id: s.nid++, d: d.i, D: d, side, x, y, hp: d.hp * m, max: d.hp * m, dmg: d.dmg * m, t: 0, cd: .2 + Math.random() * .4, tg: null, rt: 0, st: 0, sl: 0, slT: 0, dot: 0, dotT: 0, by: null, o, a: 0, sh: 0, shT: 0, bf: 0, bfT: 0, hs: 0, hsT: 0, wk: 0, wkT: 0, inv: 0, invT: 0, df: 0, as: 1, cr: 0, ch: 1, cs: d.k === 'u' && L.SK[d.i][2] ? L.SK[d.i][2] * (.3 + Math.random() * .3) : 1e9 });
   // 공용 강화를 병사에게 입힌다
   const gear = (e, p) => { if (!p) return e; const g = p.gear, k = 1 + g[2] * L.GEAR[2].v; e.max *= k; e.hp *= k; e.dmg *= 1 + g[0] * L.GEAR[0].v; e.df = Math.pow(1 - L.GEAR[1].v, g[1]); e.as = 1 + g[3] * L.GEAR[3].v; e.cr = g[4] * L.GEAR[4].v; e.ch = 1 + g[5] * L.GEAR[5].v; return e; };
+  const DU = s.mode === 'war' ? N + 2 : -1; // 대결 전장
+  const duel = () => { s.dl = 2; s.ph = 'fight'; s.bt = 0; reset(); const A = [[], []]; s.pl.forEach((p, i) => { p.rd = 0; p.un.forEach(u => { const x = 1.6 + u.x * .85, e = ent(D[u.d], p.team, p.team ? L.W - x : x, u.y + .5, L.TM[u.t], i); gear(e, p); e.t = u.t; e.al = 1; e.fc = p.team; A[p.team].push(e); }); });
+    for (let j = 0; j < Math.max(A[0].length, A[1].length); j++) [0, 1].forEach(t => { const e = A[(t + j) % 2][j]; if (e) G.f[DU].push(e); }); ev('Q', DU); };
+  const duelEnd = () => { const h = [0, 0], m = [0, 0]; G.f[DU].forEach(e => { if (e.al) h[e.side] += e.hp / e.max; }); const w = h[0] === h[1] ? -1 : h[0] > h[1] ? 0 : 1, [gd, cr] = L.duelGift(s.wave); s.pl.forEach(p => { const k = w < 0 ? .5 : p.team === w ? 1 : 0; p.gold += Math.round(gd * k); p.cry += Math.round(cr * k); }); if (w >= 0) s.teams[w].dw = (s.teams[w].dw || 0) + 1;
+    s.dl = 0; reset(); s.ph = 'prep'; s.tm = 35; offer(); if (s.teams.some(T => T.of >= 0)) s.tm = 45; ev('D', w, gd, cr); if (G.onPrep) G.onPrep(); };
   const start = () => {
+    if (s.dl === 1) return duel();
     s.teams.forEach((T, t) => { while (T.of >= 0) learn(T, t, T.pool[T.of * 3 + rnd(3)]); }); s.wave++; s.ph = 'fight'; s.bt = 0; reset();
-    const w = L.wave(s.wave, s.seed), sc = (s.wave === 50 ? .65 : s.wave === 40 ? .55 : s.wave === 30 ? .72 : 1) * L.scale(s.wave) * L.DIFF[s.diff].m * (s.mode === 'war' ? .8 : 1);
+    const w = L.wave(s.wave, s.seed), sc = (s.wave === 50 ? .65 : s.wave === 40 ? .7 : s.wave === 30 ? .72 : 1) * L.scale(s.wave) * L.DIFF[s.diff].m * (s.mode === 'war' ? .8 : 1);
     const note = [], sent = s.pl.map(p => Object.values(p.out).reduce((a, b) => a + b, 0));
     s.pl.forEach((p, i) => {
       p.rd = 0; const f = G.f[i];
       p.un.forEach(u => { const e = ent(D[u.d], 0, L.GX + u.x + .5, u.y + .5, L.TM[u.t], i); gear(e, p); e.t = u.t; e.u = u.id; e.al = 1; f.push(e); });
-      let k = 0; const all = []; w.forEach(([d, c, af]) => { for (let j = 0; j < c; j++) all.push([d, sc, 0, af]); });
+      let k = 0; const all = []; w.forEach(([d, c, af]) => { if (s.ek && s.wave === L.MAXWAVE && d === L.EK) return; for (let j = 0; j < c; j++) all.push([d, sc, 0, af]); });
       const nw = all.length; p.out = {};
-      if (s.mode === 'hold') { if (p.q.length) { const k = L.raid(L.costOf(p.q), s.wave); all.forEach(a => a[1] *= 1 - k); note.push([i, `용병 ${p.q.length}마리가 적 진영을 습격. 이번 적 ${Math.round(k * 100)}% 약해짐`]); } p.q = []; }
+      if (s.ek) { const c = p.q.splice(0, Math.floor(L.MCAP / N)), m = L.mm(s.wave, s.diff); if (c.length) note.push([i, `내 용병 ${c.length}마리가 적 왕에게 돌격`]);
+        c.forEach((d, j) => { const e = ent(D[d], 1, 13 + Math.floor(j / L.H) * .8 + Math.random() * .3, (j % L.H) + .5, m, -1); e.al = 1; e.bt = 0; if (D[d].fx.shield) { e.sh = e.max * D[d].fx.shield; e.shT = 1e9; } G.f[N + 1].push(e); }); }
       else { const c = p.q.splice(0, L.MCAP); if (c.length) { const from = s.pl.filter(o => sent[o.i] && L.foe(s, o) === p); from.forEach(o => note.push([o.i, `내 용병 ${sent[o.i]}마리가 ${p.name}에게 돌격`])); note.push([i, `${from.map(o => o.name).join(', ') || '상대'}의 용병 ${c.length}마리 습격`]); } c.forEach(d => all.push([d, L.mm(s.wave, s.diff), 1])); }
-      all.forEach(([d, m, merc, af]) => { const b = d === 46 || d === 47, e = ent(D[d], 1, L.W - 3.2 + Math.min(3.6, Math.floor(k / L.H) * .7) + Math.random() * .3, b ? L.H / 2 : (k % L.H) + .5, m, i); e.al = 1; if (af) { const A = L.AF[af], o = D[d]; e.af = af; e.D = Object.assign({}, o, { spd: o.spd * (A.spd || 1), cd: o.cd * (A.cd || 1), fx: Object.assign({}, o.fx, A.fx) }); } e.bt = merc ? D[d].cost * .15 : (60 + 13 * s.wave) / nw; if (D[d].fx.shield) { e.sh = e.max * D[d].fx.shield; e.shT = 1e9; } f.push(e); if (!b) k++; });
+      all.forEach(([d, m, merc, af]) => { const b = d === L.EK || D[d].mb, e = ent(D[d], 1, L.W - 3.2 + Math.min(3.6, Math.floor(k / L.H) * .7) + Math.random() * .3, b ? L.H / 2 : (k % L.H) + .5, m, i); e.al = 1; if (af) { const A = L.AF[af], o = D[d]; e.af = af; e.D = Object.assign({}, o, { spd: o.spd * (A.spd || 1), cd: o.cd * (A.cd || 1), fx: Object.assign({}, o.fx, A.fx) }); } e.bt = merc ? D[d].cost * .15 : (60 + 13 * s.wave) / nw; if (D[d].fx.shield) { e.sh = e.max * D[d].fx.shield; e.shT = 1e9; } f.push(e); if (!b) k++; });
     });
-    s.teams.forEach((T, i) => { const k = ent(D[52], 0, 2.2, L.H / 2, 1, -1); k.max = T.max; k.hp = T.hp; k.dmg = 90 * (1 + .25 * T.up[0]) * (1 + s.wave * .12); k.al = 1; k.king = 1; G.f[N + i].push(k); });
+    s.teams.forEach((T, i) => { const k = ent(D[52], 0, 2.2, L.H / 2, 1, -1); k.max = T.max; k.hp = T.hp; k.dmg = 90 * Math.pow(1.22, T.up[0]); k.al = 1; k.king = 1; G.f[N + i].push(k); });
+    if (s.ek) { s.ek.fin = 0; if (s.wave < L.MAXWAVE) { const m = L.mm(s.wave, s.diff), k = ent(D[L.EK], 0, 2.6, L.H / 2, 1, -1); k.max = m * L.EKH * (60 + 13 * s.wave) * Math.sqrt(N); k.hp = k.max * s.ek.h; k.dmg = D[L.EK].dmg * m * L.EKD * Math.pow(s.wave, .6); k.al = 1; k.king = 1; G.f[N + 1].push(k); } }
     ev('w', s.wave); s.pl.forEach((p, i) => { const m = note.filter(o => o[0] === i).map(o => o[1]); if (m.length) ev('y', i, m); });
   };
   const end = () => {
-    s.teams.forEach((T, i) => { T.max *= 1.045; T.hp = Math.min(T.max, Math.max(0, T.hp) * 1.045 + T.max * (.03 + .06 * T.up[2])); });
+    s.teams.forEach((T, i) => { T.hp = Math.min(T.max, Math.max(0, T.hp) + T.max * (.03 + .04 * T.up[2])); });
     s.pl.forEach(p => { p.lg = L.income(p, s.wave); p.gold += p.lg; p.cry += p.lc = p.ci; p.cg = 0; if (s.draft === 'chaos') G.roll(p); G.guest(p); p.gr = 0; });
     reset(); if (s.wave >= L.MAXWAVE) { s.over = 1; s.win = s.mode === 'hold' ? 0 : (s.teams[0].hp / s.teams[0].max >= s.teams[1].hp / s.teams[1].max ? 0 : 1); return; }
-    s.ph = 'prep'; s.tm = 35; offer(); if (s.teams.some(T => T.of >= 0)) s.tm = 45; ev('e', s.wave); if (G.onPrep) G.onPrep();
+    s.dl = s.mode === 'war' && s.wave % 10 === 0 ? 1 : 0; s.ph = 'prep'; s.tm = 35; offer(); if (s.teams.some(T => T.of >= 0)) s.tm = 45; ev('e', s.wave); if (G.onPrep) G.onPrep();
   };
   const hurt = (f, fi, a, b, v, q) => { // a가 b를 때림
     if (!b.al) return; const fx = a.D.fx, bx = b.D.fx;
@@ -193,7 +209,7 @@ L.wrap = s => {
     if (fx.exec && b.hp < b.max * fx.exec[0]) v *= fx.exec[1];
     if (a.bfT > 0) v *= 1 + a.bf; if (a.wkT > 0) v *= 1 - a.wk; if (b.invT > 0) v *= 1 - b.inv;
     if (bx.block) v *= 1 - bx.block; const v0 = v; if (b.sh > 0) { const w = Math.min(b.sh, v); b.sh -= w; v -= w; }
-    b.hp -= v; b.by = a; if (a.o >= 0 && !a.side) s.pl[a.o].dmg += v0;
+    b.hp -= v; b.by = a; if (a.o >= 0 && (!a.side || fi === DU)) s.pl[a.o].dmg += v0;
     if (fx.life) a.hp = Math.min(a.max, a.hp + v * fx.life);
     if (bx.thorns && a.D.rng < 2 && a.al && !q) { a.hp -= v * bx.thorns; if (a.hp <= 0) die(f, fi, a, b); }
     const boss = b.D.sz >= 2;
@@ -204,7 +220,7 @@ L.wrap = s => {
   const boss = o => o.D.sz >= 2, near = (o, x, y, r) => Math.hypot(o.x - x, o.y - y) <= r + (o.D.sz - 1) * .3;
   const foes = (f, e, x, y, r) => f.filter(o => o.al && o.side !== e.side && near(o, x, y, r)), pals = (f, e, r) => f.filter(o => o.al && o.side === e.side && near(o, e.x, e.y, r));
   const stun = (o, t) => { if (o.si > s.bt) return; o.st = Math.max(o.st, t * (boss(o) ? .35 : 1)); o.si = s.bt + t + 2; }, slow = (o, v, t) => { o.sl = Math.max(o.sl, v * (boss(o) ? .5 : 1)); o.slT = Math.max(o.slT, t); };
-  const push = (o, d) => { if (!boss(o)) o.x = Math.min(L.W, o.x + d); }, heal = (fi, o, v) => { if (o.hp < o.max) { o.hp = Math.min(o.max, o.hp + v); ev('h', fi, +o.x.toFixed(1), +o.y.toFixed(1)); } };
+  const push = (o, d) => { if (!boss(o)) o.x = Math.min(L.W, o.x + (o.side ? d : -d)); }, heal = (fi, o, v) => { if (o.hp < o.max) { o.hp = Math.min(o.max, o.hp + v); ev('h', fi, +o.x.toFixed(1), +o.y.toFixed(1)); } };
   const buff = (o, k, v, t) => { o[k] = Math.max(o[k + 'T'] > 0 ? o[k] : 0, v); o[k + 'T'] = Math.max(o[k + 'T'], t); }, shot = (fi, e, o) => ev('s', fi, +e.x.toFixed(1), +e.y.toFixed(1), +o.x.toFixed(1), +o.y.toFixed(1), e.d, e.id, o.id);
   const add = (f, d, x, y, m, o, ttl) => { const e = ent(D[d], 0, x, Math.max(.5, Math.min(L.H - .5, y)), m, o); e.al = 1; e.sum = 1; e.ttl = ttl; gear(e, s.pl[o]); if (d === 4 && o >= 0) { const k = 1 + s.pl[o].gear[2] * L.GEAR[2].v; e.hp /= k; e.max /= k; } f.push(e); return e; };
   const cast = (f, fi, e, T) => {
@@ -243,11 +259,11 @@ L.wrap = s => {
       case 28: buff(e, 'inv', .8, 2.5); at(e.x, e.y, R, 2); break;
       case 29: { const o = foes(f, e, e.x, e.y, 10).sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; if (o) { shot(fi, e, o); hit(o, o.hp < o.max * .4 ? 5 : 3); } break; }
       case 30: at(T.x, T.y, R, .8, o => stun(o, 1.6)); break;
-      case 31: { const o = foes(f, e, e.x, e.y, 9).sort((a, b) => b.D.rng - a.D.rng || b.x - a.x)[0]; if (o) { e.x = o.x - .8; e.y = o.y; e.tg = o; hit(o, 3.5); } break; }
+      case 31: { const o = foes(f, e, e.x, e.y, 9).sort((a, b) => b.D.rng - a.D.rng || (e.side ? a.x - b.x : b.x - a.x))[0]; if (o) { e.x = o.x - (e.side ? -.8 : .8); e.y = o.y; e.tg = o; hit(o, 3.5); } break; }
       case 32: pals(f, e, 3.5).forEach(o => buff(o, 'bf', .25, 5)); foes(f, e, e.x, e.y, R).forEach(o => { o.tg = e; o.rt = 2.5; }); break;
       case 33: for (let k = 0; k < 3; k++) if (T.al) { shot(fi, e, T); hit(T, 1.4); } break;
       case 34: pals(f, e, R).forEach(o => buff(o, 'hs', .5, 5)); break;
-      case 35: line(R, 1, 1.8, o => { push(o, 1.3); stun(o, .6); }); e.x += .8; break;
+      case 35: line(R, 1, 1.8, o => { push(o, 1.3); stun(o, .6); }); e.x += e.side ? -.8 : .8; break;
       case 37: { const w = foes(f, e, e.x, e.y, 8); for (let k = 0; k < 3 && w.length; k++) { const o = w[rnd(w.length)]; ev('k', fi, +o.x.toFixed(1), +o.y.toFixed(1), -1, 0, +o.x.toFixed(1), +o.y.toFixed(1)); at(o.x, o.y, 1.2, 1.4); } break; }
       case 38: at(T.x, T.y, R, .7, o => stun(o, 1.6)); break;
       case 39: at(e.x, e.y, 99, 1.1); break;
@@ -272,15 +288,15 @@ L.wrap = s => {
       case 11: G.gold[fi] = s.bt + 12; break;
     }
   };
-  const die = (f, fi, b, a) => { if (!b.al) return;
-    if (!b.side && b.d === 4 && !b.rv) { b.rv = 1; b.hp = b.max * .45; b.dotT = 0; ev('k', fi, +b.x.toFixed(1), +b.y.toFixed(1), 4, b.id, +b.x.toFixed(1), +b.y.toFixed(1)); return; }
+  const die = (f, fi, b, a) => { if (!b.al) return; if (b.ekb && s.bt - b.t0 < L.EKT) { b.hp = 1; return; }
+    if ((!b.side || fi === DU) && b.d === 4 && !b.rv) { b.rv = 1; b.hp = b.max * .45; b.dotT = 0; ev('k', fi, +b.x.toFixed(1), +b.y.toFixed(1), 4, b.id, +b.x.toFixed(1), +b.y.toFixed(1)); return; }
     if (b.D.fx.revive && !b.rv) { b.rv = 1; b.hp = b.max * b.D.fx.revive; b.dotT = 0; ev('h', fi, +b.x.toFixed(1), +b.y.toFixed(1)); ev('x', fi, +b.x.toFixed(1), +b.y.toFixed(1), 1.6, b.d); return; }
     if (b.D.fx.brood) for (let j = 0; j < b.D.fx.brood; j++) { const c = ent(D[40], 1, b.x + .3 + Math.random() * .5, Math.max(.5, Math.min(L.H - .5, b.y + j - 1)), b.max / D[40].hp * .18, b.o); c.al = 1; c.bt = 0; f.push(c); }
     b.al = 0; if (!b.side && !b.king && !b.sum) G.dead[fi].push(b);
-    if (!b.side && b.d === 36) { ev('k', fi, +b.x.toFixed(1), +b.y.toFixed(1), 36, b.id, +b.x.toFixed(1), +b.y.toFixed(1)); foes(f, b, b.x, b.y, L.SK[36][4]).forEach(o => { hurt(f, fi, b, o, b.dmg * 5, 1); if (o.al) stun(o, 1.2); }); } ev('d', fi, +b.x.toFixed(1), +b.y.toFixed(1), b.d, b.side); if (b.side) { const p = s.pl[b.o]; if (p) { p.gold += b.bt * (fi >= N ? .5 : 1) * (G.gold[fi] > s.bt ? 3 : 1); p.kills++; } }
+    if ((!b.side || fi === DU) && b.d === 36) { ev('k', fi, +b.x.toFixed(1), +b.y.toFixed(1), 36, b.id, +b.x.toFixed(1), +b.y.toFixed(1)); foes(f, b, b.x, b.y, L.SK[36][4]).forEach(o => { hurt(f, fi, b, o, b.dmg * 5, 1); if (o.al) stun(o, 1.2); }); } ev('d', fi, +b.x.toFixed(1), +b.y.toFixed(1), b.d, b.side); if (b.side && fi !== DU) { const p = s.pl[b.o]; if (p) { p.gold += b.bt * (fi >= N ? .5 : 1) * (G.gold[fi] > s.bt ? 3 : 1); p.kills++; if (b.D.mb) { const w = L.bossGift(s.wave); p.gold += w[0]; p.cry += w[1]; ev('P', b.o, b.d, w[0], w[1]); } } }
     if (b.D.fx.boom) { ev('x', fi, +b.x.toFixed(1), +b.y.toFixed(1), b.D.fx.boom, b.d); for (const o of f) if (o.al && o.side !== b.side && Math.hypot(o.x - b.x, o.y - b.y) <= b.D.fx.boom) { o.hp -= b.dmg * 1.6; if (o.hp <= 0) die(f, fi, o, b); } } };
   const step1 = (f, fi, dt) => {
-    const rage = s.bt > 60 ? 1 + (s.bt - 60) / 12 : 1, au = [], ha = [];
+    const rage = s.bt > 60 && !(s.ek && s.ek.fin) ? 1 + (s.bt - 60) / 12 : 1, au = [], ha = [];
     for (const e of f) if (e.al) { if (e.D.fx.aura) au.push(e); if (e.D.fx.haste) ha.push(e); }
     for (const z of G.z) if (z.fi === fi && z.t > 0) { z.t -= dt; z.k -= dt; if (z.fol) { z.x = z.e.x; z.y = z.e.y; if (!z.e.al) z.t = 0; } if (z.k <= 0) { z.k = .5; foes(f, z.e, z.x, z.y, z.r).forEach(o => { hurt(f, fi, z.e, o, z.e.dmg * z.m, 1); if (z.sl && o.al) slow(o, z.sl, 1); }); } }
     for (const e of f) {
@@ -292,14 +308,19 @@ L.wrap = s => {
       if (e.slT > 0) { e.slT -= dt; if (e.slT <= 0) e.sl = 0; }
       e.a = Math.max(0, e.a - dt); if (e.st > 0) { e.st -= dt; continue; }
       e.rt -= dt;
-      if (!e.tg || !e.tg.al || e.rt <= 0) { e.rt = .35 + Math.random() * .2; let b = null, bd = 1e9; const see = e.side ? 5.5 : (fi >= N ? 20 : 8);
-        for (const o of f) if (o.al && o.side !== e.side) { let d = Math.hypot(o.x - e.x, o.y - e.y); if (d > see) continue; if (o.D.fx.taunt) d -= 1.2; if (o === e.tg) d -= .6; if (d < bd) { bd = d; b = o; } } e.tg = b; }
+      if (!e.tg || !e.tg.al || e.rt <= 0) { e.rt = .35 + Math.random() * .2; let b = null, bd = 1e9; const see = fi === DU ? 40 : e.side ? 5.5 : (fi >= N ? 20 : 8);
+        for (const o of f) if (o.al && o.side !== e.side) { let d = Math.hypot(o.x - e.x, o.y - e.y); if (d > (s.ek && s.ek.fin ? 40 : see)) continue; if (o.D.fx.taunt) d -= 1.2; if (o === e.tg) d -= .6; if (e.side && o.king && s.ek && s.ek.fin) d += 90; if (d < bd) { bd = d; b = o; } } e.tg = b; }
+      if (e.D.mb && e.tg && (e.bk = (e.bk == null ? 4 : e.bk) - dt) <= 0) { e.bk = 7; const F = foes(f, e, e.x, e.y, 9), px = o => [+o.x.toFixed(1), +o.y.toFixed(1)]; ev('c', fi, ...px(e), e.D.sk); if (!e.rg && e.hp < e.max / 2) { e.rg = 1; e.dmg *= 1.3; }
+        if (e.D.mb === 1) { ev('x', fi, ...px(e), 2.8, e.d); foes(f, e, e.x, e.y, 2.8).forEach(o => { hurt(f, fi, e, o, e.dmg * .8, 1); if (o.al) stun(o, 1.3); }); }
+        else if (e.D.mb === 2) for (let j = 0; j < 4; j++) { const c = ent(D[40], 1, e.x + .4, Math.max(.5, Math.min(L.H - .5, e.y + (j - 1.5) * 1.1)), e.max / D[40].hp * .05, e.o); c.al = 1; c.bt = 0; f.push(c); }
+        else if (e.D.mb === 3) for (let j = 0; j < 3 && F.length; j++) { const o = F[rnd(F.length)]; ev('k', fi, ...px(o), -1, 0, ...px(o)); foes(f, e, o.x, o.y, 1.5).forEach(u => hurt(f, fi, e, u, e.dmg, 1)); }
+        else F.filter(o => o.x < e.x + .5 && Math.abs(o.y - e.y) < 2.2).slice(0, 12).forEach(o => { ev('s', fi, ...px(e), ...px(o), e.d, e.id, o.id); hurt(f, fi, e, o, e.dmg * .8, 1); o.dot = e.dmg * .25; o.dotT = 3; o.db = e; }); }
       const sp = e.D.spd * (1 - e.sl), T = e.tg; e.cd -= dt * (1 - e.sl * .5) * (ha.some(h => h.side === e.side && Math.hypot(h.x - e.x, h.y - e.y) < 3.2) ? 1.18 : 1) * (e.as || 1) * (e.hsT > 0 ? 1 + e.hs : 1); if (e.tg) e.cs -= dt * (e.ch || 1);
       if (T) {
         const dx = T.x - e.x, dy = T.y - e.y; if (Math.abs(dx) > .15) e.fc = dx < 0 ? 1 : 0; const d = Math.hypot(dx, dy) || .01, rg = e.D.rng + (T.D.sz + e.D.sz - 2) * .3;
         if (d > rg) { e.x += dx / d * sp * dt; e.y += dy / d * sp * dt; }
         else if (e.cd <= 0) {
-          e.cd = e.D.cd; e.a = .25; if (e.cs <= 0 && !e.side) { e.cs = L.SK[e.d][2] * (1 - .05 * e.t); cast(f, fi, e, T); if (!T.al) continue; } const fx = e.D.fx; let v = e.dmg * rage; { let m = 0; for (const h of au) if (h !== e && h.side === e.side && Math.hypot(h.x - e.x, h.y - e.y) < 3.2) m = .12; v *= 1 + m; }
+          e.cd = e.D.cd; e.a = .25; if (e.cs <= 0 && (!e.side || fi === DU)) { const l0 = f.length; e.cs = L.SK[e.d][2] * (1 - .05 * e.t); cast(f, fi, e, T); if (e.side) for (let i = l0; i < f.length; i++) f[i].side = 1; if (!T.al) continue; } const fx = e.D.fx; let v = e.dmg * rage; { let m = 0; for (const h of au) if (h !== e && h.side === e.side && Math.hypot(h.x - e.x, h.y - e.y) < 3.2) m = .12; v *= 1 + m; }
           if (fx.heal) { let b = null, r = .92; for (const o of f) if (o.al && o.side === e.side && !o.king && o.hp / o.max < r && Math.hypot(o.x - e.x, o.y - e.y) < 5) { r = o.hp / o.max; b = o; } if (b) { b.hp = Math.min(b.max, b.hp + e.dmg * fx.heal); ev('h', fi, +b.x.toFixed(1), +b.y.toFixed(1)); } }
           const hit = [T]; if (fx.multi) { for (const o of f) { if (hit.length > fx.multi - 1) break; if (o !== T && o.al && o.side !== e.side && Math.hypot(o.x - e.x, o.y - e.y) <= rg) hit.push(o); } }
           for (const o of hit) { ev(e.D.rng > 2 ? 's' : 'm', fi, +e.x.toFixed(1), +e.y.toFixed(1), +o.x.toFixed(1), +o.y.toFixed(1), e.d, e.id, o.id); hurt(f, fi, e, o, v); }
@@ -316,8 +337,9 @@ L.wrap = s => {
     if (s.over) return; s.t += dt;
     if (s.ph === 'draft') { s.tm -= dt; const h = s.pl.filter(p => !p.bot); if (s.tm <= 0 || h.every(p => p.race >= 0 && p.rd)) { s.pl.forEach(p => { if (p.race < 0) G.setRace(p, p.opt[0]); p.rd = 0; }); s.ph = 'prep'; s.tm = 45; if (G.onPrep) G.onPrep(); } return; }
     s.pl.forEach(p => { if (p.wait > 0) p.wait -= dt; });
-    if (s.ph === 'prep') { s.tm -= dt; s.pl.forEach(p => { if (p.bot && !p.rd && (!(p.wait > 0) || s.tm < 3) && s.tm < (s.wave ? 32 : 42)) { if (s.wave > 1) L.aiSend(G, p, s.mode === 'war' ? .22 : .1); L.ai(G, p); p.rd = 1; } }); if (s.tm <= 0 || s.pl.every(p => p.rd)) start(); return; }
+    if (s.ph === 'prep') { s.tm -= dt; s.pl.forEach(p => { if (p.bot && !p.rd && (!(p.wait > 0) || s.tm < 3) && s.tm < (s.wave ? 32 : 42)) { if (s.wave > 1 && s.dl !== 1) L.aiSend(G, p, s.mode === 'war' ? .22 : .1); L.ai(G, p); p.rd = 1; } }); if (s.tm <= 0 || s.pl.every(p => p.rd)) start(); return; }
     s.bt += dt;
+    if (s.dl === 2) { step1(G.f[DU], DU, dt); G.f[DU] = G.f[DU].filter(e => e.al); if (s.bt > 90 || [0, 1].some(t => !G.f[DU].some(e => e.side === t))) duelEnd(); return; }
     for (let i = 0; i < G.f.length; i++) step1(G.f[i], i, dt);
     s.teams.forEach((T, t) => T.ks.forEach((id, i) => { T.kc[i] -= dt; if (T.kc[i] > 0) return; // 왕 앞에 적이 오면 왕이 스스로 쓰고, AI만 있는 편은 밀리는 길을 도움
       const kf = N + t; if (G.f[kf].filter(e => e.side && e.x < 14).length) kcast(T, t, i, kf);
@@ -328,10 +350,22 @@ L.wrap = s => {
     s.pl.forEach((p, i) => { // 라인을 정리한 군단은 왕을 도우러 감
       const f = G.f[i], th = G.f[N + p.team]; if (!f.some(e => e.side) && f.length && th.some(e => e.side)) { f.forEach((e, j) => { e.x = 4 + Math.min(4, (e.x - L.GX) * .4); e.tg = null; th.push(e); }); G.f[i] = []; ev('t', i); }
     });
-    if (G.f.every(f => !f.some(e => e.side))) end();
+    if (s.ek && s.wave < L.MAXWAVE) { const k = G.f[N + 1].find(e => e.king); if (k) { if (k.hp < k.max * L.EKF) { k.hp = k.max * L.EKF; k.al = 1; } s.ek.h = Math.min(s.ek.h, k.hp / k.max); } }
+    if (s.ek && s.wave === L.MAXWAVE) { 
+      const hall = G.f[N], m = L.scale(50) * L.DIFF[s.diff].m, rise = q => { for (let i = 0; i <= N; i++) { G.dead[i].splice(0).forEach(o => { o.al = 1; o.hp = o.max * q; o.dotT = o.st = 0; o.tg = null; o.rv = 0; o.x = 3 + Math.random() * 3; if (!hall.includes(o)) hall.push(o); }); } };
+      if (!s.ek.fin && (s.bt > 45 || G.f.slice(0, N).every(f => !f.some(e => e.side)))) { // 모든 군단이 왕 앞에 모이고 적 왕이 나온다
+        s.ek.fin = 1; for (let i = 0; i < N; i++) { G.f[i].forEach(e => { if (!e.side) { e.x = 4 + Math.min(5, (e.x - L.GX) * .45); e.hp = e.max; } e.tg = null; hall.push(e); }); G.f[i] = []; } rise(1);
+        const e = ent(D[L.EK], 1, L.W - 4, L.H / 2, m, -1); e.max = D[L.EK].hp * m * L.EKB[0] * Math.pow(N, .85); e.hp = e.h0 = e.max * s.ek.h; e.dmg = D[L.EK].dmg * m * L.EKB[1]; e.D = Object.assign({}, D[L.EK], { spd: 2.2, fx: { splash: 2.4, siege: -.6 } }); e.al = 1; e.ekb = 1; e.ph = 0; e.bt = 0; e.t0 = s.bt; e.dm = e.dmg; e.bl = 0; hall.push(e); ev('E', N, 0); }
+      const b = hall.find(e => e.ekb);
+      if (b && b.al) { b.hp = Math.max(b.hp, b.h0 * (1 - (s.bt - b.t0) / L.EKT), 1); s.ek.h = b.hp / b.max; const q = [.75, .5, .25][b.ph], T = s.bt - b.t0; // 2분 전에는 쓰러지지 않는다. 그동안 30초마다 쓰러진 병사가 일어나고, 그 뒤로는 보스가 점점 세진다
+        b.dmg = b.dm * (1 + Math.max(0, T - L.EKT) / 40); if (b.bl < 4 && T > (b.bl + 1) * 30) { b.bl++; if (G.dead.some(d => d.length)) { rise(.8); ev('E', N, -1); } }
+        if (q && b.hp < b.h0 * q && T > 25 + b.ph * 30) { b.ph++; b.dm *= 1.15; for (let j = 0; j < 5 + N * 2; j++) { const e = ent(D[56 + ((s.seed + b.ph * 7) % 10) * 4 + j % 3], 1, Math.min(L.W, b.x + 2 + Math.random() * 2), .5 + j % L.H, m * L.EKB[2], -1); e.al = 1; e.bt = 0; hall.push(e); } ev('E', N, b.ph); } }
+      else if (s.ek.fin) { s.ek.h = 0; s.ek.fin = 2; }
+      if (s.ek.fin < 2) return; G.f.forEach(f => f.forEach(e => { if (e.side) e.al = 0; })); return end(); }
+    if (G.f.every((f, i) => (s.ek && i === N + 1 && s.bt > 40) || !f.some(e => e.side))) end();
   };
   G.snap = since => ({
-    s: { mode: s.mode, draft: s.draft, diff: s.diff, wave: s.wave, seed: s.seed, ph: s.ph, tm: Math.max(0, Math.ceil(s.tm)), over: s.over, win: s.win, sp: s.sp, teams: s.teams.map(t => ({ hp: Math.round(t.hp), max: Math.round(t.max), up: t.up, ks: t.ks, kc: t.kc.map(k => Math.max(0, Math.ceil(k))), of: t.of >= 0 ? t.pool.slice(t.of * 3, t.of * 3 + 3) : null, on: t.of })) },
+    s: { mode: s.mode, draft: s.draft, diff: s.diff, wave: s.wave, seed: s.seed, ek: s.ek ? +s.ek.h.toFixed(3) : null, fin: s.ek ? s.ek.fin : 0, dl: s.dl || 0, ph: s.ph, tm: Math.max(0, Math.ceil(s.tm)), over: s.over, win: s.win, sp: s.sp, teams: s.teams.map(t => ({ hp: Math.round(t.hp), max: Math.round(t.max), up: t.up, dw: t.dw || 0, ks: t.ks, kc: t.kc.map(k => Math.max(0, Math.ceil(k))), of: t.of >= 0 ? t.pool.slice(t.of * 3, t.of * 3 + 3) : null, on: t.of })) },
     pl: s.pl.map(p => ({ i: p.i, name: p.name, bot: p.bot, ai: p.ai, team: p.team, race: p.race, opt: p.opt, ros: p.ros, gst: p.gst, gr: p.gr, gold: Math.floor(p.gold), cry: p.cry, inc: p.inc, work: p.work, un: p.un, rd: p.rd, kills: p.kills, leak: p.leak, sent: p.sent, q: p.q.reduce((o, d) => { o[d] = (o[d] || 0) + 1; return o; }, {}), out: p.out, gear: p.gear, ci: p.ci, cg: p.cg, lc: p.lc || 0, rr: p.rr, dmg: Math.round(p.dmg), lg: p.lg || 0 })),
     f: G.f.map(f => f.filter(e => e.al || e.king).map(e => [e.id, e.d, e.side, +e.x.toFixed(2), +e.y.toFixed(2), Math.max(0, Math.round(e.hp / e.max * 100)), e.t, (e.a > 0 ? 1 : 0) | (e.sl > 0 ? 2 : 0) | (e.st > 0 ? 4 : 0) | (e.dotT > 0 ? 8 : 0) | (e.tg && e.tg.al && e.cd < .34 && !(e.st > 0) && Math.hypot(e.tg.x - e.x, e.tg.y - e.y) <= e.D.rng + (e.tg.D.sz + e.D.sz - 2) * .3 + .25 ? 16 : 0) | ((e.fc == null ? e.side : e.fc) ? 32 : 0) | (e.sh > 0 || e.invT > 0 ? 64 : 0) | (e.bfT > 0 || e.hsT > 0 ? 128 : 0) | (e.wkT > 0 ? 256 : 0), e.u || 0, e.af || 0, e.side || e.cs > 1e8 ? -1 : Math.max(0, Math.min(100, Math.round(100 - e.cs / L.SK[e.d][2] * 100)))])),
     ev: G.ev.filter(e => e[0] > (since || 0)), es: G.es });
@@ -355,7 +389,7 @@ L.ai = (G, p) => {
     val[r] += g0 - p.gold;
   }
   const T = s.teams[p.team]; let k = 14;
-  while (k--) { if (T.hp < T.max * .6 && p.cry >= L.KUP[2].c * (T.up[2] + 1) && G.cmd(p.i, { t: 'king', i: 2 })) continue; const g = [0, 2, 3, 1, 5, 4].sort((a, b) => p.gear[a] - p.gear[b])[0]; if (!G.cmd(p.i, { t: 'gear', i: g })) break; }
+  while (k--) { const kw = Math.min(L.KMAX, Math.floor(n / 4)), ki = T.hp < T.max * .5 && T.up[2] < 5 ? 2 : T.up[1] <= T.up[0] ? 1 : 0; if (T.up[ki] < kw && Math.random() < .5) { if (G.cmd(p.i, { t: 'king', i: ki })) continue; break; } const g = [0, 2, 3, 1, 5, 4].sort((a, b) => p.gear[a] - p.gear[b])[0]; if (!G.cmd(p.i, { t: 'gear', i: g })) break; }
 };
 // 용병에 쓸 돈을 먼저 떼어 보낸다
 L.aiSend = (G, p, rate) => { const s = G.s, n = s.wave + 1; let b = p.gold * rate, k = 12; while (k-- && b >= 20) { const o = L.MERC.filter(i => L.D[i].cost <= b && L.MTR[L.D[i].mt] <= n); if (!o.length) break; const i = o[Math.max(0, o.length - 1 - Math.floor(Math.random() * 4))]; if (!G.cmd(p.i, { t: 'send', m: L.MERC.indexOf(i) })) break; b -= L.D[i].cost; }
