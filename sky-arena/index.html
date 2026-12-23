@@ -2039,6 +2039,17 @@
             body.in-battle main { padding: 4px; }
             body.in-battle #canvasWrapper { width: min(100%, calc((100vh - 10px) * 1.92)); width: min(100%, calc((100dvh - 10px) * 1.92)); }
         }
+        body.in-battle { overflow: hidden; }
+        body.in-battle #appRoot { max-width: none !important; width: 100% !important; padding: 0 !important; margin: 0 !important; justify-content: center; }
+        body.in-battle #battleView { flex: none; gap: 0; }
+        body.in-battle #canvasWrapper { aspect-ratio: auto !important; border: 0 !important; border-radius: 0 !important; margin: 0 auto !important; width: min(100vw, calc((100vh - var(--bh, 58px)) * 2.5)) !important; height: min(calc(100vh - var(--bh, 58px)), calc(100vw / .75)) !important; }
+        @supports (height: 100dvh) { body.in-battle #canvasWrapper { width: min(100vw, calc((100dvh - var(--bh, 58px)) * 2.5)) !important; height: min(calc(100dvh - var(--bh, 58px)), calc(100vw / .75)) !important; } }
+        body.in-battle #canvasWrapper > div:has(> #battleItemSlots), body.in-battle #fsBtn, body.in-battle #aimBtn, body.in-battle #battleChips, body.in-battle #battleToast, body.in-battle #fxBanner, body.in-battle #emotePanel, body.in-battle #chargeWrap, body.in-battle #storyObj { zoom: var(--uz, 1); }
+        body.in-battle #aimBtn { top: calc(13% + 28px); }
+        body.in-battle.fs-fill header { display: none !important; }
+        @media (display-mode: fullscreen) { body.in-battle header { display: none !important; } }
+        body.in-battle ~ #fsfitBar { display: none !important; }
+        #battleCanvas { touch-action: none; cursor: grab; } #battleCanvas:active { cursor: grabbing; }
         #battleChips { position: absolute; left: 50%; transform: translateX(-50%); top: 15%; z-index: 19; display: flex; gap: 6px; pointer-events: none; max-width: 56%; flex-wrap: wrap; justify-content: center; }
         #battleChips > * { background: rgba(2,6,23,.72); border: 1px solid rgba(148,163,184,.35); border-radius: 999px; padding: 1px 9px; font-size: clamp(8px, 1vw, 11px); font-weight: 700; color: #fde68a; white-space: nowrap; }
         #battleChips > *:empty { display: none; }
@@ -3883,19 +3894,7 @@
             document.getElementById('sfxStateLabel').textContent = sfxEnabled ? 'ON' : 'OFF';
         });
 
-        document.getElementById('fullscreenBtn').addEventListener('click', async () => {
-            playSound('click');
-            const root = document.documentElement;
-            try {
-                if (!document.fullscreenElement) {
-                    await root.requestFullscreen();
-                } else {
-                    await document.exitFullscreen();
-                }
-            } catch (e) {
-                document.body.classList.toggle('pseudo-fullscreen');
-            }
-        });
+        document.getElementById('fullscreenBtn').addEventListener('click', () => { playSound('click'); fsActive() ? exitFS() : enterFS(); });
 
         // ==========================================
         // 3. STATE & NETWORKING (FIRESTORE + AI PRACTICE)
@@ -3966,26 +3965,33 @@
         let selectedMapId = 'random';   // 기본은 랜덤: 전투 시작할 때 20개 중 하나로 확정
 
         const FUEL_MAX = 200;   // 이동 연료 최대치 (기존 100의 2배)
-        const VIEW_W = 960;   // 화면(캔버스) 폭
+        let VIEW_W = 960;   // 화면(캔버스) 기준 폭: 화면 비율에 맞춰 fitView()가 바꿈
         const WORLD_W = 2500;
         const W = WORLD_W;    // 실제 맵 폭 (카메라가 따라다님)
         const POWER_MAX = 200, ANGLE_MIN = -90, ANGLE_MAX = 120;
         const shotSpeed = (pw) => (pw / 100) * 22.5 + 3.2;
         const H = 500;
         const ZOOM = 1.4;              // 월드를 1.4배 확대해서 그림 (캐릭터·맵·폭발·효과가 같은 비율로 커짐)
-        const VIEW_WW = VIEW_W / ZOOM, VIEW_HH = H / ZOOM;   // 화면에 보이는 월드 크기
+        let VIEW_H = H, VIEW_WW = VIEW_W / ZOOM, VIEW_HH = VIEW_H / ZOOM, camPad = 50;   // 화면에 보이는 월드 크기
         const canvas = document.getElementById('battleCanvas');
         const ctx = canvas.getContext('2d');
         // 실제 표시 크기에 맞춰 최대 2배로 선명하게 그림 (좌표계는 960x500 그대로). 느리면 자동으로 낮춤
         let _res = 0, _resCap = 2, _slow = 0, _lastTs = 0;
         function fitRes() {
-            const r = canvas.getBoundingClientRect(), want = Math.max(1, Math.min(_resCap, Math.ceil((r.width || VIEW_W) * (window.devicePixelRatio || 1) / VIEW_W * 4) / 4));
-            if (want === _res) return; _res = want; canvas.width = Math.round(VIEW_W * _res); canvas.height = Math.round(H * _res); canvas.getContext('2d').setTransform(_res, 0, 0, _res, 0, 0);
+            const r = canvas.getBoundingClientRect(); if (r.width < 40 || r.height < 40) return;
+            const hd = document.querySelector('header'); if (hd) document.documentElement.style.setProperty('--bh', hd.offsetHeight + 'px');
+            document.documentElement.style.setProperty('--uz', Math.max(1, Math.min(2, Math.min(r.width / 1280, r.height / 667))).toFixed(3));   // 큰 화면에서는 버튼·글자도 함께 키움
+            // 늘리지 않고 보이는 범위를 화면 비율에 맞춘다 (최소 960x500은 항상 보임)
+            const a = Math.max(.75, Math.min(2.5, r.width / r.height)), vw = a > 1.92 ? Math.round(500 * a) : 960, vh = a > 1.92 ? 500 : Math.round(960 / a), ch = document.getElementById('battleItemSlots').parentElement.getBoundingClientRect().height;
+            if (vw !== VIEW_W || vh !== VIEW_H) { VIEW_W = vw; VIEW_H = vh; VIEW_WW = vw / ZOOM; VIEW_HH = vh / ZOOM; _res = 0; }
+            camPad = Math.max(30, Math.min(300, ch / r.height * VIEW_HH));   // 아래 조작 버튼이 가리는 높이
+            const want = Math.max(1, Math.min(_resCap, Math.ceil(r.width * (window.devicePixelRatio || 1) / VIEW_W * 4) / 4));
+            if (want === _res) return; _res = want; canvas.width = Math.round(VIEW_W * _res); canvas.height = Math.round(VIEW_H * _res); canvas.getContext('2d').setTransform(_res, 0, 0, _res, 0, 0);
         }
         function watchRes(ts) {
             const d = ts - _lastTs; _lastTs = ts; if (d > 0 && d < 400) _slow = _slow * .985 + (d > 27 ? 1 : 0) * .015;
             if (_slow > .55 && _resCap > 1) { _resCap = Math.max(1, _res - .5); _slow = 0; }
-            if (frameTick % 30 === 0) fitRes();
+            if (frameTick % 12 === 0) fitRes();
         }
         canvas.width = VIEW_W;
         canvas.height = H;
@@ -4055,7 +4061,6 @@
 
         let modalCallback = null;
         function showModal(icon, title, msg, cb = null) {
-            try { exitFS(); } catch (e) {}
             document.getElementById('modalReplayBtn').classList.add('hidden');
             document.getElementById('modalIcon').textContent = icon;
             document.getElementById('modalTitle').textContent = title;
@@ -5348,7 +5353,8 @@
             overlayChatSync(data.chat || [], true);
 
             battle.camX = Math.max(0, Math.min(W - VIEW_WW, battle[getMySide()].x - VIEW_WW / 2));
-            battle.camY = Math.max(-140, Math.min(H - VIEW_HH, battle[getMySide()].y - VIEW_HH * 0.65));
+            fitRes(); cam.manualUntil = 0; cam.manualY = null;
+            battle.camY = Math.max(-140, Math.min(H + camPad - VIEW_HH, battle[getMySide()].y - VIEW_HH * 0.65));
             battle.timedOut = false; battle.timeoutDone = false; battle.suddenShown = false; battle.warn5 = false; battle.warn1 = false;
             powerCaps.p1 = battle.p1.power || 60; powerCaps.p2 = battle.p2.power || 60; lastShotPower = null; suddenOn = false; battle._tickSec = 0; setBgmMood('battle');
             switchView('battleView');
@@ -5874,9 +5880,9 @@
             ctx.save();
             const rain = wt.includes('여우비'), snow = wt.includes('눈보라'), storm = wt.includes('강풍'), thunder = wt.includes('번개');
             if (thunder) {
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.22)'; ctx.fillRect(0, 0, VIEW_W, H);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.22)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
                 if (lightningFlash <= 0 && Math.random() < 0.004) lightningFlash = 6;
-                if (lightningFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${0.1 + lightningFlash * 0.05})`; ctx.fillRect(0, 0, VIEW_W, H); lightningFlash--; }
+                if (lightningFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${0.1 + lightningFlash * 0.05})`; ctx.fillRect(0, 0, VIEW_W, VIEW_H); lightningFlash--; }
             }
             const strength = Math.abs(w);
             wxp.forEach((p, i) => {
@@ -5895,7 +5901,7 @@
                     ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - vx * (storm ? 2.2 : 3.2), p.y); ctx.stroke();
                 } else { return; }
                 if (p.x > VIEW_W + 40) p.x = -30; else if (p.x < -40) p.x = VIEW_W + 30;
-                if (p.y > H + 10) { p.y = -10; p.x = Math.random() * VIEW_W; }
+                if (p.y > VIEW_H + 10) { p.y = -10; p.x = Math.random() * VIEW_W; }
             });
             // 중앙 패널: 턴·남은 시간 + 바람 게이지
             const bw = 330, bh = 64, cx = VIEW_W / 2 - bw / 2, cy = 6;
@@ -6001,15 +6007,14 @@
         function drawFoeArrow(timeSec) {
             if (!battle.active) return;
             const me = battle[getMySide()], foe = battle[getMySide() === 'p1' ? 'p2' : 'p1']; if (!me || !foe || foe.hp <= 0) return;
-            const sx = (foe.x - battle.camX) * ZOOM, sy = (foe.y - battle.camY) * ZOOM;
-            if (sx > 24 && sx < VIEW_W - 24) return;
-            const left = sx <= 24, ax = left ? 20 : VIEW_W - 20, ay = Math.max(left ? 185 : 146, Math.min(H - 120, sy));
-            const dist = Math.round(Math.abs(foe.x - me.x) / 10), bob = Math.sin(timeSec * 5) * 3, d = left ? -1 : 1;
-            ctx.save(); ctx.translate(ax + (left ? bob : -bob), ay);
-            ctx.fillStyle = 'rgba(2,6,23,.78)'; ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(left ? -14 : -62, -17, 76, 34, 10); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.moveTo(d * 8, 0); ctx.lineTo(-d * 2, -9); ctx.lineTo(-d * 2, 9); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = '#fecdd3'; ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('적 ' + dist + 'm', left ? 28 : -24, 4);
-            ctx.restore();
+            const sx = (foe.x - battle.camX) * ZOOM, sy = (foe.y - battle.camY) * ZOOM, low = VIEW_H - camPad * ZOOM, L = sx <= 24, R = sx >= VIEW_W - 24, U = sy < 62, D = sy - 62 > low; battle.arrowBox = null;
+            if (!L && !R && !U && !D) return;
+            const w = L || R ? 78 : 96, h = 36, bob = Math.sin(timeSec * 5) * 3, dist = Math.round(Math.abs(foe.x - me.x) / 10);
+            const bx = L ? 6 + bob : R ? VIEW_W - w - 6 - bob : Math.max(250, Math.min(VIEW_W - 350, sx - w / 2)), by = L || R ? Math.max(L ? 225 : 142, Math.min(low - h - 8, sy - h / 2)) : U ? 150 + bob : low - h - 6 - bob;
+            const cx = L ? bx + 15 : R ? bx + w - 15 : bx + 16, cy = by + h / 2, an = L || R ? Math.atan2(sy - 40 - cy, L ? Math.min(-30, sx - cx) : Math.max(30, sx - cx)) : U ? -Math.PI / 2 : Math.PI / 2; battle.arrowBox = [bx - 4, by - 4, w + 8, h + 8];
+            ctx.save(); ctx.fillStyle = 'rgba(8,9,13,.88)'; ctx.strokeStyle = '#ec5a66'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.roundRect(bx, by, w, h, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fecdd3'; ctx.font = '800 11px "Noto Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(L || R ? '적 ' + dist + 'm' : U ? '적이 위쪽에' : '적이 아래에', L ? bx + 50 : R ? bx + 29 : bx + 60, cy + 4);
+            ctx.translate(cx, cy); ctx.rotate(an); ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-5, -8); ctx.lineTo(-5, 8); ctx.closePath(); ctx.fill(); ctx.restore();
         }
 
 
@@ -6622,8 +6627,8 @@
             const kindKey = (params.mode === 's' && !params.ult) ? atkOf(p.unitId)[2] : null;
             const K = kindKey ? ATK_KINDS[kindKey] : null;
             const ultTriple = params.ult && ['cannon', 'pirate', 'wind_elf', 'alchemy', 'angel_arch'].includes(p.unitId);
-            const volleys = params.item === 'triple_fire' ? 3 : params.item === 'double_fire' ? 2 : 1, vGap = volleys === 3 ? 52 : 66;   // 포격(특수탄 묶음 포함)을 통째로 다시 쏨
-            const shotCount = ultTriple ? 3 : (K ? K.n : 1);
+            const volleys = params.item === 'triple_fire' ? 3 : params.item === 'double_fire' ? 2 : 1;   // 포격(특수탄 묶음 포함)을 통째로 다시 쏨
+            const shotCount = ultTriple ? 3 : (K ? K.n : 1), vGap = Math.max(volleys === 3 ? 17 : 21, (shotCount - 1) * 10 + 14);
             const dmgScale = (ultTriple ? 0.55 : (K ? K.dmg : 1.0)) * (volleys === 3 ? 0.65 : volleys === 2 ? 0.8 : 1);
             let sd = (params.seed || 1) >>> 0;
             const rnd = () => { sd = (sd + 0x6D2B79F5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -6865,7 +6870,7 @@
             battle.marks = ms; battle.markSafe = ms.safe || null; battle.markLeft = D.stay || 1; playSound('tick'); showBattleToast(`${D.a} 예고! ${ms.safe ? '초록 구역으로' : '표시된 구역 밖으로'} 이동하세요`);
         }
         async function bossStrike() {
-            const D = bossDef(), t = battle.p1, bid = battle.startedAt, ms = battle.marks; cam.manualX = t.x; cam.manualUntil = performance.now() + 1500 + ms.length * 110; await _nap(480);
+            const D = bossDef(), t = battle.p1, bid = battle.startedAt, ms = battle.marks; cam.manualX = t.x; cam.manualY = null; cam.manualUntil = performance.now() + 1500 + ms.length * 110; await _nap(480);
             if (!battle.active || battle.startedAt !== bid) return false;
             let hit = false; showFx('p2', D.a, D.c, 'skill');
             for (const m of ms) {
@@ -6891,7 +6896,7 @@
             const B = battle.boss, D = bossDef(), b = battle.p2; if (!B || B.ph !== 1 || b.hp <= 0 || b.hp > b.maxHp * .5) return true;
             const bid = battle.startedAt; battle.animatingShot = true; await _nap(650); if (!battle.active || battle.startedAt !== bid) return false;
             B.ph = 2; B.n = 1; b.shield = 1; storyCtx.dmgMul2 *= 1.1; battle.nameP2 = '2P ' + D.f; document.getElementById('hudP2Name').textContent = battle.nameP2;
-            cam.manualX = b.x; cam.manualUntil = performance.now() + 2600; showUltCine('p2', D.f); spawnPx('boom', b.x, b.y, 150, D.pal); spawnPx('magic', b.x, b.y - 26, 90, D.pal);
+            cam.manualX = b.x; cam.manualY = b.y - 30; cam.manualUntil = performance.now() + 2600; showUltCine('p2', D.f); spawnPx('boom', b.x, b.y, 150, D.pal); spawnPx('magic', b.x, b.y - 26, 90, D.pal);
             ['#fff', D.c, D.c].forEach((c, k) => battle.shockwaves.push({ x: b.x, y: b.y - 24, r: 6 + k * 10, maxR: 130 + k * 60, alpha: .95, color: c })); battle.shakeTimer = 40; battle.shakeIntensity = 8;
             await _nap(2250); if (!battle.active || battle.startedAt !== bid) return false;
             battle.animatingShot = false; storyHud(); showBattleToast(`약점이 바뀌었습니다: ${weakName(bossWeak())}`); return true;
@@ -6938,15 +6943,15 @@
             else { const q = battle.projectiles.find(p => p.delay <= 0), near = q && nearKill(q); TSC += ((near ? .28 : 1) - TSC) * .4; if (TSC > .96) TSC = 1; if (near) { z = 1.2; const e = battle[q.side === 'p1' ? 'p2' : 'p1']; battle.fx = e.x; battle.fy = e.y - 24; } }
             battle.fz = (battle.fz || 1) + (z - (battle.fz || 1)) * .14; if (battle.fz < 1.004 && z === 1) battle.fz = 1;
         }
-        function focusZoom() { if (!(battle.fz > 1)) return; const x = Math.max(0, Math.min(VIEW_W, (battle.fx - battle.camX) * ZOOM)), y = Math.max(0, Math.min(H, (battle.fy - battle.camY) * ZOOM)); ctx.translate(x, y); ctx.scale(battle.fz, battle.fz); ctx.translate(-x, -y); }
+        function focusZoom() { if (!(battle.fz > 1)) return; const x = Math.max(0, Math.min(VIEW_W, (battle.fx - battle.camX) * ZOOM)), y = Math.max(0, Math.min(VIEW_H, (battle.fy - battle.camY) * ZOOM)); ctx.translate(x, y); ctx.scale(battle.fz, battle.fz); ctx.translate(-x, -y); }
         function drawKoHud() {
             const k = battle.ko, now = performance.now();
             if (k) {
                 const e = now - k.t, a = Math.min(1, e / 180) * Math.max(0, Math.min(1, (2300 - e) / 300)); if (a <= 0) return; ctx.save();
-                if (e < 110) { ctx.globalAlpha = (1 - e / 110) * .75; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, VIEW_W, H); } ctx.globalAlpha = a;
-                const v = ctx.createRadialGradient(VIEW_W / 2, H / 2, 170, VIEW_W / 2, H / 2, 580); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(30,4,2,.75)'); ctx.fillStyle = v; ctx.fillRect(0, 0, VIEW_W, H);
-                ctx.fillStyle = '#050507'; ctx.fillRect(0, 0, VIEW_W, 52 * a); ctx.fillRect(0, H - 74 * a, VIEW_W, 76 * a); ctx.fillStyle = '#a27a35'; ctx.fillRect(0, 52 * a, VIEW_W, 1.5); ctx.fillRect(0, H - 74 * a, VIEW_W, 1.5);
-                const w = Math.max(0, 1 - e / 260), sc = 1 + w * w * 1.4; ctx.translate(VIEW_W / 2, H - 32); ctx.scale(sc, sc); ctx.textAlign = 'center'; ctx.font = '400 38px "Black Han Sans", "Noto Sans KR", sans-serif'; const g = ctx.createLinearGradient(0, -30, 0, 6); g.addColorStop(0, '#fff3d0'); g.addColorStop(.55, '#e9b45a'); g.addColorStop(1, '#9a4a1c'); ctx.lineWidth = 6; ctx.strokeStyle = '#120603'; ctx.strokeText('결정타', 0, 0); ctx.fillStyle = g; ctx.fillText('결정타', 0, 0);
+                if (e < 110) { ctx.globalAlpha = (1 - e / 110) * .75; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, VIEW_W, VIEW_H); } ctx.globalAlpha = a;
+                const v = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, 170, VIEW_W / 2, VIEW_H / 2, 580); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(30,4,2,.75)'); ctx.fillStyle = v; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+                ctx.fillStyle = '#050507'; ctx.fillRect(0, 0, VIEW_W, 52 * a); ctx.fillRect(0, VIEW_H - 74 * a, VIEW_W, 76 * a); ctx.fillStyle = '#a27a35'; ctx.fillRect(0, 52 * a, VIEW_W, 1.5); ctx.fillRect(0, VIEW_H - 74 * a, VIEW_W, 1.5);
+                const w = Math.max(0, 1 - e / 260), sc = 1 + w * w * 1.4; ctx.translate(VIEW_W / 2, VIEW_H - 32); ctx.scale(sc, sc); ctx.textAlign = 'center'; ctx.font = '400 38px "Black Han Sans", "Noto Sans KR", sans-serif'; const g = ctx.createLinearGradient(0, -30, 0, 6); g.addColorStop(0, '#fff3d0'); g.addColorStop(.55, '#e9b45a'); g.addColorStop(1, '#9a4a1c'); ctx.lineWidth = 6; ctx.strokeStyle = '#120603'; ctx.strokeText('결정타', 0, 0); ctx.fillStyle = g; ctx.fillText('결정타', 0, 0);
                 ctx.font = '700 12px "Noto Sans KR", sans-serif'; ctx.fillStyle = '#cdbf9f'; ctx.fillText(UNITS_MAP[battle[k.side].unitId].name.replace(/ \[히든\]/, '') + ' 격파', 0, 18); ctx.restore();
             }
             if (battle.replay) { ctx.save(); ctx.fillStyle = 'rgba(5,6,9,.82)'; ctx.fillRect(VIEW_W / 2 - 150, 62, 300, 30); ctx.strokeStyle = '#a27a35'; ctx.strokeRect(VIEW_W / 2 - 150, 62, 300, 30); ctx.textAlign = 'center'; ctx.font = '700 13px "Noto Sans KR", sans-serif'; if (now % 1000 < 600) { ctx.fillStyle = '#ff5a48'; ctx.beginPath(); ctx.arc(VIEW_W / 2 - 128, 77, 4.5, 0, 6.3); ctx.fill(); } ctx.fillStyle = '#f1e6cc'; ctx.fillText('다시보기 · 화면을 누르면 건너뜁니다', VIEW_W / 2 + 8, 82); ctx.restore(); }
@@ -7320,10 +7325,10 @@
         // ===== 최대화: 게임 화면만 보이게 하고 마우스/키보드 간섭 차단 =====
         const stageEl = document.getElementById('stageFS');
         let fsPseudo = false;
-        const fsActive = () => document.fullscreenElement === stageEl || fsPseudo;
+        const fsActive = () => !!document.fullscreenElement || fsPseudo, inFight = () => document.body.classList.contains('in-battle');
         function afterFsChange() {
             const on = fsActive();
-            document.body.classList.toggle('fs-lock', on);
+            document.body.classList.toggle('fs-fill', on); setTimeout(fitRes, 60); setTimeout(fitRes, 400);
             document.getElementById('fsBtn').textContent = on ? '🗗 창 복귀' : '⛶ 최대화';
             try {
                 if (navigator.keyboard && navigator.keyboard.lock) {
@@ -7334,25 +7339,25 @@
         }
         async function enterFS() {
             try {
-                if (!stageEl.requestFullscreen) throw new Error('nofs');
-                await stageEl.requestFullscreen({ navigationUI: 'hide' });
+                const root = document.documentElement; if (!root.requestFullscreen) throw new Error('nofs');
+                await root.requestFullscreen({ navigationUI: 'hide' });
             } catch (e) {
-                fsPseudo = true; stageEl.classList.add('pseudo-fs');   // 외부 화면에서 전체화면이 막힌 경우: 화면 가득 덮는 방식
+                fsPseudo = true;   // 외부 화면에서 전체화면이 막힌 경우: 화면 가득 덮는 방식
             }
             afterFsChange();
         }
         function exitFS() {
             try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
-            if (fsPseudo) { fsPseudo = false; stageEl.classList.remove('pseudo-fs'); }
+            if (fsPseudo) fsPseudo = false;
             afterFsChange();
         }
         document.getElementById('fsBtn').addEventListener('click', () => { playSound('click'); fsActive() ? exitFS() : enterFS(); });
         document.addEventListener('fullscreenchange', afterFsChange);
         document.addEventListener('contextmenu', (e) => { if (fsActive()) e.preventDefault(); });
-        document.addEventListener('wheel', (e) => { if (fsActive()) e.preventDefault(); }, { passive: false });
+        document.addEventListener('wheel', (e) => { if (fsActive() && inFight()) e.preventDefault(); }, { passive: false });
         document.addEventListener('dragstart', (e) => { if (fsActive()) e.preventDefault(); });
         window.addEventListener('keydown', (e) => {
-            if (!fsActive()) return;
+            if (!fsActive() || !inFight()) return;
             const ae = document.activeElement;
             const typing = ae && ae.tagName === 'INPUT' && ae.type !== 'range';
             if (typing) return;
@@ -8005,22 +8010,22 @@
                     break;
                 case 'snow':
                     ctx.fillStyle = '#fff';
-                    for (let i = 0; i < 46; i++) { ctx.globalAlpha = 0.25 + 0.5 * Math.abs(Math.sin(t * 2 + i)); const x = (((i * 83 + t * (8 + (i % 4) * 5) * (wind >= 0 ? 1 : -1) - cam * 0.3) % VIEW_W) + VIEW_W) % VIEW_W, y = (i * 47 + t * (18 + (i % 5) * 7)) % H; ctx.fillRect(x, y, 2, 2); }
+                    for (let i = 0; i < 46; i++) { ctx.globalAlpha = 0.25 + 0.5 * Math.abs(Math.sin(t * 2 + i)); const x = (((i * 83 + t * (8 + (i % 4) * 5) * (wind >= 0 ? 1 : -1) - cam * 0.3) % VIEW_W) + VIEW_W) % VIEW_W, y = (i * 47 + t * (18 + (i % 5) * 7)) % VIEW_H; ctx.fillRect(x, y, 2, 2); }
                     break;
                 case 'volcano': {
-                    const hg = ctx.createLinearGradient(0, 230, 0, H); hg.addColorStop(0, 'rgba(239,68,68,0)'); hg.addColorStop(1, 'rgba(249,115,22,0.38)'); ctx.fillStyle = hg; ctx.fillRect(0, 230, VIEW_W, H - 230);
+                    const hg = ctx.createLinearGradient(0, 230, 0, VIEW_H); hg.addColorStop(0, 'rgba(239,68,68,0)'); hg.addColorStop(1, 'rgba(249,115,22,0.38)'); ctx.fillStyle = hg; ctx.fillRect(0, 230, VIEW_W, VIEW_H - 230);
                     const vx = 310 - cam * 0.12;
-                    ctx.fillStyle = 'rgba(41,12,12,0.85)'; ctx.beginPath(); ctx.moveTo(vx - 190, H); ctx.lineTo(vx - 34, 128); ctx.lineTo(vx + 34, 128); ctx.lineTo(vx + 190, H); ctx.closePath(); ctx.fill();
+                    ctx.fillStyle = 'rgba(41,12,12,0.85)'; ctx.beginPath(); ctx.moveTo(vx - 190, VIEW_H); ctx.lineTo(vx - 34, 128); ctx.lineTo(vx + 34, 128); ctx.lineTo(vx + 190, VIEW_H); ctx.closePath(); ctx.fill();
                     const lg = ctx.createRadialGradient(vx, 124, 2, vx, 124, 60); lg.addColorStop(0, 'rgba(253,224,71,0.95)'); lg.addColorStop(1, 'rgba(239,68,68,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(vx, 124, 60, 0, Math.PI * 2); ctx.fill();
                     for (let i = 0; i < 6; i++) { ctx.globalAlpha = 0.18; ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(vx + Math.sin(t + i) * 16 + i * 6, 110 - ((t * 20 + i * 24) % 110), 14 + i * 3, 0, Math.PI * 2); ctx.fill(); }
                     break; }
                 case 'embers':
-                    for (let i = 0; i < 34; i++) { ctx.globalAlpha = 0.4 + 0.5 * Math.abs(Math.sin(t * 3 + i)); ctx.fillStyle = i % 3 ? '#fb923c' : '#fde047'; const x = (((i * 61 + Math.sin(t + i) * 20 - cam * 0.3) % VIEW_W) + VIEW_W) % VIEW_W, y = H - ((t * (26 + (i % 4) * 9) + i * 53) % H); ctx.fillRect(x, y, 2.2, 2.2); }
+                    for (let i = 0; i < 34; i++) { ctx.globalAlpha = 0.4 + 0.5 * Math.abs(Math.sin(t * 3 + i)); ctx.fillStyle = i % 3 ? '#fb923c' : '#fde047'; const x = (((i * 61 + Math.sin(t + i) * 20 - cam * 0.3) % VIEW_W) + VIEW_W) % VIEW_W, y = VIEW_H - ((t * (26 + (i % 4) * 9) + i * 53) % VIEW_H); ctx.fillRect(x, y, 2.2, 2.2); }
                     break;
                 case 'dunes':
-                    ctx.fillStyle = 'rgba(251,191,36,.20)'; ctx.beginPath(); ctx.moveTo(0, H);
+                    ctx.fillStyle = 'rgba(251,191,36,.20)'; ctx.beginPath(); ctx.moveTo(0, VIEW_H);
                     for (let x = 0; x <= VIEW_W + 20; x += 20) ctx.lineTo(x, 300 + Math.sin((x + cam * 0.35) * 0.008) * 26 + Math.sin((x + cam * 0.35) * 0.021) * 8);
-                    ctx.lineTo(VIEW_W + 20, H); ctx.closePath(); ctx.fill();
+                    ctx.lineTo(VIEW_W + 20, VIEW_H); ctx.closePath(); ctx.fill();
                     break;
                 case 'dust':
                     ctx.strokeStyle = 'rgba(253,230,138,.28)'; ctx.lineWidth = 1.2;
@@ -8036,30 +8041,30 @@
                     for (let i = 0; i < 3; i++) { const x = 140 + i * 330 - cam * 0.18, y = 120 + i * 36 + Math.sin(t * 0.8 + i * 2) * 8; ctx.globalAlpha = 0.28; ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.ellipse(x, y, 62, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - 56, y + 4); ctx.lineTo(x, y + 44); ctx.lineTo(x + 56, y + 4); ctx.closePath(); ctx.fill(); }
                     break;
                 case 'rays':
-                    for (let i = 0; i < 5; i++) { ctx.globalAlpha = 0.05 + 0.025 * Math.sin(t * 0.8 + i); ctx.fillStyle = '#fff'; const x0 = 520 + i * 90 + Math.sin(t * 0.3 + i) * 20; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 26, 0); ctx.lineTo(x0 - 230 + i * 20, H); ctx.lineTo(x0 - 290 + i * 20, H); ctx.closePath(); ctx.fill(); }
+                    for (let i = 0; i < 5; i++) { ctx.globalAlpha = 0.05 + 0.025 * Math.sin(t * 0.8 + i); ctx.fillStyle = '#fff'; const x0 = 520 + i * 90 + Math.sin(t * 0.3 + i) * 20; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 26, 0); ctx.lineTo(x0 - 230 + i * 20, VIEW_H); ctx.lineTo(x0 - 290 + i * 20, VIEW_H); ctx.closePath(); ctx.fill(); }
                     break;
                 case 'skyline': {
                     const base = Math.floor(cam * 0.3 / 56);
                     for (let b = base - 1; b < base + 20; b++) {
-                        const bx = b * 56 - cam * 0.3, h = 110 + bgHash(b) * 150, y0 = H - h - 40;
+                        const bx = b * 56 - cam * 0.3, h = 110 + bgHash(b) * 150, y0 = VIEW_H - h - 40;
                         ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(10,14,36,0.92)'; ctx.fillRect(bx, y0, 50, h + 40);
                         ctx.strokeStyle = bgHash(b + 7) > 0.5 ? 'rgba(236,72,153,.8)' : 'rgba(34,211,238,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx, y0); ctx.lineTo(bx + 50, y0); ctx.stroke();
                         for (let wy = y0 + 8; wy < y0 + h; wy += 12) for (let wx = 0; wx < 3; wx++) { if (bgHash(b * 31 + wy * 0.7 + wx) > 0.45) { ctx.globalAlpha = 0.55 + 0.4 * Math.sin(t * 1.5 + b + wy); ctx.fillStyle = bgHash(b + wx) > 0.6 ? '#fde68a' : '#7dd3fc'; ctx.fillRect(bx + 8 + wx * 14, wy, 7, 6); } }
                     }
                     break; }
                 case 'petals':
-                    for (let i = 0; i < 40; i++) { const x = (((i * 83 + t * (22 + wind * 9) - cam * 0.25) % VIEW_W) + VIEW_W) % VIEW_W, y = (i * 37 + t * (22 + (i % 5) * 7)) % H; ctx.globalAlpha = 0.75; ctx.fillStyle = i % 2 ? '#fbcfe8' : '#f9a8d4'; ctx.save(); ctx.translate(x, y); ctx.rotate(t * 2 + i); ctx.beginPath(); ctx.ellipse(0, 0, 4, 2.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+                    for (let i = 0; i < 40; i++) { const x = (((i * 83 + t * (22 + wind * 9) - cam * 0.25) % VIEW_W) + VIEW_W) % VIEW_W, y = (i * 37 + t * (22 + (i % 5) * 7)) % VIEW_H; ctx.globalAlpha = 0.75; ctx.fillStyle = i % 2 ? '#fbcfe8' : '#f9a8d4'; ctx.save(); ctx.translate(x, y); ctx.rotate(t * 2 + i); ctx.beginPath(); ctx.ellipse(0, 0, 4, 2.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
                     break;
                 case 'shafts':
-                    for (let i = 0; i < 4; i++) { ctx.globalAlpha = 0.06 + 0.03 * Math.sin(t * 0.9 + i); ctx.fillStyle = '#67e8f9'; const x0 = 140 + i * 230 + Math.sin(t * 0.25 + i) * 30; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 50, 0); ctx.lineTo(x0 + 150, H); ctx.lineTo(x0 + 60, H); ctx.closePath(); ctx.fill(); }
+                    for (let i = 0; i < 4; i++) { ctx.globalAlpha = 0.06 + 0.03 * Math.sin(t * 0.9 + i); ctx.fillStyle = '#67e8f9'; const x0 = 140 + i * 230 + Math.sin(t * 0.25 + i) * 30; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 50, 0); ctx.lineTo(x0 + 150, VIEW_H); ctx.lineTo(x0 + 60, VIEW_H); ctx.closePath(); ctx.fill(); }
                     break;
                 case 'bubbles':
                     ctx.strokeStyle = 'rgba(165,243,252,.55)'; ctx.lineWidth = 1;
-                    for (let i = 0; i < 24; i++) { const x = (((i * 79 + Math.sin(t + i) * 12 - cam * 0.3) % VIEW_W) + VIEW_W) % VIEW_W, y = H - ((t * (16 + (i % 4) * 6) + i * 61) % H); ctx.beginPath(); ctx.arc(x, y, 2 + (i % 3), 0, Math.PI * 2); ctx.stroke(); }
+                    for (let i = 0; i < 24; i++) { const x = (((i * 79 + Math.sin(t + i) * 12 - cam * 0.3) % VIEW_W) + VIEW_W) % VIEW_W, y = VIEW_H - ((t * (16 + (i % 4) * 6) + i * 61) % VIEW_H); ctx.beginPath(); ctx.arc(x, y, 2 + (i % 3), 0, Math.PI * 2); ctx.stroke(); }
                     break;
                 case 'lightning': {
                     const ph = (t % 6) / 0.5;
-                    if (ph < 1) { ctx.globalAlpha = 0.45 * (1 - ph) * (Math.sin(ph * 40) > -0.3 ? 1 : 0.4); ctx.fillStyle = '#e0e7ff'; ctx.fillRect(0, 0, VIEW_W, H); ctx.globalAlpha = 1 - ph; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; const bx = 150 + (Math.floor(t / 6) * 337) % 640; ctx.beginPath(); ctx.moveTo(bx, 0); let yy = 0, xx = bx; while (yy < 300) { yy += 28; xx += (bgHash(yy + Math.floor(t / 6)) - 0.5) * 40; ctx.lineTo(xx, yy); } ctx.stroke(); }
+                    if (ph < 1) { ctx.globalAlpha = 0.45 * (1 - ph) * (Math.sin(ph * 40) > -0.3 ? 1 : 0.4); ctx.fillStyle = '#e0e7ff'; ctx.fillRect(0, 0, VIEW_W, VIEW_H); ctx.globalAlpha = 1 - ph; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; const bx = 150 + (Math.floor(t / 6) * 337) % 640; ctx.beginPath(); ctx.moveTo(bx, 0); let yy = 0, xx = bx; while (yy < 300) { yy += 28; xx += (bgHash(yy + Math.floor(t / 6)) - 0.5) * 40; ctx.lineTo(xx, yy); } ctx.stroke(); }
                     break; }
                 case 'runes':
                     for (let i = 0; i < 7; i++) { const x = (i * 150 + 60 - cam * 0.2 + 960) % 960, y = 90 + (i * 47) % 200 + Math.sin(t + i) * 9; ctx.globalAlpha = 0.35 + 0.35 * Math.sin(t * 1.6 + i); ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 1.6; ctx.shadowColor = '#a78bfa'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.moveTo(x - 5, y + 4); ctx.lineTo(x, y - 6); ctx.lineTo(x + 5, y + 4); ctx.closePath(); ctx.stroke(); }
@@ -8095,12 +8100,12 @@
             const th = MAP_THEME[mapObj.id] || { sun: 'sun', fx: [] };
             const bgi = BGI[mapObj.id];
             if (bgi) {
-                const prog = W > VIEW_WW ? battle.camX / (W - VIEW_WW) : 0, k = Math.max(VIEW_W * 1.22 / bgi.width, (H + 60) / bgi.height);
+                const prog = W > VIEW_WW ? battle.camX / (W - VIEW_WW) : 0, k = Math.max(VIEW_W * 1.22 / bgi.width, (VIEW_H + 60) / bgi.height);
                 const bw0 = bgi.width * k, bh0 = bgi.height * k;
                 ctx.imageSmoothingQuality = 'high';
-                ctx.drawImage(bgi, -(bw0 - VIEW_W) * prog, -(bh0 - H) * Math.max(0, Math.min(1, (battle.camY + 140) / (H - VIEW_HH + 140))), bw0, bh0);
-                const hz = ctx.createLinearGradient(0, 0, 0, H); hz.addColorStop(0, 'rgba(2,6,23,.34)'); hz.addColorStop(.3, 'rgba(2,6,23,.05)'); hz.addColorStop(.65, 'rgba(2,6,23,.12)'); hz.addColorStop(1, 'rgba(2,6,23,.6)');
-                ctx.fillStyle = hz; ctx.fillRect(0, 0, VIEW_W, H);
+                ctx.drawImage(bgi, -(bw0 - VIEW_W) * prog, -(bh0 - VIEW_H) * Math.max(0, Math.min(1, (battle.camY + 200) / Math.max(60, H + camPad - VIEW_HH + 200))), bw0, bh0);
+                const hz = ctx.createLinearGradient(0, 0, 0, VIEW_H); hz.addColorStop(0, 'rgba(2,6,23,.34)'); hz.addColorStop(.3, 'rgba(2,6,23,.05)'); hz.addColorStop(.65, 'rgba(2,6,23,.12)'); hz.addColorStop(1, 'rgba(2,6,23,.6)');
+                ctx.fillStyle = hz; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
                 // 흐르는 안개 (앞뒤 깊이감)
                 for (let i = 0; i < 4; i++) {
                     const fx = ((i * 330 + timeSec * (7 + i * 3) * (battle.wind >= 0 ? 1 : -1) - battle.camX * (0.25 + i * 0.08)) % 1400 + 1400) % 1400 - 220, fy = 300 + i * 42;
@@ -8109,13 +8114,13 @@
                 }
                 return;
             }
-            const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
             skyGrad.addColorStop(0, mapObj.skyTop);
             skyGrad.addColorStop(0.55, mapObj.skyBot);
             skyGrad.addColorStop(1, '#0f172a');
             ctx.fillStyle = skyGrad;
-            ctx.fillRect(0, 0, VIEW_W, H);
-            if (th.night) { ctx.fillStyle = 'rgba(2,6,23,0.35)'; ctx.fillRect(0, 0, VIEW_W, H); }
+            ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+            if (th.night) { ctx.fillStyle = 'rgba(2,6,23,0.35)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
 
             const sunX = 810, sunY = 82;
             if (th.sun === 'sun') {
@@ -8143,22 +8148,22 @@
             }
 
             ctx.fillStyle = th.r1 || 'rgba(15, 23, 42, 0.28)';
-            ctx.beginPath(); ctx.moveTo(0, H);
+            ctx.beginPath(); ctx.moveTo(0, VIEW_H);
             for (let x = 0; x <= VIEW_W + 25; x += 25) {
                 const wx = x + battle.camX * 0.2;
                 ctx.lineTo(x, 195 + Math.sin(wx * 0.006 + 1) * 58 + Math.cos(wx * 0.019) * 28);
             }
-            ctx.lineTo(VIEW_W + 25, H); ctx.closePath(); ctx.fill();
+            ctx.lineTo(VIEW_W + 25, VIEW_H); ctx.closePath(); ctx.fill();
 
             (th.fx || []).forEach(f => { if (['volcano', 'skyline', 'islets', 'rays', 'dunes', 'shoot', 'birds', 'asteroids', 'runes'].includes(f)) drawThemeFx(f, timeSec, battle.camX, mapObj); });
 
             ctx.fillStyle = th.r2 || 'rgba(15, 23, 42, 0.42)';
-            ctx.beginPath(); ctx.moveTo(0, H);
+            ctx.beginPath(); ctx.moveTo(0, VIEW_H);
             for (let x = 0; x <= VIEW_W + 20; x += 20) {
                 const wx = x + battle.camX * 0.4;
                 ctx.lineTo(x, 255 + Math.cos(wx * 0.009) * 45 + Math.sin(wx * 0.025) * 18);
             }
-            ctx.lineTo(VIEW_W + 20, H); ctx.closePath(); ctx.fill();
+            ctx.lineTo(VIEW_W + 20, VIEW_H); ctx.closePath(); ctx.fill();
 
             ctx.save();
             ctx.translate(-battle.camX * 0.5, 0);
@@ -8183,7 +8188,7 @@
                 ep.y += ep.speedY;
                 if (ep.x > W) ep.x = 0;
                 if (ep.x < 0) ep.x = W;
-                if (ep.y > H) ep.y = 0;
+                if (ep.y > VIEW_H) ep.y = 0;
                 if (Math.abs(battle.wind) >= 2) {
                     ctx.strokeStyle = 'rgba(224, 242, 254, 0.25)'; ctx.lineWidth = 1.4;
                     ctx.beginPath(); ctx.moveTo(ep.x, ep.y); ctx.lineTo(ep.x - battle.wind * 3, ep.y - 1.5); ctx.stroke();
@@ -8361,7 +8366,7 @@
         }
 
         // ===== 카메라 / 미니맵 =====
-        const cam = { manualX: 0, manualUntil: 0, dragging: false, lastClientX: 0 };
+        const cam = { manualX: 0, manualY: null, mm: false, manualUntil: 0, dragging: false, lastClientX: 0 };
         function updateCamera() {
             const now = performance.now();
             const live = battle.projectiles.find(p => p.delay <= 0);
@@ -8371,22 +8376,23 @@
             else if (cam.dragging || now < cam.manualUntil) target = cam.manualX;
             else { const t = battle[battle.turn]; target = t ? t.x : W / 2; if (t) targetY = t.y - 30; }
             const desired = Math.max(0, Math.min(W - VIEW_WW, target - VIEW_WW / 2));
-            battle.camX += (desired - battle.camX) * (live ? 0.18 : 0.12);
+            battle.camX += (desired - battle.camX) * (live ? 0.18 : cam.dragging ? 0.3 : 0.12);
             if (Math.abs(desired - battle.camX) < 0.3) battle.camX = desired;
             if (targetY === null) targetY = battle.camY + VIEW_HH * 0.6;
             let desY = targetY - VIEW_HH * 0.6;
             const uys = [battle.p1, battle.p2].filter(q => q && q.hp > 0).map(q => q.y);
             if (uys.length) {
-                const lo = Math.max(...uys) + 40 - VIEW_HH, hi = Math.min(...uys) - 110;
+                const lo = Math.max(...uys) + 22 + camPad - VIEW_HH, hi = Math.min(...uys) - 110;
                 desY = Math.max(desY, lo);                 // 가장 낮은 유닛의 발밑이 항상 보이게
                 if (!live && hi >= lo) desY = Math.min(desY, hi);   // 높은 유닛은 머리 위 여유 확보
             }
             if (!live) { const q = battle[battle.turn]; if (q && q.hp > 0) desY = Math.min(desY, q.y - 185); }   // 차례인 유닛이 상단 바에 가리지 않게
-            desY = Math.max(-300, Math.min(H - VIEW_HH, desY));
-            battle.camY += (desY - battle.camY) * (live ? 0.16 : 0.1);
+            const free = !live && (cam.dragging || now < cam.manualUntil) && cam.manualY != null; if (free) desY = cam.manualY - VIEW_HH / 2;
+            desY = Math.max(-300, Math.min(H + camPad - VIEW_HH, desY));
+            battle.camY += (desY - battle.camY) * (live ? 0.16 : free ? 0.3 : 0.1);
             if (Math.abs(desY - battle.camY) < 0.3) battle.camY = desY;
         }
-        function focusOn(x) { cam.manualX = x; cam.manualUntil = performance.now() + 4500; }
+        function focusOn(x, y = null) { cam.manualX = x; cam.manualY = y; cam.manualUntil = performance.now() + 4500; }
         // 쇠판 + 청동 모서리 테두리 (체력 바·바람 판·미니맵 공용)
         function hudFrame(g, x, y, w, h, accent, on, hollow) {
             g.save();
@@ -8454,19 +8460,32 @@
             hudFrame(ctx, mx, my, MM_W, MM_H, '#b08d4a', false, true); ctx.restore();
         }
         (function setupCameraInput() {
-            const el = document.getElementById('battleCanvas');
+            const el = document.getElementById('battleCanvas'), clampCam = () => {
+                cam.manualX = Math.max(VIEW_WW / 2, Math.min(W - VIEW_WW / 2, cam.manualX));
+                cam.manualY = Math.max(-300 + VIEW_HH / 2, Math.min(H + camPad - VIEW_HH / 2, cam.manualY));
+            };
+            const at = (e) => { const r = el.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * VIEW_W, (e.clientY - r.top) / r.height * VIEW_H]; };
+            const byMap = (e) => { const [x, y] = at(e); cam.manualX = (x - (VIEW_W - MM_W - 8)) / MM_W * W; cam.manualY = MM_Y0 + (y - 55) / MM_H * (H - MM_Y0); clampCam(); };
             el.addEventListener('pointerdown', (e) => {
-                if (!battle.active) return;
-                cam.dragging = true; cam.lastClientX = e.clientX; cam.manualX = battle.camX + VIEW_WW / 2;
+                if (!battle.active || battle.replay) return;
+                const [x, y] = at(e), b = battle.arrowBox;
+                if (b && x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]) { const f = battle[getMySide() === 'p1' ? 'p2' : 'p1']; focusOn(f.x, f.y - 40); clampCam(); return; }
+                cam.dragging = true; cam.lastClientX = e.clientX; cam.lastClientY = e.clientY; cam.manualX = battle.camX + VIEW_WW / 2; cam.manualY = battle.camY + VIEW_HH / 2;
+                cam.mm = x >= VIEW_W - MM_W - 10 && y >= 53 && y <= 57 + MM_H; if (cam.mm) byMap(e);
                 try { el.setPointerCapture(e.pointerId); } catch (err) {}
             });
             el.addEventListener('pointermove', (e) => {
-                if (!cam.dragging) return;
+                if (!cam.dragging) return; if (cam.mm) { byMap(e); return; }
                 const scale = VIEW_WW / el.getBoundingClientRect().width;
-                cam.manualX = Math.max(VIEW_WW / 2, Math.min(W - VIEW_WW / 2, cam.manualX - (e.clientX - cam.lastClientX) * scale));
-                cam.lastClientX = e.clientX;
+                cam.manualX -= (e.clientX - cam.lastClientX) * scale; cam.manualY -= (e.clientY - cam.lastClientY) * scale; clampCam();
+                cam.lastClientX = e.clientX; cam.lastClientY = e.clientY;
             });
-            ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => { if (cam.dragging) { cam.dragging = false; cam.manualUntil = performance.now() + 4500; } }));
+            ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => { if (cam.dragging) { cam.dragging = false; cam.mm = false; cam.manualUntil = performance.now() + 4500; } }));
+            el.addEventListener('wheel', (e) => {   // 휠: 위아래, Shift+휠: 좌우
+                if (!battle.active || battle.replay) return; e.preventDefault();
+                if (!(performance.now() < cam.manualUntil) || cam.manualY == null) { cam.manualX = battle.camX + VIEW_WW / 2; cam.manualY = battle.camY + VIEW_HH / 2; }
+                const u = e.deltaMode ? 30 : 1; if (e.shiftKey) cam.manualX += (e.deltaY || e.deltaX) * u * .7; else { cam.manualX += e.deltaX * u * .7; cam.manualY += e.deltaY * u * .5; } clampCam(); cam.manualUntil = performance.now() + 4500;
+            }, { passive: false });
         })();
 
         let frameTick = 0;
@@ -8558,6 +8577,7 @@
             ctx.fillStyle = hazGrad;
             ctx.globalAlpha = 0.85;
             ctx.fillRect(0, battle.hazardY + waveOffset, W, H - battle.hazardY + 12);
+            ctx.globalAlpha = 1; ctx.fillStyle = '#03050c'; ctx.fillRect(battle.camX - 20, H + 4, VIEW_WW + 40, 420); ctx.globalAlpha = 0.85;
 
             // Shimmering Water/Lava Foam Line
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
@@ -8825,7 +8845,7 @@ html.fsfit,html.fsfit body{overflow:hidden!important;overscroll-behavior:none}`;
  let fs=false,tm=0,nat=null;const vw=()=>Math.floor(window.visualViewport?visualViewport.width:innerWidth),vh=()=>Math.floor(window.visualViewport?visualViewport.height:innerHeight);
  // 배율 1일 때 내용 크기 (화면에 맞춰 늘어나는 게임이면 화면 크기와 같음)
  const measure=()=>{const B=D.body;B.style.zoom='';B.style.width='';B.style.height='';return[Math.max(B.scrollWidth,H.scrollWidth),Math.max(B.scrollHeight,H.scrollHeight)]};
- const apply=()=>{const B=D.body;if(cfg.m==='auto'&&(B.classList.contains('in-battle')||vh()<560)){B.style.zoom='';B.style.width='';B.style.height='';H.classList.remove('fsfit');const V=D.getElementById('fsfitV');if(V)V.textContent='100%';return}const sy=scrollY;const[w,h]=measure();const fill=w<=vw()&&h<=vh();let z;
+ const apply=()=>{const B=D.body;if(B.classList.contains('in-battle')||(cfg.m==='auto'&&vh()<560)){B.style.zoom='';B.style.width='';B.style.height='';H.classList.remove('fsfit');const V=D.getElementById('fsfitV');if(V)V.textContent='100%';return}const sy=scrollY;const[w,h]=measure();const fill=w<=vw()&&h<=vh();let z;
   if(cfg.m==='man'){z=cfg.p/100}else{z=fill||!fs?1:Math.min(vw()/w,vh()/h)*.985}
   z=Math.max(.3,Math.min(3,z));const over=!fill&&(w*z>vw()+2||h*z>vh()+2);H.classList.toggle('fsfit',!over&&(fs||z<1||cfg.m==='auto'&&!fill));
   if(Math.abs(z-1)>.005){B.style.zoom=z.toFixed(4);if(fill){B.style.width=(100/z)+'vw';B.style.height=(100/z)+'vh'}}scrollTo(0,over?sy:0);const V=D.getElementById('fsfitV');if(V)V.textContent=Math.round(z*100)+'%'};
