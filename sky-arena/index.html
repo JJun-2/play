@@ -2132,6 +2132,9 @@
         #fxBanner { top: 31% !important; } #chargeWrap { bottom: 84px !important; border-radius: 4px !important; }
         .ux { position: absolute; inset: 0; overflow: hidden; background: #000; animation: uxOut 2.1s both; container-type: size; isolation: isolate; }
         .ux-en { position: absolute; inset: -8%; background-size: cover; background-position: center; animation: uxZoom 2.1s cubic-bezier(.1,.8,.3,1) both; } .ux.r .ux-en { scale: -1 1; } .ux.r .ux-tint { scale: -1 1; }
+        .ux-el { position: absolute; width: 150cqh; height: 150cqh; background-size: 400% 300%; mix-blend-mode: screen; top: 50%; translate: -50% -50%; animation: uxEl 2.1s cubic-bezier(.1,.8,.3,1) both; } .ux.l .ux-el.a { left: 30%; } .ux.r .ux-el.a { left: 70%; } .ux-el.b { width: 78cqh; height: 78cqh; top: 30%; animation-delay: .28s; } .ux.l .ux-el.b { left: 78%; } .ux.r .ux-el.b { left: 22%; } .ux-el.spin { animation-name: uxElS; }
+        @keyframes uxEl { 0% { scale: .2; opacity: 0; } 18% { opacity: 1; } 34% { scale: 1.05; } 100% { scale: 1.28; opacity: .75; } } @keyframes uxElS { 0% { scale: .2; opacity: 0; rotate: -70deg; } 18% { opacity: 1; } 34% { scale: 1.05; } 100% { scale: 1.28; opacity: .75; rotate: 60deg; } }
+        .ux-say { margin-top: 2.4cqh; font-size: 4.3cqh; line-height: 1.35; font-weight: 700; color: #ffe9bd; text-shadow: 0 .3cqh 1.4cqh #000, 0 0 .6cqh #000; animation: uxT 2.1s .25s both; }
         .ux-tint { position: absolute; inset: 0; mix-blend-mode: multiply; } .ux-shade { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.92), transparent 17%, transparent 80%, rgba(0,0,0,.95)); }
         .ux-art { position: absolute; bottom: 4%; height: 90%; filter: drop-shadow(0 0 3cqh rgba(0,0,0,.95)) brightness(1.12) contrast(1.06); } .ux.l .ux-art { left: 2%; animation: uxL 2.1s cubic-bezier(.12,.85,.25,1) both; } .ux.r .ux-art { right: 2%; animation: uxR 2.1s cubic-bezier(.12,.85,.25,1) both; }
         .ux-txt { position: absolute; bottom: 20%; max-width: 54%; } .ux.l .ux-txt { right: 5%; text-align: right; } .ux.r .ux-txt { left: 5%; }
@@ -2169,6 +2172,7 @@
             <button id="fxQualityBtn" title="이펙트 품질 (느린 PC는 낮음)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-fuchsia-300 flex items-center gap-1">
                 <span>✨</span><span class="hidden sm:inline">이펙트</span> <span id="fxQualityLabel">높음</span>
             </button>
+            <button id="voiceBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-amber-200" title="영웅 음성 켜기/끄기">음성 <span id="voiceState">ON</span></button>
             <button id="fullscreenBtn" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/50 text-xs font-bold text-indigo-200 flex items-center gap-1">
                 <span>⛶</span><span>전체화면</span>
             </button>
@@ -3740,6 +3744,7 @@
         let currentBgmMood = 'lobby';
 
         async function ensureAudio() {
+            sndKick();
             if (audioStarted) return;
             try {
                 await Tone.start();
@@ -3784,7 +3789,7 @@
             const ARP = [0, 1, 2, 3, 2, 1, 2, 1];
             Tone.Transport.bpm.value = (BGM_MOODS[currentBgmMood] || BGM_MOODS.lobby).bpm;
             bgmLoop = new Tone.Loop((time) => {
-                if (!bgmEnabled || bgmVol <= 0) { bgmStep++; return; }
+                if (!bgmEnabled || bgmVol <= 0 || !SND.dead) { bgmStep++; return; }
                 const M = BGM_MOODS[currentBgmMood] || BGM_MOODS.lobby, K = bgmKit;
                 const pos = bgmStep % 8, ch = M.chords[Math.floor(bgmStep / 8) % M.chords.length];
                 if (pos === 0) K.pad.triggerAttackRelease([ch[1], ch[2], ch[3]], '1m', time);
@@ -3805,10 +3810,89 @@
             Tone.Transport.start();
         }
 
+
+        // ===== 배경음악(파일) · 영웅 음성: 별도 오디오 회로. 파일을 못 읽으면 기존 신시사이저 BGM으로 대신함 =====
+        const SND_BASE = '', BGM_LEN = {"lobby": 91.4286, "story": 106.6667, "plains": 66.2069, "ice": 76.8, "fire": 58.1818, "space": 80.0, "desert": 68.5714, "swamp": 81.7021, "sky": 64.0, "cyber": 60.9524, "sakura": 73.8462, "abyss": 87.2727, "storm": 55.6522, "ruins": 75.2941, "fort": 64.0, "boss1": 53.3333, "boss2": 50.5263, "final": 51.2, "sudden": 48.0, "duel_blade": 58.1818, "duel_fireice": 54.8571, "duel_night": 60.9524, "duel_steel": 52.6027, "duel_dragon": 56.4706, "duel_sea": 60.0};
+        const VO = {"cannon": ["목표 고정! 궤도 이온 캐논, 발사!", "바람 따위, 계산 끝났다.", "임무 완료. 다음 표적은?"], "duke": ["전부 갈아엎어 주지! 대지 분쇄기!", "어디 한번 뚫어 봐라!", "길은 내가 만든다!"], "carrot": ["하늘을 뒤덮어라! 클러스터 탄막!", "한 발로는 부족하지?", "전탄 명중이야!"], "mage_fire": ["모든 것을 불태워라! 헬파이어 메테오!", "불꽃이여, 더 뜨겁게!", "재만 남았군."], "mage_ice": ["영원히 잠들어라. 앱솔루트 제로!", "얼음이여, 나를 지켜라.", "고요해졌네요."], "ninja": ["보이느냐, 그림자 분신 수리검!", "한 걸음이면 충분하다.", "이미 끝난 싸움이었다."], "medic": ["빛이여, 우리를 감싸소서! 천상의 축복!", "아픔이여, 사라져라.", "모두 무사해서 다행이에요."], "thunder": ["하늘이여, 울부짖어라! 묠니르 낙뢰!", "번개가 길을 안다!", "천둥 앞에 무릎 꿇어라!"], "poison": ["녹아내려라! 산성 맹독 지대!", "네 생명을 조금 나눠 받지.", "숨 쉬기 힘들지?"], "sniper": ["숨을 멈추고. 정밀 레일건, 관통!", "급소가 보인다.", "한 발이면 족해."], "golem": ["대지가 분노한다! 대지진 산사태!", "땅이여, 울려라.", "바위는 무너지지 않는다."], "wind_elf": ["바람의 노래를 들어라! 폭풍 화살비!", "바람은 언제나 내 편이야.", "바람이 답을 알려 줬어."], "pirate": ["전 포문 개방! 해적선 일제사격!", "한 방 더 먹여 주마!", "보물은 내 차지다!"], "laser_bot": ["출력 최대. 오메가 굴절광선, 방사.", "표적 보정 완료.", "위협 요소, 제거됨."], "knight": ["성검이여, 길을 밝혀라! 엑스칼리버 검기!", "내 방패는 무너지지 않는다!", "정의는 승리한다!"], "bomber": ["최종 돌입. 핵융합 미니탄두, 투하!", "폭발 반경, 확장.", "작전 종료. 귀환한다."], "chrono": ["시간이여, 되돌아가라! 시간 역행 수복!", "일 초면 충분하지.", "예정된 결말이었네."], "drill": ["땅속에서 간다! 심해 드릴 어뢰!", "더 깊이 파고들어라!", "바닥까지 뚫었다고!"], "vampire": ["피의 연회를 시작하지. 진홍빛 흡혈박쥐!", "너의 피를 바쳐라.", "달콤한 밤이었어."], "mech_zero": ["에너지 충전 완료. 플라즈마 펄스!", "좌표 이동.", "시뮬레이션과 일치합니다."], "samurai": ["한 칼에 끝낸다. 일섬, 발도술!", "빈틈이 보인다.", "베지 못할 것은 없다."], "alchemy": ["만물의 답은 여기 있다! 현자의 플라스크!", "이 약이면 충분해.", "실험은 대성공이군!"], "angel_arch": ["심판의 때가 왔다. 천벌의 심판광!", "빛의 가호를.", "하늘의 뜻이 이루어졌다."], "dragon": ["하찮은 것들이여, 불타라! 기가 플레어 브레스!", "용의 숨결을 느껴라.", "왕좌는 하나뿐이다."], "omega_mech": ["모든 것은 무로 돌아간다. 빅뱅 블랙홀!", "중력이 너를 붙잡았다.", "종말이 완성되었다."]};
+        const VO_BOSS = {"valk": "엔진 과열! 이제부터가 진짜다!", "thor": "폭풍이 나를 깨웠다! 모두 재가 되어라!", "bomb": "전 편대, 총공격 개시!", "venom": "안개가 짙어진다. 넌 여기서 못 나가!", "drac": "이 정도로 날 막을 수 있을 것 같나!", "glacia": "이제, 진짜 추위를 보여 드리죠.", "ignis": "내 맹세는 꺼지지 않는다!", "prism": "위협 수준 최고. 제한을 해제한다.", "musashi": "좋다. 이제 진심으로 가겠다.", "baha": "공허가 나를 삼킨다! 함께 추락하자!", "omega": "하늘이여, 무너져라. 이것이 종말이다!"};
+        const SND = { ac: null, gm: null, gd: null, gv: null, buf: {}, order: [], cur: null, want: '', dead: false, voiceEnd: 0, last: null, on: true };
+        try { SND.on = localStorage.getItem('sa_voice') !== '0'; } catch (e) {}
+        function sndKick() {
+            try {
+                if (!SND.ac) {
+                    const A = window.AudioContext || window.webkitAudioContext; if (!A) { SND.dead = true; return; } const ac = SND.ac = new A();
+                    SND.gd = ac.createGain(); SND.gm = ac.createGain(); SND.gv = ac.createGain(); const lim = ac.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; SND.gm.connect(SND.gd).connect(lim); SND.gv.connect(lim); lim.connect(ac.destination); sndVol();
+                    if (SND.want) playTrack(SND.want, true); else syncBgm();
+                }
+                if (SND.ac.state === 'suspended') SND.ac.resume().catch(() => {});
+            } catch (e) { SND.dead = true; }
+        }
+        ['pointerdown', 'keydown'].forEach(n => window.addEventListener(n, sndKick, { capture: true, passive: true }));
+        function sndVol() { if (!SND.ac) return; const t = SND.ac.currentTime; SND.gm.gain.setTargetAtTime(bgmEnabled ? Math.pow(bgmVol / 100, 1.4) * .95 : 0, t, .08); SND.gv.gain.setTargetAtTime(sfxEnabled ? Math.pow(sfxVol / 100, 1.2) * 1.25 : 0, t, .03); }
+        function sndLoad(name) {
+            if (SND.buf[name]) return SND.buf[name]; const music = name.startsWith('bgm_');
+            if (music) { SND.order.push(name); if (SND.order.length > 4) { const old = SND.order.find(k => !SND.cur || SND.cur.name !== k); SND.order.splice(SND.order.indexOf(old), 1); delete SND.buf[old]; } }
+            return SND.buf[name] = fetch(SND_BASE + 'snd/' + name + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => SND.ac.decodeAudioData(b, ok, no))).catch(() => { if (music) SND.fail = (SND.fail || 0) + 1; delete SND.buf[name]; return null; });
+        }
+        async function playTrack(key, force) {
+            const name = 'bgm_' + key; if (!force && SND.want === key) return; SND.want = key; if (!SND.ac || SND.dead) return;
+            const b = await sndLoad(name); if (SND.want !== key || (SND.cur && SND.cur.name === name)) return;
+            if (!b) { if (SND.fail > 1) SND.dead = true; return; }
+            const ac = SND.ac, t = ac.currentTime + .03, g = ac.createGain(), s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .45; s.loopEnd = Math.min(b.duration - .02, .45 + BGM_LEN[key]); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + (SND.cur ? 1.1 : .5)); s.connect(g).connect(SND.gm); s.start(t, .43);
+            if (SND.cur) { const o = SND.cur; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0.0001, t + 1.5); try { o.s.stop(t + 1.6); } catch (e) {} }
+            SND.cur = { name, s, g, key }; trackRate();
+        }
+        function trackRate() { if (SND.cur) SND.cur.s.playbackRate.setTargetAtTime(currentBgmMood === 'climax' ? 1.06 : 1, SND.ac.currentTime, .8); }   // 막바지에는 같은 곡이 조금 빨라짐
+        const MAP_BGM = { grassland: 'plains', canyon_bridges: 'plains', terraces: 'plains', glacier: 'ice', ice_slide: 'ice', volcano: 'fire', lava_river: 'fire', moon: 'space', meteor_belt: 'space', desert: 'desert', swamp: 'swamp', sky_island: 'sky', cyber_city: 'cyber', skyscraper: 'cyber', sakura: 'sakura', abyss: 'abyss', storm_gorge: 'storm', portal_ruins: 'ruins', ruins_floors: 'ruins', tiered_fort: 'fort' };
+        const DUELS = [['duel_blade', ['samurai'], ['ninja', 'samurai']], ['duel_fireice', ['mage_fire'], ['mage_ice']], ['duel_night', ['vampire'], ['knight', 'medic', 'angel_arch']], ['duel_dragon', ['dragon'], ['knight', 'samurai', 'sniper', 'mage_ice']], ['duel_sea', ['pirate'], ['wind_elf', 'pirate', 'sniper']], ['duel_steel', ['cannon', 'omega_mech', 'thunder', 'duke'], ['thunder', 'mech_zero', 'laser_bot', 'duke', 'omega_mech', 'cannon']]];
+        function battleTrack() {
+            if (suddenOn) return 'sudden'; const B = battle.boss; if (B && B.ph === 2) return ['omega', 'baha'].includes(B.k) ? 'final' : B.i >= 4 ? 'boss2' : 'boss1';
+            const a = battle.p1.unitId, b = battle.p2.unitId, d = DUELS.find(([, x, y]) => (x.includes(a) && y.includes(b)) || (x.includes(b) && y.includes(a))); return d ? d[0] : MAP_BGM[selectedMapId] || 'plains';
+        }
+        function syncBgm() { const m = currentBgmMood; playTrack(m === 'story' ? 'story' : m === 'lobby' || m === 'waiting' ? 'lobby' : battleTrack()); if (SND.ac) trackRate(); }
+        // 음성: 말하는 동안 배경음을 살짝 낮춤. force가 아니면 다른 대사가 나오는 중엔 말하지 않음
+        async function say(name, force) {
+            if (!SND.on || !sfxEnabled || !SND.ac || SND.dead) return; if (!force && performance.now() < SND.voiceEnd) return; SND.voiceEnd = performance.now() + 1200; const tk = SND.tk = {};
+            const b = await sndLoad('' + name); if (!b || SND.tk !== tk) return; const ac = SND.ac, t = ac.currentTime + .02; if (SND.last) try { SND.last.stop(t + .05); } catch (e) {}
+            const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = 1; s.buffer = b; s.connect(g).connect(SND.gv); s.start(t); SND.last = s; SND.voiceEnd = performance.now() + b.duration * 1000; SND.said = name;
+            SND.gd.gain.cancelScheduledValues(t); SND.gd.gain.setTargetAtTime(.42, t, .07); SND.gd.gain.setTargetAtTime(1, t + b.duration - .2, .35);
+        }
+        async function elemSound(k, vol) { if (!sfxEnabled || !SND.ac || SND.dead) return; const b = await sndLoad('el_' + k); if (!b) return; const s = SND.ac.createBufferSource(), g = SND.ac.createGain(); g.gain.value = vol || .8; s.buffer = b; s.playbackRate.value = .94 + Math.random() * .12; s.connect(g).connect(SND.gv); s.start(); }
+        function preloadBattleSound() { if (!SND.ac || SND.dead) return; ['p1', 'p2'].forEach(k => { const u = battle[k].unitId; if (VO[u]) ['u', 's', 'w'].forEach(q => sndLoad(u + '_' + q)); sndLoad('el_' + ELEM[u]); }); if (battle.boss) { sndLoad('boss_' + battle.boss.k); setTimeout(() => sndLoad('bgm_' + (['omega', 'baha'].includes(battle.boss && battle.boss.k) ? 'final' : battle.boss && battle.boss.i >= 4 ? 'boss2' : 'boss1')), 6000); } }
+
+        // ===== 속성별 각성 효과 (구글 플로우로 그린 그림 12종) =====
+        const ELEM = { cannon: 'plasma', duke: 'earth', carrot: 'fire', mage_fire: 'fire', mage_ice: 'ice', ninja: 'slash', medic: 'holy', thunder: 'volt', poison: 'acid', sniper: 'plasma', golem: 'earth', wind_elf: 'wind', pirate: 'fire', laser_bot: 'plasma', knight: 'holy', bomber: 'fire', chrono: 'rune', drill: 'earth', vampire: 'blood', mech_zero: 'plasma', samurai: 'slash', alchemy: 'acid', angel_arch: 'holy', dragon: 'fire', omega_mech: 'void' };
+        const ELEM_BOSS = { valk: 'fire', thor: 'volt', bomb: 'fire', venom: 'acid', drac: 'blood', glacia: 'ice', ignis: 'fire', prism: 'plasma', musashi: 'slash', baha: 'void', omega: 'void' };
+        const EL_IDX = ['fire', 'ice', 'volt', 'holy', 'void', 'acid', 'wind', 'blood', 'plasma', 'earth', 'rune', 'slash'], EL_COL = { fire: '#ff8a2a', ice: '#a9e4ff', volt: '#8f8bff', holy: '#ffe08a', void: '#a45bff', acid: '#9cf03a', wind: '#6ff0d0', blood: '#ff3550', plasma: '#4ff2ff', earth: '#ffb050', rune: '#ffc85a', slash: '#e6dcff' }, EL_SPIN = { void: 1.5, wind: 3.2, blood: 2.2, rune: .8, volt: .5 }, EL_GROUND = { fire: 1, ice: 1, earth: 1, acid: 1 };
+        const EL_SRC = 'art/fx_elem.webp', elImg = new Image(); if (/^http/.test(EL_SRC)) elImg.crossOrigin = 'anonymous'; elImg.src = EL_SRC;
+        const elemOf = (p) => ELEM[p.unitId] || 'fire';
+        function spawnElem(k, x, y, size, o = {}) { const L = battle.elem || (battle.elem = []); if (L.length > (fxQuality === 'low' ? 8 : 34)) L.shift(); L.push({ k, x, y, size, t: -(o.delay || 0), d: o.d || 46, rot: o.rot || 0, fl: o.fl || 1, a: o.a || 1, vx: o.vx || 0, vy: o.vy || 0, flat: o.flat || 0 }); }
+        function paintElem(g, k, x, y, S, a, rot, fl, flat) {
+            if (!elImg.naturalWidth || a <= 0) return; const i = EL_IDX.indexOf(k), q = elImg.naturalWidth / 4; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, a); g.translate(x, y); if (flat) g.scale(1, .3); g.rotate(rot); g.scale(fl || 1, 1); g.drawImage(elImg, (i % 4) * q, (i / 4 | 0) * q, q, q, -S / 2, EL_GROUND[k] && !flat ? -S * .74 : -S / 2, S, S); g.restore();
+        }
+        function drawElems() {
+            if (!battle.elem || !battle.elem.length) return;
+            battle.elem = battle.elem.filter(e => { e.t += TSC; if (e.t < 0) return true; const p = e.t / e.d; if (p >= 1) return false; e.x += e.vx * TSC; e.y += e.vy * TSC; const z = p < .16 ? .3 + .82 * Math.sin(p / .16 * 1.57) : 1.12 + (p - .16) * .32, a = (p < .07 ? p / .07 : Math.pow(1 - (p - .07) / .93, 1.25)) * e.a; paintElem(ctx, e.k, e.x, e.y, e.size * z, a, e.rot + (EL_SPIN[e.k] || 0) * p * 1.6, e.fl, e.flat); if (p < .3 && a > .6 && e.size < 200) paintElem(ctx, e.k, e.x, e.y, e.size * z, .55 * (1 - p / .3), e.rot + (EL_SPIN[e.k] || 0) * p * 1.6, e.fl, e.flat); return true; });
+            const f = battle.elFlash; if (f) { f.t += TSC; if (f.t > 26) battle.elFlash = null; else { const a = Math.pow(1 - f.t / 26, 1.6) * f.a, g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 520); g.addColorStop(0, EL_COL[f.k]); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(battle.camX - 20, battle.camY - 20, VIEW_WW + 40, VIEW_HH + 40); ctx.restore(); } }
+        }
+        function elemMotes(k, x, y, n, sp) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (.4 + Math.random()); battle.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: .03, color: i % 4 ? EL_COL[k] : '#ffffff', size: 1.5 + Math.random() * 2.6, life: 40 + Math.random() * 34, max: 74 }); } }
+        // 각성 시작: 영웅 발밑의 문양 → 기운이 솟구침 → 속성 폭발
+        function elemCast(side, big) {
+            const p = battle[side], k = elemOf(p), y = p.y - 26; if (!p || p.hp <= 0) return; const hi = fxQuality !== 'low';
+            spawnElem('rune', p.x, p.y - 2, big ? 190 : 118, { d: big ? 74 : 52, flat: 1, a: .95 }); spawnElem(k, p.x, EL_GROUND[k] ? p.y + 8 : y, big ? 215 : 128, { d: big ? 60 : 44, delay: 6 });
+            if (big && hi) { for (let i = 0; i < 3; i++) spawnElem(k, p.x + (i - 1) * 62, EL_GROUND[k] ? p.y + 6 : y - 30, 104, { delay: 14 + i * 7, d: 40, fl: i & 1 ? -1 : 1, a: .8, vy: -.9 }); battle.elFlash = { k, x: p.x, y, t: 0, a: .5 }; }
+            elemMotes(k, p.x, y, big ? 60 : 26, big ? 4.2 : 2.6); for (let i = 0; i < (big ? 30 : 12); i++) battle.particles.push({ x: p.x + (Math.random() - .5) * 74, y: p.y - 2, vx: 0, vy: -2 - Math.random() * 4, g: -.01, color: EL_COL[k], size: 1.6 + Math.random() * 2, life: 50, max: 50 });
+        }
+        function elemImpact(k, x, y, R) {
+            const G = EL_GROUND[k], hi = fxQuality !== 'low'; spawnElem(k, x, G ? y + 14 : y, R * 5.4, { d: 66 }); battle.elFlash = { k, x, y, t: 0, a: .54 };
+            if (hi) { spawnElem(k, x, G ? y + 10 : y, R * 3.4, { d: 52, delay: 12, fl: -1, rot: G ? 0 : .9, a: .85 }); [-1, 1].forEach((d, i) => spawnElem(k, x + d * R * 1.25, G ? y + 8 : y - 14, R * 2.1, { delay: 9 + i * 6, d: 44, fl: d, a: .85, vx: d * .8 })); spawnElem('rune', x, y, R * 4.2, { d: 70, flat: 1, a: .6 }); }
+            [EL_COL[k], '#ffffff', EL_COL[k]].forEach((c, i) => battle.shockwaves.push({ x, y, r: 6 + i * 12, maxR: R * (2.4 + i * .8), alpha: .95, color: c })); elemMotes(k, x, y, hi ? 90 : 36, 7.5); battle.shakeTimer = Math.max(battle.shakeTimer, 34); battle.shakeIntensity = Math.max(battle.shakeIntensity, 13); elemSound(k, 1);
+        }
+
         function setBgmMood(mood) {
             if (suddenOn && mood !== 'lobby' && mood !== 'waiting') mood = 'sudden';
-            if (mood === currentBgmMood) return;
-            currentBgmMood = mood;
+            if (mood === currentBgmMood) { syncBgm(); return; }
+            currentBgmMood = mood; syncBgm();
             try { if (audioStarted && BGM_MOODS[mood]) Tone.Transport.bpm.rampTo(BGM_MOODS[mood].bpm, 1.5); } catch (e) {}
         }
 
@@ -3878,22 +3962,23 @@
         document.getElementById('toggleBgmBtn').addEventListener('click', () => {
             ensureAudio();
             bgmEnabled = !bgmEnabled;
-            document.getElementById('bgmStateLabel').textContent = bgmEnabled ? 'ON' : 'OFF';
+            document.getElementById('bgmStateLabel').textContent = bgmEnabled ? 'ON' : 'OFF'; sndVol();
         });
 
         {
             const bv = document.getElementById('bgmVol'), sv = document.getElementById('sfxVol');
             bv.value = bgmVol; sv.value = sfxVol;
-            bv.addEventListener('input', () => { bgmVol = Number(bv.value); if (busBgm) busBgm.volume.value = volDb(bgmVol); try { localStorage.setItem('sa_bgmvol', bgmVol); } catch (e) {} ensureAudio(); });
-            sv.addEventListener('input', () => { sfxVol = Number(sv.value); if (busSfx) busSfx.volume.value = volDb(sfxVol); try { localStorage.setItem('sa_sfxvol', sfxVol); } catch (e) {} });
+            bv.addEventListener('input', () => { bgmVol = Number(bv.value); sndVol(); if (busBgm) busBgm.volume.value = volDb(bgmVol); try { localStorage.setItem('sa_bgmvol', bgmVol); } catch (e) {} ensureAudio(); });
+            sv.addEventListener('input', () => { sfxVol = Number(sv.value); sndVol(); if (busSfx) busSfx.volume.value = volDb(sfxVol); try { localStorage.setItem('sa_sfxvol', sfxVol); } catch (e) {} });
             sv.addEventListener('change', () => playSound('click'));
         }
         document.getElementById('toggleSfxBtn').addEventListener('click', () => {
             ensureAudio();
             sfxEnabled = !sfxEnabled;
-            document.getElementById('sfxStateLabel').textContent = sfxEnabled ? 'ON' : 'OFF';
+            document.getElementById('sfxStateLabel').textContent = sfxEnabled ? 'ON' : 'OFF'; sndVol();
         });
 
+        { const vb = document.getElementById('voiceBtn'), vs = document.getElementById('voiceState'); vs.textContent = SND.on ? 'ON' : 'OFF'; vb.addEventListener('click', () => { SND.on = !SND.on; vs.textContent = SND.on ? 'ON' : 'OFF'; try { localStorage.setItem('sa_voice', SND.on ? '1' : '0'); } catch (e) {} playSound('click'); }); }
         document.getElementById('fullscreenBtn').addEventListener('click', () => { playSound('click'); fsActive() ? exitFS() : enterFS(); });
 
         // ==========================================
@@ -4098,7 +4183,7 @@
             });
             document.getElementById(viewId).classList.remove('hidden');
             document.body.classList.toggle('in-battle', viewId === 'battleView'); window.dispatchEvent(new Event('resize'));
-            if (viewId === 'lobbyView' || viewId === 'storyView') setBgmMood('lobby');
+            if (viewId === 'storyView') setBgmMood('story'); else if (viewId === 'lobbyView') setBgmMood('lobby');
             else if (viewId === 'waitingRoomView') setBgmMood('waiting');
             else if (viewId === 'battleView') setBgmMood('battle');
         }
@@ -5358,7 +5443,7 @@
             fitRes(); cam.manualUntil = 0; cam.manualY = null;
             battle.camY = Math.max(-140, Math.min(H + camPad - VIEW_HH, battle[getMySide()].y - VIEW_HH * 0.65));
             battle.timedOut = false; battle.timeoutDone = false; battle.suddenShown = false; battle.warn5 = false; battle.warn1 = false;
-            powerCaps.p1 = battle.p1.power || 60; powerCaps.p2 = battle.p2.power || 60; lastShotPower = null; suddenOn = false; battle._tickSec = 0; setBgmMood('battle');
+            powerCaps.p1 = battle.p1.power || 60; powerCaps.p2 = battle.p2.power || 60; lastShotPower = null; suddenOn = false; battle._tickSec = 0; battle.elem = []; battle.elFlash = null; currentBgmMood = 'battle'; syncBgm(); preloadBattleSound();
             switchView('battleView');
             renderBattleItemSlots();
             updateBattleHUD();
@@ -5655,6 +5740,7 @@
         const glowC = {};
         function glowSprite(col) { if (glowC[col]) return glowC[col]; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.22, col); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return glowC[col] = c; }
         function drawProjectile(ctx, proj, t) {
+            if (proj.ult) { const k = elemOf(battle[proj.side]); paintElem(ctx, k, proj.x, EL_GROUND[k] ? proj.y + 16 : proj.y, 92 + Math.sin(t * 18) * 8, .9, EL_SPIN[k] ? t * 7 : 0, proj.vx < 0 ? -1 : 1); if (Math.random() < .8) battle.particles.push({ x: proj.x, y: proj.y, vx: (Math.random() - .5) * 1.6, vy: (Math.random() - .5) * 1.6, g: .01, color: EL_COL[k], size: 2 + Math.random() * 2, life: 34, max: 34 }); }
             const art = PROJ_ART[battle[proj.side].unitId] || 'shell', col = proj.ult ? '#ffd06a' : PROJ_COL[art], ang = Math.atan2(proj.vy, proj.vx), z = (proj.sz || 5) / 5 * (proj.ult ? 1.5 : 1.12);
             const T = proj.trail, smoke = ['shell', 'ball', 'missile', 'bomb', 'rock', 'drill', 'bullet'].includes(art);
             ctx.save(); ctx.lineCap = 'round';
@@ -6275,7 +6361,7 @@
             el.classList.remove('hidden');
             clearTimeout(showFx._t); showFx._t = setTimeout(() => el.classList.add('hidden'), 2300);
             addFloatingText(p.x, p.y - 74, text, color, 17);
-            if (kind === 'skill' || kind === 'shield') skillBurst(p, color);
+            if (kind === 'skill' || kind === 'shield') { skillBurst(p, color); elemCast(side, false); elemSound(elemOf(p), .5); say(p.unitId + '_s'); if (VO[p.unitId]) vfx[side].emote = { e: VO[p.unitId][1], t: performance.now() }; }
             for (let i = 0; i < 16; i++) {
                 const a = (i / 16) * Math.PI * 2;
                 if (kind !== 'skill' && kind !== 'shield' && kind !== 'emote') battle.particles.push({ x: p.x, y: p.y - 20, vx: Math.cos(a) * 1.8, vy: Math.sin(a) * 1.8 - 0.9, color, size: 2.2, life: 30 });
@@ -6573,7 +6659,7 @@
                 const d1 = battle.p1.hp <= 0, d2 = battle.p2.hp <= 0;
                 result = (d1 && d2) ? 'draw' : d2 ? 'p1' : 'p2';
             }
-            if (storyCtx) { storyBattleEnd(battle.storyForce || result); return; }
+            if (storyCtx) { const wu = battle[(battle.storyForce || result) === 'p1' ? 'p1' : 'p2'].unitId; setTimeout(() => say(wu + '_w', true), 500); storyBattleEnd(battle.storyForce || result); return; }
             if (!isLocal2PMode && battle.turnCount >= 4) {
                 const won = result === getMySide();
                 const gain = isPracticeMode ? (won ? 40 : 10) : (won ? 150 : 50);
@@ -6582,6 +6668,7 @@
                 refreshLoadout();
                 rewardMsg = `\n\n💰 포인트 +${gain} (보유 ${wallet.points})`;
             }
+            if (result !== 'draw') { const wu = battle[result].unitId; setTimeout(() => say(wu + '_w', true), 700); }
             if (!isLocal2PMode) playSound(result === getMySide() ? 'win' : result === 'draw' ? 'click' : 'lose');
             const timeTag = battle.timedOut ? '⏱ 시간 종료! ' : '';
             const title = result === 'draw' ? timeTag + '무승부!' : timeTag + (result === 'p1' ? '🏆 1P 승리!' : '🏆 2P 승리!');
@@ -6668,15 +6755,19 @@
             const nm = ((side === 'p1' ? battle.nameP1 : battle.nameP2) || '').split(' (')[0];
             const box = document.getElementById('ultCine');
             const pal = FX_RAMP[palForColor(u.color)];
-            box.innerHTML = `<div class="ux ${side === 'p1' ? 'l' : 'r'}"><div class="ux-bg"></div><div class="ux-en" style="background-image:url(${FX_SRC.ult})"></div><div class="ux-tint" style="background:linear-gradient(90deg,${pal[4]},${pal[3]} 38%,${pal[2]} 75%,${pal[1]})"></div><div class="ux-shade"></div>
-                <img class="ux-art" src="${unitArtUrl(u, side)}" alt=""><div class="ux-txt"><div class="ux-who">${u.name.replace(/ \[히든\]/, '')} · ${nm}</div><div class="ux-name">${title || u.ultName}</div><div class="ux-line" style="background:${pal[3]}"></div></div></div>`;
+            box.innerHTML = `<div class="ux ${side === 'p1' ? 'l' : 'r'}"><div class="ux-bg"></div><div class="ux-en" style="background-image:url(${FX_SRC.ult})"></div><div class="ux-tint" style="background:linear-gradient(90deg,${pal[4]},${pal[3]} 38%,${pal[2]} 75%,${pal[1]})"></div><div class="ux-el a"></div><div class="ux-el b"></div><div class="ux-shade"></div>
+                <img class="ux-art" src="${unitArtUrl(u, side)}" alt=""><div class="ux-txt"><div class="ux-who">${u.name.replace(/ \[히든\]/, '')} · ${nm}</div><div class="ux-name">${title || u.ultName}</div><div class="ux-line" style="background:${pal[3]}"></div><div class="ux-say"></div></div></div>`;
             box.classList.remove('hidden'); playSound('ultcine');
             clearTimeout(showUltCine._t); showUltCine._t = setTimeout(() => { box.classList.add('hidden'); box.innerHTML = ''; }, 2150);
             battle.shakeTimer = 30; battle.shakeIntensity = 3;
+            const bk = title && battle.boss ? battle.boss.k : null, id = battle.startedAt; say(bk ? 'boss_' + bk : p.unitId + '_u', true);
+            const ek = bk ? ELEM_BOSS[bk] : elemOf(p), ei = EL_IDX.indexOf(ek), ln = box.querySelector('.ux-say'); if (ln) ln.textContent = '“' + (bk ? VO_BOSS[bk] : (VO[p.unitId] || [''])[0]) + '”';
+            box.querySelectorAll('.ux-el').forEach(d => { d.style.backgroundImage = `url(${EL_SRC})`; d.style.backgroundPosition = `${(ei % 4) / 3 * 100}% ${(ei / 4 | 0) / 2 * 100}%`; d.classList.toggle('spin', !!EL_SPIN[ek]); }); elemSound(ek, .55);
+            setTimeout(() => { if (battle.active && battle.startedAt === id) elemCast(side, true); }, 1850);
         }
-        function ultFlashDom() {
+        function ultFlashDom(col) {
             const d = document.createElement('div');
-            d.style.cssText = 'position:absolute;inset:0;z-index:35;pointer-events:none;background:radial-gradient(circle,rgba(255,250,235,.85) 0%,rgba(255,190,110,.4) 45%,rgba(120,40,10,0) 85%);animation:ucFlash2 .6s ease-out forwards';
+            d.style.cssText = 'position:absolute;inset:0;z-index:35;pointer-events:none;background:radial-gradient(circle,rgba(255,250,240,.5) 0%,' + (col || '#ffbe6e') + '44 40%,rgba(0,0,0,0) 85%);animation:ucFlash2 .6s ease-out forwards';
             document.getElementById('canvasWrapper').appendChild(d);
             setTimeout(() => d.remove(), 650);
         }
@@ -6879,7 +6970,8 @@
                 const xs = m.r > 120 ? Array.from({ length: Math.ceil(m.r / 70) }, (_, i, a) => m.x - m.r + (i + .5) * m.r * 2 / Math.ceil(m.r / 70)) : [m.x];
                 for (const x of xs) { const xi = Math.max(0, Math.min(W - 1, x)), y = Math.min(standY(xi, t.y, 40), battle.hazardY);
                     if (D.fx === 'bolt') (battle.bolts || (battle.bolts = [])).push({ x: xi, y, t: 0, s: Math.random() * 99 }); else if (D.fx === 'beam') battle.beams.push({ x: xi, y, r: Math.min(m.r, 46), c: D.c, t: 0 }); else if (D.fx === 'slash') battle.beams.push({ x: xi, y: y - 30, r: m.r, c: D.c, t: 0, s: 1 });
-                    spawnPx('boom', xi, y, Math.min(D.pal === 'fire' ? 96 : 74, m.r * 1.2), D.pal); }
+                    spawnPx('boom', xi, y, Math.min(D.pal === 'fire' ? 96 : 74, m.r * 1.2), D.pal); const ek = ELEM_BOSS[battle.boss.k]; spawnElem(ek, xi, EL_GROUND[ek] ? y + 10 : y - 26, Math.min(230, m.r * 3.2), { d: 54 }); elemMotes(ek, xi, y - 10, 18, 4.5); }
+                elemSound(ELEM_BOSS[battle.boss.k], .6);
                 playSound(D.fx === 'bolt' ? 'crit' : 'explosion', 1); battle.shakeTimer = 12; battle.shakeIntensity = 6;
                 if (!hit && t.hp > 0 && Math.abs(t.x - m.x) <= m.r) {
                     hit = true; let d = t.maxHp * D.p * [1, 1.15, 1.3][storyTier()] * (battle.boss.ph === 2 ? 1 : .75) * storyCtx.defMul; if (t.shield > 0) { d *= .4; t.shield = 0; } d = Math.round(d); t.hp = Math.max(0, t.hp - d); markHit('p1', m.x, d); addFloatingText(t.x, t.y - 60, `${D.a} -${d}`, D.c, 21); edgeFlash('rgba(239,68,68,0.75)');
@@ -6897,7 +6989,7 @@
         async function bossPhase() {
             const B = battle.boss, D = bossDef(), b = battle.p2; if (!B || B.ph !== 1 || b.hp <= 0 || b.hp > b.maxHp * .5) return true;
             const bid = battle.startedAt; battle.animatingShot = true; await _nap(650); if (!battle.active || battle.startedAt !== bid) return false;
-            B.ph = 2; B.n = 1; b.shield = 1; storyCtx.dmgMul2 *= 1.1; battle.nameP2 = '2P ' + D.f; document.getElementById('hudP2Name').textContent = battle.nameP2;
+            B.ph = 2; B.n = 1; syncBgm(); b.shield = 1; storyCtx.dmgMul2 *= 1.1; battle.nameP2 = '2P ' + D.f; document.getElementById('hudP2Name').textContent = battle.nameP2;
             cam.manualX = b.x; cam.manualY = b.y - 30; cam.manualUntil = performance.now() + 2600; showUltCine('p2', D.f); spawnPx('boom', b.x, b.y, 150, D.pal); spawnPx('magic', b.x, b.y - 26, 90, D.pal);
             ['#fff', D.c, D.c].forEach((c, k) => battle.shockwaves.push({ x: b.x, y: b.y - 24, r: 6 + k * 10, maxR: 130 + k * 60, alpha: .95, color: c })); battle.shakeTimer = 40; battle.shakeIntensity = 8;
             await _nap(2250); if (!battle.active || battle.startedAt !== bid) return false;
@@ -6964,7 +7056,7 @@
         async function playReplay(S) {
             const back = copyWorld(battle), map = selectedMapId, sc = storyCtx, pm = isPracticeMode, R = { done: false, skip: false };
             selectedMapId = S.map; storyCtx = S.ctx ? { ...S.ctx, dmgMul2: S.dm2 } : null; if (S.ctx) isPracticeMode = true;
-            Object.assign(battle, copyWorld(S.w), { projectiles: [], particles: [], shockwaves: [], floatingTexts: [], pxfx: [], bolts: [], beams: [], propQ: [], crates: [], ko: null, fz: 1, active: true, animatingShot: true, introUntil: 0, replay: R }); TSC = 1;
+            Object.assign(battle, copyWorld(S.w), { projectiles: [], particles: [], shockwaves: [], floatingTexts: [], pxfx: [], bolts: [], beams: [], elem: [], elFlash: null, propQ: [], crates: [], ko: null, fz: 1, active: true, animatingShot: true, introUntil: 0, replay: R }); TSC = 1;
             ['p1', 'p2'].forEach(k => { vfx[k].rx = battle[k].x; vfx[k].ry = battle[k].y; vfx[k].hit = 0; vfx[k].dead = 0; }); { const q = battle[S.side]; battle.camX = Math.max(0, Math.min(W - VIEW_WW, S.params.x - VIEW_WW / 2)); }
             const skip = (e) => { if (e.cancelable) e.preventDefault(); e.stopPropagation(); R.skip = true; }; setTimeout(() => ['pointerdown', 'keydown'].forEach(n => window.addEventListener(n, skip, true)), 250);
             requestAnimationFrame(gameLoop); const alive = () => battle.replay === R && !R.skip && !document.getElementById('battleView').classList.contains('hidden');
@@ -6997,14 +7089,14 @@
             battle.shakeTimer = proj.ult ? 16 : 9;
             battle.shakeIntensity = proj.ult ? 9 : 4.5;
             battle.shockwaves.push({ x, y, r: 6, maxR: radius * 1.45, alpha: 0.95, color: proj.ult ? '#fde047' : (attUnit.color || '#38bdf8') });
-            spawnPx('boom', x, y, radius * (proj.sub ? 0.8 : 1.15), palForColor(attUnit.color || '#f97316'));
-            if (proj.ult) spawnPx('boom', x, y, radius * 1.7, 'fire');
+            if (!proj.ult || proj.sub) spawnPx('boom', x, y, radius * (proj.sub ? 0.8 : 1.15), palForColor(attUnit.color || '#f97316'));
+            if (proj.ult && !proj.sub) elemImpact(battle.boss && proj.side === 'p2' ? ELEM_BOSS[battle.boss.k] : elemOf(attacker), x, y, Math.min(74, radius));
             if (proj.ult) {
-                ultFlashDom();
-                ['#f97316', '#ef4444', '#ffffff'].forEach((c, k) => battle.shockwaves.push({ x, y, r: 4 + k * 10, maxR: radius * (2.1 + k * 0.7), alpha: 0.9, color: c }));
+                ultFlashDom(EL_COL[elemOf(attacker)]);
+                [EL_COL[elemOf(attacker)], '#ffffff'].forEach((c, k) => battle.shockwaves.push({ x, y, r: 4 + k * 10, maxR: radius * (2.1 + k * 0.7), alpha: 0.9, color: c }));
                 for (let i = 0; i < 70; i++) {
                     const ang = Math.random() * Math.PI * 2, spd = 2 + Math.random() * 9;
-                    battle.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.5, color: ['#fde047', '#f97316', '#ef4444', '#fff'][i % 4], size: 3 + Math.random() * 4, life: 40 + Math.random() * 30 });
+                    battle.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.5, color: [EL_COL[elemOf(attacker)], '#fff', EL_COL[elemOf(attacker)], '#ffd9a0'][i % 4], size: 2 + Math.random() * 3, life: 40 + Math.random() * 30 });
                 }
                 battle.shakeTimer = 28; battle.shakeIntensity = 13;
             }
@@ -7729,7 +7821,7 @@
             ['scL', 'scR'].forEach(sid => { const cv = $sc(sid).firstChild; if (cv) drawPortrait(cv, t, sid === 'scL' ? 1 : -1); });
         }
         function showScene(bg) {
-            const sc = $sc('storyScene'); sc.classList.add('on');
+            const sc = $sc('storyScene'); sc.classList.add('on'); setBgmMood('story');
             setSceneBg(bg || 'dark');
             if (!scAnim) sceneLoop();
         }
@@ -8796,6 +8888,7 @@
             });
 
             drawPx(ctx);
+            drawElems();
             if (battle.bolts) battle.bolts = battle.bolts.filter(b => {
                 b.t++; if (b.t > 22) return false; const a = Math.max(0, 1 - b.t / 22) * (b.t % 5 === 3 ? .35 : 1), R = (n) => _hash(b.s + n + (b.t / 4 | 0) * 31) - .5; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';
                 const P = []; for (let i = 0; i <= 14; i++) P.push([b.x + (i === 14 ? 0 : R(i) * 70 * (1 - i / 16)), b.y - 520 * (1 - i / 14)]);
