@@ -7,7 +7,7 @@ window.ANIM = (() => {
     'claw bite bite bite bow cast slam slash bite throw slash throw slam').split(' ');
   const PJ = { 1: 'arrow', 9: 'arrow', 17: 'shot', 29: 'arrow', 44: 'arrow', 13: 'lob', 14: 'lob', 30: 'lob', 49: 'lob', 51: 'lob', 21: 'spear', 25: 'spear', 33: 'spear', 18: 'zap', 26: 'breath', 27: 'breath' };
   // 원본 그림이 왼쪽을 보는 것들 (무기나 머리가 왼쪽)
-  const sd = d => d >= 56 ? d - 56 : d, LF = new Set([10, 11, 14, 18, 20, 23, 27, 35, 47]), left = d => (d >= 40 && d < 52) || LF.has(sd(d));
+  const sd = d => d >= 96 ? LG.D[d].src : d >= 56 ? d - 56 : d, LF = new Set([10, 11, 14, 18, 20, 23, 27, 35, 47]), left = d => (sd(d) >= 40 && sd(d) < 52) || LF.has(sd(d));
   // 자세 t: -1 끝까지 젖힘, 0 평소, 1 끝까지 침. 부위마다 회전과 이동을 행렬로 돌려준다
   const mat = (p, t) => { const v = t < 0 ? p[2] : p[3], k = Math.abs(t), a = v[0] * k * Math.PI / 180, z = 1 + (v[3] - 1) * k, c = Math.cos(a) * z, s = Math.sin(a) * z, [x, y] = p[1]; return [c, s, -s, c, x - c * x + s * y + v[1] * k, y - s * x - c * y + v[2] * k]; };
   const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
