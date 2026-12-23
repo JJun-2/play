@@ -87,9 +87,10 @@ const MR = [
   [20, '붉은 집게', 280, 'heavy', 'slash', 1, 1.8, 1.2, 1.7, .9, { block: .2, thorns: .25 }, 1.35, '껍질과 가시로 버팁니다'], [32, '곰 용병', 310, 'heavy', 'slash', 1, 2.2, 1.1, 1.4, 1.2, { enrage: .8, splash: 1 }, 1.35, '다칠수록 사나워집니다'], [18, '떠돌이 전기거미', 340, 'heavy', 'magic', 4.6, 1.8, 1.3, 1, 1, { chain: 4 }, 1.3, '번개가 네 번 튑니다'], [45, '연기 주술사', 360, 'spirit', 'magic', 4.4, 1.7, 1.4, 1.1, .9, { slow: [.5, 2.5], splash: 1.8 }, 1.3, '넓은 연기로 발을 묶습니다'], [34, '북치는 오소리', 390, 'light', 'slash', 1.1, 1.9, 1.1, 1.3, .8, { haste: .18 }, 1.3, '주변 용병과 적의 공격 속도를 올립니다'], [36, '굴러온 운석', 420, 'spirit', 'slash', 1, 1.7, 1.4, 1.6, 1, { boom: 2, block: .1 }, 1.4, '쓰러지며 크게 터집니다'],
   [7, '타락한 묘지기', 520, 'heavy', 'slash', 1.2, 1.9, 1.2, 1.3, 1, { life: .4, brood: 3 }, 1.55, '쓰러지면 졸개 셋이 나옵니다'], [14, '떠돌이 포병', 560, 'heavy', 'magic', 5.6, 1.5, 1.7, 1, 1.3, { splash: 2, siege: .5 }, 1.5, '왕에게 50% 더 큰 피해'], [26, '눈보라 비룡', 600, 'spirit', 'magic', 4.6, 2.4, 1.3, 1.1, 1.1, { slow: [.45, 2], splash: 1.6 }, 1.5, '얼음 숨결로 늦춥니다'], [31, '검은 기사단장', 650, 'heavy', 'slash', 1.1, 2.6, .9, 1.1, 1.4, { crit: [.3, 2.2], exec: [.35, 1.8] }, 1.5, '약해진 병사를 끝장냅니다'], [10, '버섯 장로', 700, 'spirit', 'magic', 4.4, 1.6, 1.4, 1.4, .7, { heal: 3, regen: .015 }, 1.5, '다친 동료를 계속 고칩니다'], [35, '매머드 대장', 760, 'heavy', 'slash', 1.3, 2, 1.4, 1.6, 1.1, { stun: [.25, .9], splash: 1.5 }, 1.7, '들이받아 기절시킵니다'],
   [46, '성벽 분쇄자', 950, 'heavy', 'slash', 1.3, 1.6, 1.4, 1.7, 1, { splash: 1.6, siege: .8 }, 2, '왕에게 80% 더 큰 피해'], [19, '무쇠 거신', 1050, 'heavy', 'slash', 1.3, 1.6, 1.3, 2, .9, { block: .3, stun: [.25, .9] }, 2, '받는 피해 30% 감소, 기절'], [23, '심연의 군주', 1150, 'spirit', 'magic', 2.8, 1.8, 1.2, 1.4, 1, { multi: 5 }, 2, '다섯을 한꺼번에 때립니다'], [15, '화산 거인', 1250, 'heavy', 'magic', 1.4, 1.6, 1.4, 1.7, 1.1, { splash: 1.8, boom: 3 }, 2.1, '쓰러지면 화산처럼 폭발합니다'], [27, '늙은 화룡', 1400, 'spirit', 'magic', 4, 1.9, 1.3, 1.4, 1.2, { splash: 2, dot: [.4, 4] }, 2.2, '넓은 불길을 뿜습니다'], [47, '일식의 기사', 1600, 'heavy', 'magic', 1.6, 1.9, 1.2, 1.6, 1.3, { revive: .5, aura: .12, splash: 1.4 }, 2.3, '한 번 되살아나고 동료의 공격력을 올립니다']];
-L.MERC = MR.map((m, j) => { const old = m[0] >= 48 && m[0] < 52, i = old ? m[0] : L.D.length, t = Math.floor(j / 6); const o = { k: 's', i, src: m[0], mt: t, name: m[1], cost: m[2], cry: Math.max(3, Math.round(m[2] * .15)), ci: Math.max(1, Math.round(m[2] * (.04 + t * .002))), armor: m[3], atk: m[4], rng: m[5], spd: m[6], cd: m[7], hp: m[2] * 9 * m[8], dmg: 2.2 * Math.pow(m[2], .62) * m[7] * m[9], fx: m[10], sz: m[11], tip: m[12] }; if (old) L.D[i] = o; else L.D.push(o); return i; });
-L.MPW = .2; // 용병 세기: 같은 라운드 적의 골드 값어치에 맞춰 함께 강해진다
-L.mm = (n, diff = 1) => Math.max(.2, 200 * L.MPW * L.scale(n) * L.DIFF[diff].m / (60 + 13 * n));
+L.MERC = MR.map((m, j) => { const old = m[0] >= 48 && m[0] < 52, i = old ? m[0] : L.D.length, t = Math.floor(j / 6); const o = { k: 's', i, src: m[0], mt: t, name: m[1], cost: m[2], cry: Math.max(2, Math.round(m[2] * .1)), ci: Math.max(1, Math.round(m[2] * (.04 + t * .002))), armor: m[3], atk: m[4], rng: m[5], spd: m[6], cd: m[7], hp: m[2] * 9 * m[8], dmg: 2.2 * Math.pow(m[2], .62) * m[7] * m[9], fx: m[10], sz: m[11], tip: m[12] }; if (old) L.D[i] = o; else L.D.push(o); return i; });
+L.MPW = [.35, .2]; // 용병 세기(군단전, 수성전): 같은 라운드 적의 골드 값어치에 맞춰 함께 강해진다
+L.mm = (n, diff = 1, hold = 0) => Math.max(.2, 200 * L.MPW[hold ? 1 : 0] * L.scale(n) * L.DIFF[diff].m / (60 + 13 * n));
+L.CICAP = n => 3 + Math.floor(n / 5); // 한 라운드에 늘릴 수 있는 수정 수입
 L.MCAP = 60; // 한 라운드에 한 길로 가는 용병 수. 넘치면 다음 라운드로
 // 적 특성
 L.AF = [null, { n: '서리', d: '때리면 느려집니다', c: '#7fd4ff', fx: { slow: [.25, 1.5] } }, { n: '폭발', d: '쓰러질 때 터집니다', c: '#ff8a3c', fx: { boom: 1.4 } }, { n: '철갑', d: '받는 피해 20% 감소', c: '#c9ced8', fx: { block: .2 } }, { n: '질주', d: '빠르게 달려듭니다', c: '#ffe36a', spd: 1.4, cd: .85 }, { n: '흡혈', d: '때린 만큼 회복합니다', c: '#ff5a6e', fx: { life: .8 } }];
@@ -110,7 +111,7 @@ L.foe = (s, p) => { if (s.mode !== 'war') return p; const f = s.pl.filter(q => q
 const rnd = n => Math.floor(Math.random() * n);
 L.create = o => {
   const s = { v: 2, mode: o.mode === 'hold' ? 'hold' : 'war', draft: ['pick', 'free', 'mix', 'chaos'].includes(o.draft) ? o.draft : 'pick', diff: Math.max(0, Math.min(3, o.diff | 0)), wave: 0, ph: 'draft', tm: 30, t: 0, bt: 0, nid: 1, over: 0, win: null, sp: 1, pl: [], teams: [], seed: rnd(1e9) };
-  const mk = (p, i) => ({ i, name: String(p.name || '용사').slice(0, 10), ai: p.ai ? 1 : 0, bot: p.ai ? 1 : 0, tok: p.tok || '', team: p.team ? 1 : 0, race: -1, opt: [], ros: [], gold: 260, cry: 0, inc: 25, work: 0, un: [], rd: 0, kills: 0, leak: 0, sent: 0, q: [], dmg: 0, rr: 0, gst: [], gr: 0, gear: [0, 0, 0, 0, 0, 0], out: {}, ci: 0 });
+  const mk = (p, i) => ({ i, name: String(p.name || '용사').slice(0, 10), ai: p.ai ? 1 : 0, bot: p.ai ? 1 : 0, tok: p.tok || '', team: p.team ? 1 : 0, race: -1, opt: [], ros: [], gold: 260, cry: 0, inc: 25, work: 0, un: [], rd: 0, kills: 0, leak: 0, sent: 0, q: [], dmg: 0, rr: 0, gst: [], gr: 0, gear: [0, 0, 0, 0, 0, 0], out: {}, ci: 0, cg: 0 });
   s.pl = o.players.map(mk);
   for (let t = 0; t < (s.mode === 'war' ? 2 : 1); t++) s.teams.push({ hp: 0, max: 0, up: [0, 0, 0] });
   s.teams.forEach((t, i) => { t.max = t.hp = 3200 * (.6 + .4 * s.pl.filter(p => p.team === i).length); });
@@ -128,7 +129,7 @@ L.wrap = s => {
   G.setRace = (p, r) => { p.race = r; p.ros = [0, 1, 2, 3].map(k => r * 4 + k); if (G.guest) G.guest(p); };
   G.roll = p => { p.race = -2; p.ros = [0, 1, 2, 3].map(k => rnd(10) * 4 + k); };
   G.guest = p => { p.gst = []; let k = 40; while (p.gst.length < 3 && k--) { const d = rnd(40), r = D[d].role; if (Math.floor(d / 4) === p.race || p.gst.includes(d) || (r === 3 && (s.wave < 4 || Math.random() < .5))) continue; p.gst.push(d); } };
-  s.pl.forEach(p => { p.gr = p.gr || 0; p.gear = p.gear || [0, 0, 0, 0, 0, 0]; p.out = p.out || {}; p.ci = p.ci || 0; if (!p.gst || !p.gst.length) G.guest(p); });
+  s.pl.forEach(p => { p.gr = p.gr || 0; p.gear = p.gear || [0, 0, 0, 0, 0, 0]; p.out = p.out || {}; p.ci = p.ci || 0; p.cg = p.cg || 0; if (!p.gst || !p.gst.length) G.guest(p); });
   // 왕의 스킬 배우기: of는 지금 고를 차례(0~2), 없으면 -1
   const offer = () => s.teams.forEach(T => { const due = L.KAT.filter(k => s.wave + 1 >= k).length; T.of = s.ph === 'prep' && T.ks.length < due ? T.ks.length : -1; });
   const learn = (T, t, id, who) => { T.ks.push(id); ev('n', t, (who ? who + ': ' : '') + '왕이 「' + L.KS[id][0] + '」을 배웠습니다'); offer(); };
@@ -145,7 +146,7 @@ L.wrap = s => {
       case 'sell': { const i = p.un.findIndex(u => u.id === c.id); if (!prep || i < 0) return false; p.gold += Math.floor(p.un[i].sp * (p.un[i].nw === s.wave ? 1 : .6)); p.un.splice(i, 1); return true; }
       case 'move': { const u = p.un.find(u => u.id === c.id), x = c.x | 0, y = c.y | 0; if (!prep || !u || x < 0 || y < 0 || x >= L.COLS || y >= L.ROWS) return false; const o = p.un.find(v => v.x === x && v.y === y); if (o) { o.x = u.x; o.y = u.y; } u.x = x; u.y = y; return true; }
       case 'work': { const k = L.workCost(p.work); if (s.ph === 'draft' || p.work >= L.MAXWORK || p.gold < k) return false; p.gold -= k; p.work++; return true; }
-      case 'send': { const m = D[L.MERC[c.m | 0]]; let n = Math.max(1, Math.min(10, c.n | 0)), k = 0; if (s.ph === 'draft' || !m || s.wave + (prep ? 1 : 2) < L.MTR[m.mt]) return false; const to = L.foe(s, p); while (n-- && p.gold >= m.cost) { p.gold -= m.cost; p.cry += m.cry; p.ci += m.ci; p.sent++; p.out[m.i] = (p.out[m.i] || 0) + 1; to.q.push(m.i); k++; } return k > 0; }
+      case 'send': { const m = D[L.MERC[c.m | 0]]; let n = Math.max(1, Math.min(10, c.n | 0)), k = 0; if (s.ph === 'draft' || !m || s.wave + (prep ? 1 : 2) < L.MTR[m.mt]) return false; const to = L.foe(s, p); while (n-- && p.gold >= m.cost) { p.gold -= m.cost; p.cry += m.cry; { const g = Math.min(m.ci, Math.max(0, L.CICAP(s.wave + 1) - p.cg)); p.ci += g; p.cg += g; } p.sent++; p.out[m.i] = (p.out[m.i] || 0) + 1; to.q.push(m.i); k++; } return k > 0; }
       case 'gear': { const i = c.i | 0, k = L.gearCost(p.gear[i]); if (s.ph === 'draft' || !L.GEAR[i] || p.gear[i] >= L.GMAX || p.cry < k) return false; p.cry -= k; p.gear[i]++; return true; }
       case 'king': { const i = c.i | 0; if (s.ph === 'draft' || i < 0 || i > 2) return false; const k = L.KUP[i].c * (T.up[i] + 1); if (T.up[i] > 7 || p.cry < k) return false; p.cry -= k; T.up[i]++; if (i === 1) { T.max *= 1.2; T.hp *= 1.2; } return true; }
       case 'kpick': { const i = c.i | 0; if (T.of < 0 || i < 0 || i > 2) return false; learn(T, p.team, T.pool[T.of * 3 + i], p.name); return true; }
@@ -167,7 +168,7 @@ L.wrap = s => {
       p.rd = 0; const f = G.f[i];
       p.un.forEach(u => { const e = ent(D[u.d], 0, L.GX + u.x + .5, u.y + .5, L.TM[u.t], i); gear(e, p); e.t = u.t; e.u = u.id; e.al = 1; f.push(e); });
       let k = 0; const all = []; w.forEach(([d, c, af]) => { for (let j = 0; j < c; j++) all.push([d, sc, 0, af]); });
-      const nw = all.length; p.out = {}; p.q.splice(0, L.MCAP).forEach(d => all.push([d, L.mm(s.wave, s.diff), 1]));
+      const nw = all.length; p.out = {}; p.q.splice(0, L.MCAP).forEach(d => all.push([d, L.mm(s.wave, s.diff, s.mode === 'hold'), 1]));
       all.forEach(([d, m, merc, af]) => { const b = d === 46 || d === 47, e = ent(D[d], 1, L.W - 3.2 + Math.min(3.6, Math.floor(k / L.H) * .7) + Math.random() * .3, b ? L.H / 2 : (k % L.H) + .5, m, i); e.al = 1; if (af) { const A = L.AF[af], o = D[d]; e.af = af; e.D = Object.assign({}, o, { spd: o.spd * (A.spd || 1), cd: o.cd * (A.cd || 1), fx: Object.assign({}, o.fx, A.fx) }); } e.bt = merc ? D[d].cost * .15 : (60 + 13 * s.wave) / nw; if (D[d].fx.shield) { e.sh = e.max * D[d].fx.shield; e.shT = 1e9; } f.push(e); if (!b) k++; });
     });
     s.teams.forEach((T, i) => { const k = ent(D[52], 0, 2.2, L.H / 2, 1, -1); k.max = T.max; k.hp = T.hp; k.dmg = 90 * (1 + .25 * T.up[0]) * (1 + s.wave * .12); k.al = 1; k.king = 1; G.f[N + i].push(k); });
@@ -175,7 +176,7 @@ L.wrap = s => {
   };
   const end = () => {
     s.teams.forEach((T, i) => { T.max *= 1.045; T.hp = Math.min(T.max, Math.max(0, T.hp) * 1.045 + T.max * (.03 + .06 * T.up[2])); });
-    s.pl.forEach(p => { p.lg = L.income(p, s.wave); p.gold += p.lg; p.cry += p.lc = p.ci; if (s.draft === 'chaos') G.roll(p); G.guest(p); p.gr = 0; });
+    s.pl.forEach(p => { p.lg = L.income(p, s.wave); p.gold += p.lg; p.cry += p.lc = p.ci; p.cg = 0; if (s.draft === 'chaos') G.roll(p); G.guest(p); p.gr = 0; });
     reset(); if (s.wave >= L.MAXWAVE) { s.over = 1; s.win = s.mode === 'hold' ? 0 : (s.teams[0].hp / s.teams[0].max >= s.teams[1].hp / s.teams[1].max ? 0 : 1); return; }
     s.ph = 'prep'; s.tm = 35; offer(); if (s.teams.some(T => T.of >= 0)) s.tm = 45; ev('e', s.wave); if (G.onPrep) G.onPrep();
   };
@@ -326,7 +327,7 @@ L.wrap = s => {
   };
   G.snap = since => ({
     s: { mode: s.mode, draft: s.draft, diff: s.diff, wave: s.wave, seed: s.seed, ph: s.ph, tm: Math.max(0, Math.ceil(s.tm)), over: s.over, win: s.win, sp: s.sp, teams: s.teams.map(t => ({ hp: Math.round(t.hp), max: Math.round(t.max), up: t.up, ks: t.ks, kc: t.kc.map(k => Math.max(0, Math.ceil(k))), of: t.of >= 0 ? t.pool.slice(t.of * 3, t.of * 3 + 3) : null, on: t.of })) },
-    pl: s.pl.map(p => ({ i: p.i, name: p.name, bot: p.bot, ai: p.ai, team: p.team, race: p.race, opt: p.opt, ros: p.ros, gst: p.gst, gr: p.gr, gold: Math.floor(p.gold), cry: p.cry, inc: p.inc, work: p.work, un: p.un, rd: p.rd, kills: p.kills, leak: p.leak, sent: p.sent, q: p.q.reduce((o, d) => { o[d] = (o[d] || 0) + 1; return o; }, {}), out: p.out, gear: p.gear, ci: p.ci, lc: p.lc || 0, rr: p.rr, dmg: Math.round(p.dmg), lg: p.lg || 0 })),
+    pl: s.pl.map(p => ({ i: p.i, name: p.name, bot: p.bot, ai: p.ai, team: p.team, race: p.race, opt: p.opt, ros: p.ros, gst: p.gst, gr: p.gr, gold: Math.floor(p.gold), cry: p.cry, inc: p.inc, work: p.work, un: p.un, rd: p.rd, kills: p.kills, leak: p.leak, sent: p.sent, q: p.q.reduce((o, d) => { o[d] = (o[d] || 0) + 1; return o; }, {}), out: p.out, gear: p.gear, ci: p.ci, cg: p.cg, lc: p.lc || 0, rr: p.rr, dmg: Math.round(p.dmg), lg: p.lg || 0 })),
     f: G.f.map(f => f.filter(e => e.al || e.king).map(e => [e.id, e.d, e.side, +e.x.toFixed(2), +e.y.toFixed(2), Math.max(0, Math.round(e.hp / e.max * 100)), e.t, (e.a > 0 ? 1 : 0) | (e.sl > 0 ? 2 : 0) | (e.st > 0 ? 4 : 0) | (e.dotT > 0 ? 8 : 0) | (e.tg && e.tg.al && e.cd < .34 && !(e.st > 0) && Math.hypot(e.tg.x - e.x, e.tg.y - e.y) <= e.D.rng + (e.tg.D.sz + e.D.sz - 2) * .3 + .25 ? 16 : 0) | ((e.fc == null ? e.side : e.fc) ? 32 : 0) | (e.sh > 0 || e.invT > 0 ? 64 : 0) | (e.bfT > 0 || e.hsT > 0 ? 128 : 0) | (e.wkT > 0 ? 256 : 0), e.u || 0, e.af || 0, e.side || e.cs > 1e8 ? -1 : Math.max(0, Math.min(100, Math.round(100 - e.cs / L.SK[e.d][2] * 100)))])),
     ev: G.ev.filter(e => e[0] > (since || 0)), es: G.es });
   G.save = () => JSON.stringify(s);
