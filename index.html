@@ -5,29 +5,37 @@
 :root{--bg:#0b0a10;--card:#15131c;--line:#2c2836;--gold:#d9a441;--tx:#ece6da;--mute:#9a92a6}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#221a2c,var(--bg));color:var(--tx);font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100vh}
 header{padding:48px 20px 20px;text-align:center}h1{font-size:clamp(30px,6vw,48px);margin:0;letter-spacing:.06em}header p{color:var(--mute);margin:8px 0 0}
-main{max-width:1000px;margin:0 auto;padding:10px 16px 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+/* 왼쪽 업데이트 내역 / 오른쪽 게임 목록. 폭이 좁으면 게임 목록이 위로 오도록 wrap-reverse 사용(이때 flex-end가 위쪽) */
+.cols{max-width:1440px;margin:0 auto;padding:10px 16px 40px;display:flex;flex-wrap:wrap-reverse;align-items:flex-end;gap:20px}
+.pane{min-width:0;border:1px solid var(--line);border-radius:16px;background:rgba(15,13,20,.55);padding:16px}
+aside.pane{flex:1 1 250px}.games{flex:3 1 440px}
+.ph{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:18px;color:var(--gold)}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
 a.g{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,var(--card),#0f0d14);color:inherit;text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s}
 a.g:hover,a.g:focus-visible{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .ico{font-size:34px}.g h2{margin:0;font-size:22px}.g p{margin:0;color:var(--mute);font-size:14px;line-height:1.55}.tag{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.tag span{font-size:12px;padding:3px 8px;border-radius:99px;background:#221e2c;color:#cfc4b4}
 footer{text-align:center;color:#6a6474;font-size:12px;padding-bottom:30px}
-#upd{max-width:1000px;margin:0 auto 14px;padding:0 16px}#upd .box{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,var(--card),#0f0d14);padding:14px 18px}
-#upd h3{margin:0 0 8px;font-size:15px;color:var(--gold)}#upd ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}#upd li{font-size:13.5px;color:var(--tx);display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
-#upd .d{color:var(--mute);font-size:12px;min-width:78px;font-variant-numeric:tabular-nums}#upd .gm{color:#f0dca8;font-weight:700}
+#upd h3{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--mute)}#upd ul{margin:0;padding:0;list-style:none}#upd li{padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--tx);display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline}#upd li:first-child{border-top:0}#upd .tx{grid-column:1/-1;color:#cfc4b4;overflow-wrap:anywhere}
+#upd .d{color:var(--mute);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}#upd .gm{color:#f0dca8;font-weight:700}
 .nw{position:absolute;top:12px;right:12px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#d9a441;color:#1a1204}.nw.old{background:#3a3446;color:#d8d0e6}
-#chk{max-width:1000px;margin:-6px auto 12px;padding:0 18px;text-align:right;font-size:12px;color:var(--mute)}#chk button:disabled{opacity:.5;cursor:wait}#chk button{margin-left:6px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:#f0dca8;font:inherit;cursor:pointer}
-#res{max-width:1000px;margin:0 auto 14px;padding:0 16px}#res:empty{display:none}#res ul{margin:0;padding:12px 18px;list-style:none;display:grid;gap:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:13px}
+html #fsfitBar{left:auto!important;right:10px}html #fsfitPan{left:auto!important;right:0}html #fsfitBar button{opacity:1;background:#15121c}
+#chk{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mute)}#chk button:disabled{opacity:.5;cursor:wait}#chk button{flex:none;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:#f0dca8;font:inherit;cursor:pointer}
+#res{margin:0 0 12px}#res:empty{display:none}#res ul{margin:0;padding:10px 12px;list-style:none;display:grid;gap:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:13px}
 .g .ver{margin:0;font-size:12.5px;color:#cfc4b4;font-variant-numeric:tabular-nums}.g .ver b{color:var(--gold)}
 a.g{position:relative}.g .un{margin:0;font-size:12.5px;color:#f0dca8;line-height:1.5}
 </style></head><body>
 <header><h1>심심풀이 게임방</h1><p>누르면 바로 실행돼요. 설치·가입 필요 없음.</p></header>
-<section id="upd"></section>
+<div class="cols">
+<aside class="pane" aria-labelledby="hu"><h2 class="ph" id="hu">📋 업데이트 내역</h2><section id="upd"></section></aside>
+<section class="pane games" aria-labelledby="hg"><h2 class="ph" id="hg">🎮 게임 목록</h2>
 <main>
 <a class="g" href="yahwa/"><div class="ico">🌙</div><h2>야화: 귀신 베는 밤</h2><p>다이쇼 시대, 귀신을 베는 검사들의 로그라이크 생존 액션. 60막 · 검사 9명.</p><div class="tag"><span>액션</span><span>로그라이크</span><span>PC·모바일</span></div></a>
 <a class="g" href="blackmoon-keep/"><div class="ico">🏰</div><h2>흑월 성채</h2><p>다크 판타지 핵앤슬래시 RPG. 직업·스킬 트리·장비 수집.</p><div class="tag"><span>RPG</span><span>핵앤슬래시</span></div></a>
 <a class="g" href="sky-arena/?v=202612231824"><div class="ico">💥</div><h2>스카이 아레나</h2><p>각도와 힘을 맞춰 쏘는 턴제 포격 대전.</p><div class="tag"><span>포격전</span><span>턴제</span></div></a>
 <a class="g" href="legion-td/?v=20261222e"><div class="ico">🛡️</div><h2>열 개의 군단</h2><p>병사를 세우고 용병을 보내 왕을 지키는 군단 디펜스. 혼자 또는 친구와 최대 4명.</p><div class="tag"><span>군단 디펜스</span><span>혼자·온라인</span></div></a>
 <a class="g" href="dalgeumeum/"><div class="ico">👹</div><h2>달그믐 마을</h2><p>낮엔 탐험하고 밤엔 도깨비를 막는 카드 디펜스.</p><div class="tag"><span>타워 디펜스</span><span>카드</span></div></a>
-</main>
+</main></section>
+</div>
 <script>
 /* 업데이트 표시: 게임 폴더에 올리면 커밋 메시지 첫 줄이 자동으로 표시됩니다. 아래 UPDATES는 자동 표시 이전(2026-12-20까지)의 기록이라 더 추가하지 않아도 됩니다. */
 const UPDATES=[
@@ -65,7 +73,7 @@ const UPDATES=[
    const p=document.createElement('p');p.className='un';p.textContent='최근 변경: '+u.text;a.insertBefore(p,a.querySelector('.tag'));
   });
   const recent=list.filter(u=>days(u.date)<=7).slice(0,MAX);
-  document.getElementById('upd').innerHTML=recent.length?'<div class="box"><h3>🆕 최근 업데이트 (7일 이내)</h3><ul>'+recent.map(u=>'<li><span class="d">'+when(u)+'</span><span class="gm">'+esc(NAMES[u.g]||u.g)+'</span><span>'+esc(u.text)+'</span></li>').join('')+'</ul></div>':'';
+  document.getElementById('upd').innerHTML=recent.length?'<div class="box"><h3>최근 7일 · 최신순</h3><ul>'+recent.map(u=>'<li><span class="gm">'+esc(NAMES[u.g]||u.g)+'</span><span class="d">'+when(u)+'</span><span class="tx">'+esc(u.text)+'</span></li>').join('')+'</ul></div>':'<h3>최근 7일 동안 업데이트가 없어요</h3>';
   dispatchEvent(new Event('resize'));
  }
  /* 자동 표시: 깃허브 공개 커밋 기록을 읽음. 새 커밋이 있을 때만 폴더별로 다시 읽어 요청을 아낌(비로그인 시간당 60회 제한) */
@@ -82,7 +90,7 @@ const UPDATES=[
  }
  let busy=false,tried=0;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(_){}
  if(!saved||!saved.c||!saved.sha||!saved.f)saved=null;
- const bar=document.createElement('p');bar.id='chk';bar.innerHTML='<span></span> <button type="button">지금 확인</button>';document.getElementById('upd').after(bar);
+ const bar=document.createElement('p');bar.id='chk';bar.innerHTML='<span></span> <button type="button">지금 확인</button>';document.getElementById('upd').before(bar);
  const res=document.createElement('div');res.id='res';res.setAttribute('aria-live','polite');bar.after(res);
  const say=t=>{bar.firstChild.textContent=t};
  const get=q=>fetch(API+q,{cache:'no-store'}).then(r=>{if(!r.ok){const e=new Error('http');e.limit=r.status===403||r.status===429;e.reset=+r.headers.get('x-ratelimit-reset')*1000;throw e}return r.json()});
@@ -159,24 +167,23 @@ const UPDATES=[
 })();
 </script>
 <footer>개인이 취미로 만든 게임 모음</footer>
-<script>/* 화면 맞춤: ⛶ 최대화(전체 화면) + ⚙ 화면 배율(자동·직접) — 모든 게임 공용 v3 */
+<script>/* 화면 맞춤: ⛶ 최대화(전체 화면) + ⚙ 화면 배율(자동·직접) — 모든 게임 공용 v4 */
 (function(){if(window.__fsfit)return;window.__fsfit=3;const D=document,H=D.documentElement,KEY='fsfit:'+location.pathname;
  const st=D.createElement('style');st.textContent=`#fsfitBar{position:fixed;left:10px;bottom:10px;z-index:2147483000;display:flex;gap:6px;align-items:flex-end;font:600 13px/1.3 "Noto Sans KR",sans-serif;zoom:1!important}
 #fsfitBar button{width:36px;height:36px;min-height:0;padding:0;border-radius:8px;border:1px solid rgba(217,164,65,.7);background:rgba(10,8,14,.78);color:#f0dca8;font:700 17px/1 sans-serif;cursor:pointer;opacity:.75;display:grid;place-items:center}
 #fsfitBar button:hover{opacity:1}#fsfitPan{display:none;position:absolute;left:0;bottom:44px;width:230px;padding:12px;border-radius:10px;background:rgba(12,10,16,.96);border:1px solid rgba(217,164,65,.6);color:#eee;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 #fsfitPan.on{display:block}#fsfitPan b{color:#f0dca8}#fsfitPan label{display:flex;gap:6px;align-items:center;margin:8px 0 4px;cursor:pointer}#fsfitPan input[type=range]{width:100%}#fsfitPan .v{float:right;color:#ffd27a}#fsfitPan small{display:block;color:#9a92a6;margin-top:6px}
 html.fsfit,html.fsfit body{overflow:hidden!important;overscroll-behavior:none}`;D.head.appendChild(st);
- const bar=D.createElement('div');bar.id='fsfitBar';bar.innerHTML=`<div id="fsfitPan"><b>화면 배율</b><span class="v" id="fsfitV"></span><label><input type="radio" name="fsfitM" value="auto"> 자동 (모니터에 맞춤)</label><label><input type="radio" name="fsfitM" value="man"> 직접 설정</label><input type="range" id="fsfitR" min="50" max="200" step="5"><label><input type="checkbox" id="fsfitF"> ⛶ 누를 때 전체 화면 (작업표시줄 숨김)</label><small>⛶ 최대화는 창 안에서 스크롤 없이 한 화면에 맞춥니다. 전체 화면은 Esc로 나옵니다.</small></div><button id="fsfitCfg" type="button" title="화면 배율" aria-label="화면 배율">⚙</button><button id="fsfitBtn" type="button" title="최대화" aria-label="최대화">⛶</button>`;
+ const bar=D.createElement('div');bar.id='fsfitBar';bar.innerHTML=`<div id="fsfitPan"><b>화면 배율</b><span class="v" id="fsfitV"></span><label><input type="radio" name="fsfitM" value="auto"> 자동 (보기 편한 크기)</label><label><input type="radio" name="fsfitM" value="man"> 직접 설정</label><input type="range" id="fsfitR" min="50" max="200" step="5"><label><input type="checkbox" id="fsfitF"> ⛶ 누를 때 전체 화면 (작업표시줄 숨김)</label><small>자동에서 ⛶ 최대화하면 스크롤 없이 한 화면에 맞춥니다. 직접 설정으로 키우면 아래로 스크롤할 수 있습니다. 전체 화면은 Esc로 나옵니다.</small></div><button id="fsfitCfg" type="button" title="화면 배율" aria-label="화면 배율">⚙</button><button id="fsfitBtn" type="button" title="최대화" aria-label="최대화">⛶</button>`;
  let cfg={m:'auto',p:100,full:false};try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(_){}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(_){}};
  let fs=false,tm=0,nat=null;const vw=()=>Math.floor(window.visualViewport?visualViewport.width:innerWidth),vh=()=>Math.floor(window.visualViewport?visualViewport.height:innerHeight);
  // 배율 1일 때 내용 크기 (화면에 맞춰 늘어나는 게임이면 화면 크기와 같음)
  const measure=()=>{const B=D.body;B.style.zoom='';B.style.width='';B.style.height='';return[Math.max(B.scrollWidth,H.scrollWidth),Math.max(B.scrollHeight,H.scrollHeight)]};
- const apply=()=>{const B=D.body;const[w,h]=measure();const fill=w<=vw()&&h<=vh();let z;
-  if(cfg.m==='man'){z=cfg.p/100}else{z=fill?1:Math.min(vw()/w,vh()/h)*.985}
-  if(fs&&cfg.m==='man'&&!fill)z=Math.min(z,Math.min(vw()/w,vh()/h)*.985);
-  z=Math.max(.3,Math.min(3,z));H.classList.toggle('fsfit',fs||z<1||cfg.m==='auto'&&!fill);
-  if(Math.abs(z-1)>.005){B.style.zoom=z.toFixed(4);if(fill){B.style.width=(100/z)+'vw';B.style.height=(100/z)+'vh'}}scrollTo(0,0);const V=D.getElementById('fsfitV');if(V)V.textContent=Math.round(z*100)+'%'};
+ const apply=()=>{const B=D.body;const sy=scrollY;const[w,h]=measure();const fill=w<=vw()&&h<=vh();let z;
+  if(cfg.m==='man'){z=cfg.p/100}else{z=fill||!fs?1:Math.min(vw()/w,vh()/h)*.985}
+  z=Math.max(.3,Math.min(3,z));const over=!fill&&(w*z>vw()+2||h*z>vh()+2);H.classList.toggle('fsfit',!over&&(fs||z<1||cfg.m==='auto'&&!fill));
+  if(Math.abs(z-1)>.005){B.style.zoom=z.toFixed(4);if(fill){B.style.width=(100/z)+'vw';B.style.height=(100/z)+'vh'}}scrollTo(0,over?sy:0);const V=D.getElementById('fsfitV');if(V)V.textContent=Math.round(z*100)+'%'};
  const burst=()=>{clearInterval(tm);let n=0;apply();tm=setInterval(()=>{apply();if(++n>12)clearInterval(tm)},150)};
  const setFs=v=>{fs=v;const b=D.getElementById('fsfitBtn');b.textContent=fs?'🗗':'⛶';b.title=fs?'원래 크기':'최대화';burst()};
  const init=()=>{H.appendChild(bar);const pan=D.getElementById('fsfitPan'),R=D.getElementById('fsfitR');
