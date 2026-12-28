@@ -56,7 +56,7 @@ function bgm(n){if(AU.cur===n)return;AU.cur=n;AU.step=0;if(!AU.ctx)return;AU.nex
 const MU={i:0,n:0,hold:0,rate:1};
 function sched(){const c=AU.ctx;if(!c||!AU.cur)return;const T=TR[AU.cur],real=MB.koto&&MB.cb&&MB.taiko,sp=60/T.bpm/2/(real?MU.rate:1);if(AU.next<c.currentTime-.4)AU.next=c.currentTime+.05;while(AU.next<c.currentTime+.16){(real?musStep:step)(T,AU.step,AU.next,sp);AU.next+=sp;AU.step++}}
 function auMood(){try{if(!G||G.over||G.paused||!AU.cur||AU.cur[0]!=='s'&&AU.cur!=='boss')return[0,0];let n=0;for(const e of G.en)if(!e.dead&&Math.abs(e.x-G.px)<520&&Math.abs(e.y-G.py)<360)n++;return[Math.min(1,n/70),G.hp<P.maxhp*.3?1:0]}catch(e){return[0,0]}}
-function step(T,s,t,sp){const b=s%16,sec=Math.floor(s/64)%4,B2=sec%2===1,bar=Math.floor(s/16)%4,root=deg(T,(B2?T.prog2:T.prog)[bar]),last=bar===3&&(sec===3||sec===1),md=b===0?(AU.md=auMood()):(AU.md||[0,0]);
+function step(T,s,t,sp){if(!T.prog||!T.prog2)return;const b=s%16,sec=Math.floor(s/64)%4,B2=sec%2===1,bar=Math.floor(s/16)%4,root=deg(T,(B2?T.prog2:T.prog)[bar]),last=bar===3&&(sec===3||sec===1),md=b===0?(AU.md=auMood()):(AU.md||[0,0]);
  if(md[1]&&(b===0||b===3))osc(t,'sine',b===0?52:46,.22,.32,AU.b,.004,36);
  if(md[0]>.55&&T.dr>=1&&(b===3||b===13))taiko(t,.22+.15*md[0]);
  if(md[0]>.8&&T.dr>=2&&b%2===1)clack(t,.04);
@@ -2881,7 +2881,24 @@ function accBind(){const q=s=>$('hpane').querySelector(s);$('hpane').querySelect
  q('[data-accnew]').onclick=()=>{if(ACC.list.length>=8)return toast('계정은 8개까지');accForm('새 계정',[['afN','이름'],['afP','비밀번호 (선택)','password',24]],'만들기',async v=>{if(!v.afN)return'이름을 입력';if(ACC.list.some(a=>a.n===v.afN))return'이미 있는 이름';if(v.afP&&v.afP.length<4)return'비밀번호는 4자 이상';const a={id:rid(),n:v.afN};if(v.afP){a.z=rid();a.h=await pinHash(v.afP,a.z)}ACC.list.push(a);accGo(a.id)})};
  q('[data-accren]').onclick=()=>accForm('이름 변경',[['afN','이름','text',14,accCur().n]],'변경',v=>{if(!v.afN)return'이름을 입력';if(ACC.list.some(a=>a.n===v.afN&&a.id!==accCur().id))return'이미 있는 이름';accCur().n=v.afN;accSave();cldPush(1);closeM();accUi();hubTab('opt')});
  q('[data-accpin]').onclick=()=>{const a=accCur(),F=[];if(a.h)F.push(['afO','지금 비밀번호','password',24]);F.push(['afP','새 비밀번호'+(a.h?' (비우면 해제)':''),'password',24]);accForm('비밀번호',F,'저장',async v=>{if(a.h&&await pinHash(v.afO,a.z)!==a.h)return'지금 비밀번호가 다르다';if(!v.afP&&!a.h)return'비밀번호를 입력';if(v.afP&&v.afP.length<4)return'4자 이상';if(v.afP){a.z=rid();a.h=await pinHash(v.afP,a.z)}else{delete a.h;delete a.z}accSave();cldPush(1);closeM();hubTab('opt');toast('저장 완료')})};
- const d=q('[data-accdel]');if(d)d.onclick=()=>modal('계정 삭제',`<p>「${esc(accCur().n)}」의 기록이 모두 사라집니다. 되돌릴 수 없어요.</p>`,[['삭제',async()=>{const a=accCur();ACC.list=ACC.list.filter(x=>x!==a);localStorage.removeItem(saveKey(a.id));if(CLD.db)cldCol().doc('save_'+a.id).delete().catch(()=>{});ACC.cur='guest';if(!ACC.list.length)ACC.list=[{id:'guest',n:'기본 계정'}];else if(!ACC.list.some(x=>x.id==='guest'))ACC.cur=ACC.list[0].id;accSave();META=loadM();metaInit();closeM();accUi();hubTab('lobby')},'red'],['취소',closeM]])}
+ const d=q('[data-accdel]');if(d)d.onclick=()=>modal('계정 삭제',`<p>「${esc(accCur().n)}」의 기록이 모두 사라집니다. 되돌릴 수 없어요.</p>`,[['삭제',async()=>{const a=accCur();ACC.list=ACC.list.filter(x=>x!==a);localStorage.removeItem(saveKey(a.id));localStorage.removeItem(saveKey(a.id)+'_run');if(CLD.db)cldCol().doc('save_'+a.id).delete().catch(()=>{});ACC.cur='guest';if(!ACC.list.length)ACC.list=[{id:'guest',n:'기본 계정'}];else if(!ACC.list.some(x=>x.id==='guest'))ACC.cur=ACC.list[0].id;accSave();META=loadM();metaInit();closeM();accUi();hubTab('lobby')},'red'],['취소',closeM]])}
+
+/* ================= v10.1: 전투 자동 저장 · 이어하기 ================= */
+const runKey=()=>saveKey()+'_run';
+const runClr=()=>{try{localStorage.removeItem(runKey())}catch(e){}};
+function runRead(){try{const r=JSON.parse(localStorage.getItem(runKey()));return r&&r.v===1&&ST.some(s=>s.id===r.st)&&HU[r.hk]&&META.hu[r.hk].have?r:null}catch(e){return null}}
+const RKEYS=['t','kills','kw','gold','lv','xp','xpn','hp','ult','combo','maxCombo','reacts','heal','rev','stones','loot','rerolls','skips','bans','evT','prT','lastBossMin','bossDone','ultN','lastHurt','bossT0','pendLv','souls','heat','wrun','hitBy'];
+function runSave(){if(!G||G.over||G.tut||!G.zn||!(G.t>3)||G.hp<=0||G._acc!==accCur().id)return;const o={v:1,at:Date.now(),st:G.st.id,hk:G.hk,d:G.diff,arc:G.arc,ch:G.chalId,g:{},w:G.wpn.map(w=>[w.k,w.lv,w.evo?1:0]),p:G.pas,u:[G.us.q.lv,G.us.e.lv],b:[...G.banish],el:G.eliteT,md:G.misDone,dl:G.dlog};for(const k of RKEYS)if(G[k]!==undefined)o.g[k]=G[k];if(G.boss&&!G.boss.dead){o.bh=G.boss.hp/G.boss.mhp;if(G.st.endless)o.g.lastBossMin=Math.max(-1,G.lastBossMin-1)}else if(G.bpre&&!G.bossDone&&G.st.endless&&G.preT>G.t)o.g.lastBossMin=G.lastBossMin-1;try{localStorage.setItem(runKey(),JSON.stringify(o))}catch(e){}}
+function runResume(){const r=runRead();if(!r)return runUi();const i=ST.findIndex(s=>s.id===r.st);startRun(i,r.hk,{diff:r.d,arc:r.arc,chal:r.ch,resume:1,cb:()=>{const g=G;for(const k in r.g)if(RKEYS.includes(k))g[k]=r.g[k];g.wpn=[];for(const[k,l,e]of r.w)if(WP[k]&&(KH[k]||{}).h===r.hk){addWeapon(k);const w=g.wpn[g.wpn.length-1];w.lv=clamp(l|0,1,8);w.evo=e?1:0}if(!g.wpn.length)addWeapon(HU[r.hk].w);
+  g.pas={};for(const k in r.p||{})if(PS[k])g.pas[k]=clamp(r.p[k]|0,1,5);pasApply();g.hp=clamp(r.g.hp||P.maxhp,1,P.maxhp);if(r.u){g.us.q.lv=clamp(r.u[0]|0,1,5);g.us.e.lv=clamp(r.u[1]|0,1,5)}g.banish=new Set(r.b||[]);g.eliteT=(r.el||[]).filter(x=>x>r.g.t);if(r.md&&r.md.length===g.mis.length)g.misDone=r.md;g.dlog=r.dl||{};g.mst=[0,1,2].map(b=>mast(r.hk,b));g._bh=r.bh;g.inv=3;hudSlots();misHud();msg('이어서 싸운다',1.8);
+  if(g.bossDone&&!g.st.endless)g.dq.push({t:1.5,f:()=>{if(!G.over)endRun(true)}});else if(g.pendLv>0)levelUp()}})}
+{const s0=startRun0;startRun0=function(s,h,o){if(!(o&&o.resume))runClr();s0(s,h,o);G._acc=accCur().id}}
+{const e0=endRun;endRun=function(c){if(G&&!G.over&&!G.tut)runClr();e0(c)}}
+{const b0=spawnBoss;spawnBoss=function(m){b0(m);if(G._bh&&G.boss){G.boss.hp=G.boss.mhp*clamp(G._bh,.02,1);G._bh=0}}}
+setInterval(runSave,2000);addEventListener('pagehide',runSave);addEventListener('beforeunload',runSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)runSave()});
+// 타이틀에 「이어하기」
+function runUi(){let b=$('tCont');const r=(!G||G.over)&&runRead();if(!r){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='tCont';b.className='red';$('tStart').parentNode.insertBefore(b,$('tStart'));b.onclick=()=>{sfx('click');runResume()}}const s=ST.find(x=>x.id===r.st);b.innerHTML=`이어하기 <small>${HU[r.hk].n} · ${s.endless?'끝없는 밤':(s.act||1)+'막'} · ${fmt(r.g.t)}</small>`}
+{const w0=show;show=function(i,o){w0(i,o);if(i==='title')runUi()};const a0=accUi;accUi=function(){a0();runUi()}}
 
 /* ================= 저장 ================= */
 let META;
@@ -2969,7 +2986,7 @@ function paneOpt(){const code=enc(META),d=new Date(),fn=`yahwa_save_${d.getFullY
  $('oDl').onclick=async()=>{if(!DLS){const u=URL.createObjectURL(new Blob([code],{type:'text/plain'})),l=document.createElement('a');l.href=u;l.download=fn;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('저장 완료');return}try{await DLS.save({filename:fn,data:code});toast('저장 완료')}catch(e){toast('취소')}};
  $('oFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>$('oIn').value=r.result;r.readAsText(f)};
  $('oLoad').onclick=()=>{try{const m=dec($('oIn').value);if(m.v!==1)throw 0;META=Object.assign(freshM(),m);saveM();toast('불러오기 완료');hubTab('opt')}catch(e){toast('잘못된 코드')}};
- $('oReset').onclick=()=>modal('저장 지우기','모든 진행이 사라집니다. 되돌릴 수 없어요.',[['지우기',()=>{META=freshM();saveM();closeM();hubTab('go')},'red'],['취소',closeM]])}
+ $('oReset').onclick=()=>modal('저장 지우기','모든 진행이 사라집니다. 되돌릴 수 없어요.',[['지우기',()=>{META=freshM();runClr();saveM();closeM();hubTab('go')},'red'],['취소',closeM]])}
 document.querySelectorAll('#hub [data-h]').forEach(b=>b.onclick=()=>{sfx('click');hubTab(b.dataset.h)});
 $('hBack').onclick=()=>{sfx('click');hubTab('lobby')};$('hExit').onclick=()=>{sfx('click');show('title');bgm('title')};
 $('bQuit').onclick=()=>{if(!G||G.over)return;if(!G.paused){G.paused=true}modal('나가기','<p style="font-size:18px;margin:4px 0">전투를 끝내고 본부로?</p>',[['나가기',()=>{closeM();endRun(false)},'red'],['계속',()=>{closeM();G.paused=false;G.last=performance.now()}]])};
