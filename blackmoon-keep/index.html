@@ -901,7 +901,7 @@ function say(t, ms = 2200) { const m = $('#msg'); m.textContent = t; m.style.opa
 function addFx(key, x, y, o = {}) { const s = SPR[key]; if (!s) return null; const f = { key, x, y, t: 0, rot: o.rot || 0, flip: !!o.flip, sc: o.sc || 1, alpha: o.alpha ?? 1, ground: !!o.ground, life: o.life ?? (s.loop ? 1 : s.n / s.fps), follow: o.follow || null, dx: o.dx || 0, dy: o.dy || 0, add: !!o.add, sort: !!o.sort }; W.fxs.push(f); return f; }
 function addText(x, y, txt, col = '#fff', big = false) { W.texts.push({ x: x + R.f(-6, 6), y, txt, col, big, t: 0, vy: -38 }); }
 function later(t, fn) { W.timers.push({ t, fn }); }
-function shake(a) { W.shake = Math.max(W.shake, a); }
+function shake(a) { const k = (typeof SAVE !== 'undefined' && SAVE && SAVE.settings && SAVE.settings.shake !== undefined) ? SAVE.settings.shake : 1; W.shake = Math.max(W.shake, a * k); }
 
 // ---------- 전투 계산 ----------
 function rollHit(mult) { let d = ST.atk * mult * R.f(0.9, 1.1); const crit = R.chance(ST.crit / 100); if (crit) d *= ST.critD / 100; return { d, crit }; }
@@ -2451,6 +2451,7 @@ cv.addEventListener('pointerdown', (e) => {
         <div class="krow rg"><span>음악 볼륨</span><input type="range" id="se-vb" min="0" max="100" value="${pc('vbgm')}"><b id="se-vbn">${pc('vbgm')}</b></div>
         <div class="krow rg"><span>☀️ 화면 밝기</span><input type="range" id="se-br" min="0" max="100" value="${s.bright | 0}"><b id="se-brn">${s.bright | 0}</b></div>
         <div class="krow"><span>✨ 고화질 필터 <small class="dim">(도트 스무딩·빛 번짐·색감)</small></span><button id="se-hq">${s.hq === false ? '꺼짐' : '켜짐'}</button></div>
+        <div class="krow"><span>📳 화면 흔들림 <small class="dim">(타격·폭발 연출, 멀미가 나면 줄이세요)</small></span><button id="se-shk">${s.shake === 0 ? '꺼짐' : s.shake === 0.5 ? '약하게' : '보통'}</button></div>
         <div class="krow"><span>🖼 일러스트 연출 <small class="dim">(영웅 초상·구역 화면·스킬 빛 효과)</small></span><button id="se-ai">${s.aiart === false ? '꺼짐' : '켜짐'}</button></div>
         <div class="krow"><span>🔊 효과음</span><button id="se-snd">${Snd.mute ? '꺼짐' : '켜짐'}</button></div>
         <div class="krow rg"><span>효과음 볼륨</span><input type="range" id="se-vs" min="0" max="100" value="${pc('vsfx')}"><b id="se-vsn">${pc('vsfx')}</b></div>
@@ -2464,6 +2465,7 @@ cv.addEventListener('pointerdown', (e) => {
         $('#se-x', b).onclick = fin; $('#se-bgm', b).onclick = () => { s.bgm = s.bgm === false; save(); Music.sync(); draw(); };
         $('#se-snd', b).onclick = () => { Snd.mute = !Snd.mute; s.mute = Snd.mute; save(); Music.sync(); draw(); }; $('#se-zoom', b).oninput = (e) => { s.zoomPct = +e.target.value; $('#se-zn', b).textContent = s.zoomPct; save(); resize(); }; $('#se-zr', b).onclick = () => { s.zoomPct = 100; $('#se-zoom', b).value = '100'; $('#se-zn', b).textContent = 100; save(); resize(); };
         $('#se-br', b).oninput = (e) => { s.bright = +e.target.value; $('#se-brn', b).textContent = e.target.value; save(); window.applyBright(); };
+        $('#se-shk', b).onclick = () => { s.shake = s.shake === 0 ? 1 : s.shake === 0.5 ? 0 : 0.5; save(); $('#se-shk', b).textContent = s.shake === 0 ? '꺼짐' : s.shake === 0.5 ? '약하게' : '보통'; };
         $('#se-ai', b).onclick = () => { s.aiart = s.aiart === false; save(); $('#se-ai', b).textContent = s.aiart === false ? '꺼짐' : '켜짐'; toast('일러스트 연출 ' + (s.aiart === false ? '꺼짐 (타이틀은 다음 접속부터 적용)' : '켜짐')); };
         $('#se-hq', b).onclick = () => { if (window.HQ) HQ.toggle(s.hq === false); $('#se-hq', b).textContent = s.hq === false ? '꺼짐' : '켜짐'; };
         $('#se-vb', b).oninput = (e) => { s.vbgm = +e.target.value / 100; $('#se-vbn', b).textContent = e.target.value; save(); };
@@ -10550,18 +10552,19 @@ const AIMON = {
   }
   // 공격 진행도(0~1) → 몸 동작 계수
   function atkPose(k, str) {
-    str = str || 1; let lean, bx, bsx = 1, bsy = 1;
-    if (k < 0.3) { const u = ease(k / 0.3); lean = lerp(0, -0.2 * str, u); bx = lerp(0, -3.5 * str, u); bsy = 1 - 0.05 * u; }
-    else if (k < 0.55) { const u = ease((k - 0.3) / 0.25); lean = lerp(-0.2 * str, 0.42 * str, u); bx = lerp(-3.5 * str, 10 * str, u); bsx = 1 + 0.1 * u; bsy = 0.95 + 0.07 * u; }
-    else { const u = ease((k - 0.55) / 0.45); lean = lerp(0.42 * str, 0, u); bx = lerp(10 * str, 0, u); bsx = lerp(1.1, 1, u); bsy = lerp(1.02, 1, u); }
-    return { lean, bx, bsx, bsy };
+    str = str || 1; let lean, bx, by = 0, bsx = 1, bsy = 1;
+    if (k < 0.28) { const u = ease(k / 0.28); lean = lerp(0, -0.24 * str, u); bx = lerp(0, -4.5 * str, u); bsy = 1 - 0.07 * u; bsx = 1 + 0.03 * u; by = 0.8 * u; }       // 웅크려 힘 모으기
+    else if (k < 0.5) { const u = 1 - Math.pow(1 - (k - 0.28) / 0.22, 3); lean = lerp(-0.24 * str, 0.46 * str, u); bx = lerp(-4.5 * str, 12 * str, u); bsx = lerp(1.03, 1.12, u); bsy = lerp(0.93, 1.06, u); by = lerp(0.8, -1.8, u); }  // 폭발적으로 내딛기
+    else if (k < 0.62) { const u = (k - 0.5) / 0.12; lean = 0.46 * str + Math.sin(u * 9) * 0.015; bx = 12 * str - u * 1.2; bsx = 1.12 - u * 0.02; bsy = 1.06; by = -1.8 + u * 1.2; }   // 타격 순간 정지
+    else { const u = (k - 0.62) / 0.38, d = Math.exp(-4 * u) * Math.cos(u * 9); lean = 0.44 * str * d; bx = 10.8 * str * d; bsx = 1 + 0.1 * d; bsy = 1 + 0.05 * d; by = -0.6 * d; }  // 흔들리며 제자리로
+    return { lean, bx, by, bsx, bsy };
   }
   function aiFig(c, cls, x, y, o, st, shift, hh, kk0) {
     const k = kk0 || AIHERO.key(cls, st.g), t = tex(k, shift || 0, 300); if (!t) return false;
     const h = (hh || 46) * UK, w = h * t.width / t.height, at = st.at || 0, fl = o.flip ? -1 : 1, robe = cls === 'mage' || cls === 'summoner';
     const p = { mode: st.rd ? 'rider' : 'bi', amp: 0, ph: 0, lean: 0, bx: 0, by: 0, bsx: 1, bsy: 1 }; let fx = null, oy = 0;
     if (st.atk >= 0) { const a = atkPose(st.atk, 1); Object.assign(p, a); p.bx *= fl; p.amp = 0; p.lean *= fl; fx = st.atk; }
-    else if (st.mv) { const ph = at * 10; p.ph = ph; p.amp = robe ? 0.65 : 1; p.by = -Math.abs(Math.sin(ph)) * 1.8; p.lean = fl * (0.05 + Math.sin(ph) * 0.025); }
+    else if (st.mv) { const ph = at * 10; p.ph = ph; p.amp = robe ? 0.65 : 1; p.by = -Math.abs(Math.sin(ph)) * 2.1; p.lean = fl * (0.06 + Math.sin(ph) * 0.03); p.bx = Math.sin(ph) * 0.9 * fl; p.bsy = 1 + Math.abs(Math.cos(ph)) * 0.018; }
     else { oy = Math.sin(at * 2) * 0.5; p.bsy = 1 + Math.sin(at * 2) * 0.012; }
     if (st.fl) { p.bx = (p.bx || 0) - fl * 1.5; p.bsx = (p.bsx || 1) * 0.95; }
     if (!o.add && !(o.alpha < 1)) { c.save(); c.fillStyle = 'rgba(0,0,0,.38)'; c.beginPath(); c.ellipse(x, y - 0.5, w * 0.3, 2.6, 0, 0, 6.2832); c.fill(); c.restore(); }
@@ -10811,6 +10814,88 @@ const AIMON = {
         g.lineWidth = 2; g.strokeStyle = 'rgba(0,0,0,.8)'; g.strokeRect(ox + 1, oy + 1, ww * s - 2, wh * s - 2); g.lineWidth = 1.5; g.strokeStyle = BC[bio]; g.strokeRect(ox + 0.5, oy + 0.5, ww * s - 1, wh * s - 1); g.lineWidth = 1;
         return true;
       }
+    };
+  }
+
+  // ---------- 필드 동료 : 펫 · 소환수 · 도깨비불 — 그림 + 걷기·공격 모션 ----------
+  {
+    const MA = { skel: ['en_skeleton', 0, 'bi', 30], zomb: ['en_zombie', 0, 'bi', 30], wolf: ['x_snowwolf', 200, 'quad', 24], wisp: ['c_wisp', 0, 'fly', 22], golem: ['x_golem', 0, 'bi', 46], drake: ['m_dragon', 0, 'fly', 46], lich: ['m_reaper', 0, 'fly', 40] };
+    // 한 개체를 그린다. a: {mv, at, ak(공격 진행 0~1, 없으면 -1), fl, mode:'bi'|'quad'|'fly', al}
+    function allyArt(key, shift, x, y, H, a) {
+      const t = tex(key, shift || 0, 220); if (!t) return false;
+      const h = H * 1.08, w = h * t.width / t.height, at = a.at || 0, ak = a.ak, fl = a.fl < 0 ? -1 : 1, mv = !!a.mv, ctx2 = ctx;
+      let dy = 0, rot = 0, sy = 1, sx = 1;
+      ctx2.save(); ctx2.fillStyle = 'rgba(0,0,0,.38)'; ctx2.beginPath(); ctx2.ellipse(x, y + 1, w * 0.3, 2.6, 0, 0, 6.2832); ctx2.fill(); ctx2.restore();
+      ctx2.save(); if (a.al !== undefined && a.al !== 1) ctx2.globalAlpha = a.al;
+      ctx2.imageSmoothingEnabled = true; ctx2.imageSmoothingQuality = 'high';
+      if (a.mode === 'fly') {
+        dy = -(a.lift || 8) + Math.sin(at * 3.4) * 2; rot = (mv ? 0.1 : 0.03) * fl + Math.sin(at * 2.1) * 0.04; sy = 1 + Math.sin(at * 6.8) * 0.03;
+        if (ak >= 0) { const q = atkPose(ak, 0.7); rot += q.lean * 0.6 * fl; dy += q.by; sx = q.bsx; sy *= q.bsy; }
+        ctx2.translate(x + (ak >= 0 ? atkPose(ak, 0.7).bx * fl * 0.5 : 0), y + dy); ctx2.rotate(rot); ctx2.scale(fl * sx, sy); ctx2.drawImage(t, -w / 2, -h, w, h);
+      } else {
+        ctx2.translate(x, y); ctx2.scale(fl, 1);
+        const q = { mode: a.mode, ph: at * 7.5, amp: mv ? 1 : 0, lean: 0, bx: 0, by: mv ? -Math.abs(Math.sin(at * 7.5)) * 1.3 : 0, bsx: 1, bsy: 1 };
+        if (mv) { q.lean = 0.04 + Math.sin(at * 7.5) * 0.03; } else q.bsy = 1 + Math.sin(at * 2.2) * 0.014;
+        if (ak >= 0) { Object.assign(q, atkPose(ak, 0.9)); q.amp = 0; }
+        figDraw(ctx2, t, w, h, { ...q, cut: a.mode === 'quad' ? 0.6 : 0.56 });
+        if (ak >= 0 && a.fx) slashFx(ctx2, ak, h, a.fx, 'claw', w * 0.12);
+      }
+      ctx2.restore(); ctx2.imageSmoothingEnabled = false; return true;
+    }
+    window.AIALLY = { art: allyArt };
+    // (1) 동행 펫 : 기존 픽셀 그림 자리를 그림으로 대체
+    const _dsA = drawSpr;
+    drawSpr = function (c, s, fi, x, y, o) {
+      try {
+        if (on() && typeof W !== 'undefined' && W && W.comp && x === W.comp.x && c === ctx) {
+          const cp = W.comp, pet = (SAVE.pets || []).find((q) => q.id === cp.pid), d = pet && EN[pet.sp];
+          if (d && s === SPR[d.spr]) {
+            const pk = pick({ t: pet.sp });
+            if (pk) {
+              if (cp._la === undefined) { cp._la = cp.atk; cp._at = 0; }
+              if (cp.atk > cp._la + 0.12) cp._at = W.t; cp._la = cp.atk;
+              const ak = W.t - (cp._at || -9) < 0.4 ? (W.t - cp._at) / 0.4 : -1;
+              const fly = d.fly || /^(c_bat|c_ghost|c_eye|c_wisp|c_skull|m_reaper|m_banshee|m_garg|m_imp|m_eyelord|m_frost|m_storm)$/.test(pk.k);
+              const quad = !d.hum && /spider|scorpion|wolf|hound|rat|snake|lizard|chimera|boar|beast|turtle|scarab|worm/.test(pk.k + pet.sp);
+              const slimy = /slime|mushroom|cactus|mimic|lucky/.test(pet.sp) || /^c_slime/.test(pk.k);
+              const H = (22 + pet.lv * 0.12) * (o && o.sc ? Math.max(0.8, o.sc / 0.6) : 1);
+              if (slimy) { const t = tex(pk.k, pk.sh, 200); if (t) { const h = H * 1.08, w = h * t.width / t.height, q = Math.sin(cp.t * 7) * (cp.moving ? 1 : 0.35); c.save(); c.translate(x, y); c.scale((o && o.flip ? -1 : 1) * (1 + q * 0.09), 1 - q * 0.1); c.imageSmoothingQuality = 'high'; c.drawImage(t, -w / 2, -h - Math.max(0, q) * 2, w, h); c.restore(); return; } }
+              else if (allyArt(pk.k, pk.sh, x, y, H, { mv: cp.moving, at: cp.t, ak, fl: o && o.flip ? -1 : 1, mode: fly ? 'fly' : quad ? 'quad' : 'bi', lift: d.fly ? 8 : 5, fx: '255,230,160' })) return;
+            }
+          }
+        }
+      } catch (e) {}
+      return _dsA.apply(this, arguments);
+    };
+    // (2) 소환수(해골·늑대·골렘·와이번·리치…) 그림 + 도깨비불 정령
+    const _dpA = drawPlayer;
+    drawPlayer = function () {
+      const mn = typeof W !== 'undefined' && W && W.minions, ok = on() && typeof RUN !== 'undefined' && RUN && mn && mn.length;
+      if (!ok) { _dpA.apply(this, arguments); return; }
+      W.minions = []; try { _dpA.apply(this, arguments); } finally { W.minions = mn; }
+      for (const m of mn) {
+        const kk = m.kind === 'skel' && m.ic === '🧟' ? 'zomb' : m.kind, d = MA[kk]; if (!d) continue;
+        if (m._ly === undefined) { m._lx = m.x; m._ly = m.y; m._lcd = m.cd; m._wt = W.t; m._mvT = 0; }
+        const mvd = Math.hypot(m.x - m._lx, m.y - m._ly); if (mvd > 0.25) m._mvT = W.t; m._lx = m.x; m._ly = m.y;
+        if (m.cd > m._lcd + 0.1) m._atT = W.t; m._lcd = m.cd;
+        const ak = W.t - (m._atT === undefined ? -9 : m._atT) < 0.4 ? (W.t - m._atT) / 0.4 : -1, fade = m.dur - m.t < 3 ? 0.55 + 0.45 * Math.sin(W.t * 14) : 1;
+        const spawn = Math.min(1, m.t / 0.35);
+        ctx.save(); ctx.strokeStyle = 'rgba(122,255,208,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(m.x, m.y + 1, 10 + 4 * (1 - spawn), 3.6, 0, 0, 7); ctx.stroke(); ctx.restore();
+        allyArt(d[0], d[1], m.x, m.y, d[3] * (0.7 + 0.3 * spawn), { mv: W.t - m._mvT < 0.12, at: m.t + (m.ph || 0), ak, fl: m.face < 0 ? -1 : 1, mode: d[2], al: (kk === 'wolf' ? 0.82 : 1) * fade, lift: kk === 'drake' ? 14 : 8, fx: m.melee ? '230,240,255' : '' });
+      }
+    };
+    // 도깨비불(마법사 소환 정령 등) : 속도·박동을 살린 그림
+    const _dsB = drawSpr;
+    drawSpr = function (c, s, fi, x, y, o) {
+      if (on() && typeof W !== 'undefined' && W && W.pets && W.pets.length && c === ctx) {
+        for (const p of W.pets) if (Math.abs(p.x - x) < 0.01 && Math.abs(p.y + 10 - y) < 3.1) {
+          const t = tex('c_wisp', ((p.pcol || 0) + 180) % 360, 160); if (!t) break;
+          const h = 22 + Math.sin(W.t * 6 + p.ph) * 1.4, w = h * t.width / t.height;
+          c.save(); c.globalAlpha = 0.95; c.imageSmoothingQuality = 'high'; c.translate(x, y - 6); c.rotate(Math.sin(W.t * 3 + p.ph) * 0.12); c.drawImage(t, -w / 2, -h, w, h);
+          c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.25; c.drawImage(t, -w * 0.6, -h * 1.1, w * 1.2, h * 1.2); c.restore(); return;
+        }
+      }
+      return _dsB.apply(this, arguments);
     };
   }
 })();
