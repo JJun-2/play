@@ -1323,7 +1323,7 @@ function render() {
   for (const f of W.fxs) if (f.ground) drawFx(f);
   // y 정렬 개체
   const list = [];
-  for (const b of W.obst) if (onScreen(b.x, b.y, 60)) list.push({ y: b.y, f: () => { if (b.wpo && window.AIOB && AIOB.wp && AIOB.wp(ctx, b)) return; if (b.gen && window.AIOB && AIOB.draw(ctx, b)) return; ctx.drawImage(b.spr, Math.round(b.x - 18), Math.round(b.y - 40)); } });
+  for (const b of W.obst) if (onScreen(b.x, b.y, 60)) list.push({ y: b.y, f: () => { if (b.cnpc && window.AICAMP && AICAMP(ctx, b)) return; if (b.wpo && window.AIOB && AIOB.wp && AIOB.wp(ctx, b)) return; if (b.gen && window.AIOB && AIOB.draw(ctx, b)) return; ctx.drawImage(b.spr, Math.round(b.x - 18), Math.round(b.y - 40)); } });
   for (const e of W.enemies) if (onScreen(e.x, e.y, 90)) list.push({ y: e.y, f: () => drawEnemy(e) });
   for (const p of W.pets) { const k = tinted('c_wisp', p.pcol), S = SPR[k]; if (S) list.push({ y: p.y + 20, f: () => { drawSpr(ctx, S, frameIdx(S, W.t), p.x, p.y + 10 + Math.sin(W.t * 4 + p.ph) * 2, { sc: 0.45, alpha: 0.95 }); } }); }
   list.push({ y: P.y, f: drawPlayer }); list.sort((a, b) => a.y - b.y); for (const o of list) o.f();
@@ -3389,7 +3389,7 @@ setInterval(() => window.applyBright(), 1500);
   const _es = enterStage; enterStage = function () {
     _es(); W.camp = null; if (!RUN || RUN.dg || !W.si || W.si.st !== 1 || W.si.boss) return; const h = camp(((W.si.act - 1) % 5) + 1); if (!h) return;
     const x = 280, y = Math.round(W.h / 2 - 60), k = NS.key(h), s = SPR[k], c = document.createElement('canvas'); c.width = 36; c.height = 56; const g = c.getContext('2d'); g.drawImage(s.img, 0, 0, 32, 48, 2, 3, 32, 48);
-    W.obst = W.obst.filter((o) => Math.hypot(o.x - x, o.y - y) > 110); W.obst.push({ x, y: y - 10, r: 9, spr: c });
+    W.obst = W.obst.filter((o) => Math.hypot(o.x - x, o.y - y) > 110); W.obst.push({ x, y: y - 10, r: 9, spr: c, cnpc: h });
     const f = document.createElement('canvas'); f.width = 36; f.height = 44; const q = f.getContext('2d'); q.translate(18, 40); q.fillStyle = '#0006'; q.beginPath(); q.ellipse(0, 0, 12, 4, 0, 0, 7); q.fill(); q.fillStyle = '#5a3a1a'; q.fillRect(-9, -4, 18, 3); q.fillStyle = '#ff8a20'; q.fillRect(-4, -14, 8, 10); q.fillStyle = '#ffd040'; q.fillRect(-2, -11, 4, 7); q.fillStyle = '#fff0a0'; q.fillRect(-1, -8, 2, 3); W.obst.push({ x: x + 34, y: y + 6, r: 7, spr: f });
     W.camp = { x, y, h }; setTimeout(() => { if (W && W.camp) say(`야영지 — ${h.n}이(가) 기다리고 있어요 (${KB.label('talk')}키로 대화)`, 3200); }, 800);
   };
@@ -7858,7 +7858,7 @@ setInterval(() => window.applyBright(), 1500);
   // 2) 마나
   const maxMp = (h) => Math.round((50 + h.level * 2.2 + (h.st ? (h.st.i | 0) * 1.2 : 0)) * (h.cls === 'mage' ? 1.35 : 1));
   const _cs = compileStats; compileStats = function (hero, mods) { const o = _cs(hero, mods); if (o && hero) { o.maxmp = maxMp(hero); o.mpRegen = 0.8 + o.maxmp * 0.006; } return o; };
-  const costOf = (id) => (window.mpCostFn ? window.mpCostFn(id) : Math.max(6, Math.round(5 + cdOf(id) * 1.6)));
+  const costOf = (id) => Math.max(2, Math.round((window.mpCostFn ? window.mpCostFn(id) : Math.max(6, Math.round(5 + cdOf(id) * 1.6))) * 0.5)); // 마나 소모 절반
   window.mpCost = costOf;
   const _sr = startRun; startRun = function (...a) { _sr(...a); const p = POT(); RUN.potions = (RUN.potions | 0) + Math.min(50, p.hp | 0); RUN.mpots = Math.min(50, p.mp | 0); p.hp = 0; p.mp = 0; P.mp = ST.maxmp || 60; RUN.hpBase = 3; save(); };
   const _er = endRun; endRun = function (why) { if (MODE === 'run' && RUN) { const p = POT(); p.hp = Math.max(0, (RUN.potions | 0) - 3); p.mp = Math.max(0, RUN.mpots | 0); } return _er(why); };
@@ -10496,7 +10496,7 @@ const AIMON = {
       const q = { mode: quad ? 'quad' : 'bi', ph: at * 7.5, amp: mv ? (big ? 0.8 : 1) : 0, lean: 0, bx: 0, by: mv ? -Math.abs(Math.sin(at * 7.5)) * (d.hum ? 1.6 : 1.3) : 0, bsx: 1, bsy: 1 };
       if (mv) q.lean = Math.sin(at * 7.5) * 0.03; if (!mv && ak < 0) q.bsy = 1 + Math.sin(at * 2.2) * 0.012;
       if (ak >= 0) { Object.assign(q, atkPose(ak, d.boss ? 1.1 : 0.9)); q.amp = 0; }
-      figDraw(c, t, w, h, { ...q, cut: quad ? 0.6 : 0.56, mode: q.mode }); c.translate(0, 0);
+      figDraw(c, t, w, h, { ...q, cut: quad ? 0.6 : 0.56, mode: q.mode, k: ak, str: d.boss ? 1.1 : 0.9, t0: at }); c.translate(0, 0);
       if (ak >= 0 && !o.alpha) slashFx(c, ak, h, d.hum ? '230,230,240' : '255,90,70', d.hum ? 'arc' : 'claw', w * 0.12);
     } else c.drawImage(t, -w / 2, -h + 2, w, h);
     c.restore(); c.imageSmoothingEnabled = false;
@@ -10519,7 +10519,7 @@ const AIMON = {
   // c: 발 위치(0,0)가 기준인 좌표계, 오른쪽이 앞. p.mode: 'bi'(두 다리) | 'quad'(네 다리) | 'rider'(상반신만) | 'none'
   function figDraw(c, t, w, h, p) {
     const tw = t.width, th = t.height, cut = p.cut || (p.mode === 'rider' ? 0.62 : 0.56), mode = p.mode || 'bi';
-    const still = !p.amp && !p.lean && !p.bx && !p.by && (p.bsx || 1) === 1 && (p.bsy || 1) === 1;
+    const still = !p.amp && !p.lean && !p.bx && !p.by && (p.bsx || 1) === 1 && (p.bsy || 1) === 1 && p.t0 === undefined && !(p.k >= 0);
     if (mode === 'none' || still) { c.drawImage(t, -w / 2, -h + 1, w, h); return; }
     const N = 8, ph = p.ph || 0;
     if (mode === 'bi' || mode === 'quad') {
@@ -10537,7 +10537,16 @@ const AIMON = {
     const hipY = -h + 1 + h * (cut - 0.03);
     c.save(); c.translate(p.bx || 0, p.by || 0); c.translate(0, mode === 'rider' ? 0 : hipY); if (p.lean) c.rotate(p.lean); c.scale(p.bsx || 1, p.bsy || 1);
     const bh = mode === 'rider' ? h * cut : h * cut;
-    c.drawImage(t, 0, 0, tw, th * cut, -w / 2, mode === 'rider' ? -h + 1 : -h + 1 - hipY, w, bh);
+    // 상체를 가로 띠로 나눠 머리·어깨가 몸통보다 늦게 따라오게 한다(허리 비틀림·숨쉬기·타격 여운)
+    { const NS = 12, y0 = mode === 'rider' ? -h + 1 : -h + 1 - hipY, sh2 = th * cut / NS, dh = bh / NS, atk = p.k !== undefined && p.k >= 0, sph = p.ph || 0, mvv = !!p.amp;
+      const q0 = atk ? atkPose(p.k, p.str || 1) : null;
+      for (let j = 0; j < NS; j++) {
+        const u = 1 - (j + 0.5) / NS; let dx = 0, dy = 0;
+        if (atk) { const q = atkPose(Math.max(0, Math.min(1, p.k - 0.11 * u)), p.str || 1); dx = (q.bx - q0.bx) * u * 0.7 - (q.lean - q0.lean) * u * u * bh * 0.55; dy = (q.by - q0.by) * u * 0.6; }
+        else if (mvv) { dx = Math.sin(sph + 0.9) * 1.5 * u * u + Math.sin(sph * 2) * 0.35 * u; dy = Math.sin(sph * 2 - 0.6) * 0.9 * u * u; }
+        else { const bt = Math.sin((p.t0 || 0) * 2); dx = Math.sin((p.t0 || 0) * 1.3) * 0.5 * u * u; dy = bt * 0.5 * u * u; }
+        c.drawImage(t, 0, j * sh2, tw, sh2 + 0.6, -w / 2 + dx, y0 + j * dh + dy, w, dh + 0.7);
+      } }
     c.restore();
   }
   // 휘두르는 궤적(공격 모션)
@@ -10563,9 +10572,9 @@ const AIMON = {
     const k = kk0 || AIHERO.key(cls, st.g), t = tex(k, shift || 0, 300); if (!t) return false;
     const h = (hh || 46) * UK, w = h * t.width / t.height, at = st.at || 0, fl = o.flip ? -1 : 1, robe = cls === 'mage' || cls === 'summoner';
     const p = { mode: st.rd ? 'rider' : 'bi', amp: 0, ph: 0, lean: 0, bx: 0, by: 0, bsx: 1, bsy: 1 }; let fx = null, oy = 0;
-    if (st.atk >= 0) { const a = atkPose(st.atk, 1); Object.assign(p, a); p.bx *= fl; p.amp = 0; p.lean *= fl; fx = st.atk; }
+    if (st.atk >= 0) { const a = atkPose(st.atk, 1); Object.assign(p, a); p.bx *= fl; p.amp = 0; p.lean *= fl; fx = st.atk; p.k = st.atk; p.str = 1; }
     else if (st.mv) { const ph = at * 10; p.ph = ph; p.amp = robe ? 0.65 : 1; p.by = -Math.abs(Math.sin(ph)) * 2.1; p.lean = fl * (0.06 + Math.sin(ph) * 0.03); p.bx = Math.sin(ph) * 0.9 * fl; p.bsy = 1 + Math.abs(Math.cos(ph)) * 0.018; }
-    else { oy = Math.sin(at * 2) * 0.5; p.bsy = 1 + Math.sin(at * 2) * 0.012; }
+    else { oy = Math.sin(at * 2) * 0.5; p.bsy = 1 + Math.sin(at * 2) * 0.012; p.t0 = at; }
     if (st.fl) { p.bx = (p.bx || 0) - fl * 1.5; p.bsx = (p.bsx || 1) * 0.95; }
     if (!o.add && !(o.alpha < 1)) { c.save(); c.fillStyle = 'rgba(0,0,0,.38)'; c.beginPath(); c.ellipse(x, y - 0.5, w * 0.3, 2.6, 0, 0, 6.2832); c.fill(); c.restore(); }
     c.save(); c.translate(x, y + oy); c.scale(fl, 1); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
@@ -10837,7 +10846,7 @@ const AIMON = {
         const q = { mode: a.mode, ph: at * 7.5, amp: mv ? 1 : 0, lean: 0, bx: 0, by: mv ? -Math.abs(Math.sin(at * 7.5)) * 1.3 : 0, bsx: 1, bsy: 1 };
         if (mv) { q.lean = 0.04 + Math.sin(at * 7.5) * 0.03; } else q.bsy = 1 + Math.sin(at * 2.2) * 0.014;
         if (ak >= 0) { Object.assign(q, atkPose(ak, 0.9)); q.amp = 0; }
-        figDraw(ctx2, t, w, h, { ...q, cut: a.mode === 'quad' ? 0.6 : 0.56 });
+        figDraw(ctx2, t, w, h, { ...q, cut: a.mode === 'quad' ? 0.6 : 0.56, k: ak, str: 0.9, t0: at });
         if (ak >= 0 && a.fx) slashFx(ctx2, ak, h, a.fx, 'claw', w * 0.12);
       }
       ctx2.restore(); ctx2.imageSmoothingEnabled = false; return true;
@@ -10883,6 +10892,13 @@ const AIMON = {
         ctx.save(); ctx.strokeStyle = 'rgba(122,255,208,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(m.x, m.y + 1, 10 + 4 * (1 - spawn), 3.6, 0, 0, 7); ctx.stroke(); ctx.restore();
         allyArt(d[0], d[1], m.x, m.y, d[3] * (0.7 + 0.3 * spawn), { mv: W.t - m._mvT < 0.12, at: m.t + (m.ph || 0), ak, fl: m.face < 0 ? -1 : 1, mode: d[2], al: (kk === 'wolf' ? 0.82 : 1) * fade, lift: kk === 'drake' ? 14 : 8, fx: m.melee ? '230,240,255' : '' });
       }
+    };
+
+    // (3) 야영지 NPC(히로인) : 모닥불 곁에서 숨 쉬며 영웅 쪽을 바라봄
+    window.AICAMP = function (c, b) {
+      if (!on() || !b.cnpc) return false; const CM = { mina: ['hero_ranger_f', 0], sara: ['hero_rogue_f', 25], elena: ['hr_serena_f', 70], freya: ['hero_mage_f', 170], ignia: ['hero_warrior_f', 330] }, cm = CM[b.cnpc.id]; if (!cm || !IOK(cm[0])) return false; const key = cm[0], sh0 = cm[1];
+      const near = Math.hypot(P.x - b.x, P.y - b.y) < 140, fl = P.x < b.x ? -1 : 1;
+      return allyArt(key, sh0, b.x, b.y + 11, 46, { mv: false, at: W.t + b.x * 0.01 + (near ? 0.6 : 0), ak: -1, fl: near ? fl : 1, mode: 'bi' });
     };
     // 도깨비불(마법사 소환 정령 등) : 속도·박동을 살린 그림
     const _dsB = drawSpr;
