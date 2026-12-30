@@ -157,7 +157,7 @@ function frame(ts) { requestAnimationFrame(frame); const dt = Math.min(.1, (ts -
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#152231'; c.fillRect(0, 0, W, H);
   if (S.v2 == null || S.v2 >= v.pl.length + 2) S.v2 = foeView();
   for (let i = two() ? 1 : 0; i >= 0; i--) { use(i); c.save(); c.beginPath(); c.rect(PX, two() ? PY - (stack() ? 0 : AT) : 0, PW, two() ? (stack() ? VH : H) : H); c.clip(); pane(v, n, dt); c.restore(); }
-  if (two()) { c.fillStyle = '#d9b566'; stack() ? c.fillRect(0, AT + AH / 2 - 1, W, 2) : c.fillRect(W / 2 - 1, AT - 40, 2, AH + 40); } }
+  if (two()) { c.fillStyle = '#6f5a30'; stack() ? c.fillRect(0, AT + AH / 2 - 1, W, 2) : c.fillRect(W / 2 - 1, AT - 40, 2, AH + 40); } }
 function pane(v, n, dt) {
   follow(v, dt); const sp = v.s.sp || 1; if (S.shake > n && !RM.matches) { const k = (S.shake - n) / .16 * Z * .05; c.translate(Math.sin(n * 90) * k, Math.cos(n * 77) * k); }
   const f = IM.field; if (f.complete && f.naturalWidth) { const n0 = Z * 33.2, fw = Math.max(PW, n0), fh = Z * 8.4 / .366, fx = Math.min(PX, Math.max(PX + PW - fw, X(0) - fw * .108)), fy = Y(-.2) - fh * .329; c.drawImage(f, fx, fy, fw, fh); }
