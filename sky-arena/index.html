@@ -2897,7 +2897,7 @@
             { id: 'swamp', name: '독안개 늪지대', envTag: '🌿 진흙 늪 감속', gravity: 0.29, friction: 0.65, skyTop: '#064e3b', skyBot: '#34d399', groundTop: '#a3e635', groundMid: '#3f6212', groundBot: '#1a2e05', hazard: '#65a30d', shape: 'flat_bumpy' },
             { id: 'sky_island', name: '천공 부유섬', envTag: '☁️ 고공 강풍 지대', gravity: 0.26, friction: 1.0, skyTop: '#1d4ed8', skyBot: '#93c5fd', groundTop: '#fde68a', groundMid: '#d97706', groundBot: '#78350f', hazard: '#38bdf8', shape: 'islands' },
             { id: 'cyber_city', name: '네오 사이버시티', envTag: '⚡ 자기장 부스트', gravity: 0.28, friction: 1.25, skyTop: '#090d16', skyBot: '#4c1d95', groundTop: '#e879f9', groundMid: '#581c87', groundBot: '#1e1b4b', hazard: '#c026d3', shape: 'steps' },
-            { id: 'sakura', name: '벚꽃 신전 언덕', envTag: '🌸 온화한 순풍 지형', gravity: 0.27, friction: 1.0, skyTop: '#831843', skyBot: '#f9a8d4', groundTop: '#fbcfe8', groundMid: '#be185d', groundBot: '#4c0519', hazard: '#db2777', shape: 'bridge' },
+            { id: 'sakura', name: '벚꽃 신전 언덕', envTag: '🌸 온화한 순풍 지형', gravity: 0.27, friction: 1.0, skyTop: '#831843', skyBot: '#f9a8d4', groundTop: '#e9cfd6', groundMid: '#8f6470', groundBot: '#33202a', hazard: '#db2777', shape: 'bridge' },
             { id: 'abyss', name: '심해 산호 유적', envTag: '🌊 수중 부력 지형', gravity: 0.22, friction: 0.85, skyTop: '#042f2e', skyBot: '#0d9488', groundTop: '#5eead4', groundMid: '#115e59', groundBot: '#042f2e', hazard: '#14b8a6', shape: 'pillars' },
             { id: 'storm_gorge', name: '폭풍 협곡', envTag: '🌬️ 턴마다 바뀌는 돌풍 터널', gravity: 0.28, friction: 1.0, skyTop: '#111827', skyBot: '#64748b', groundTop: '#94a3b8', groundMid: '#475569', groundBot: '#1e293b', hazard: '#334155', shape: 'storm' },
             { id: 'portal_ruins', name: '차원 관문 유적', envTag: '🌀 포탈이 포탄을 순간이동', gravity: 0.28, friction: 1.0, skyTop: '#2e1065', skyBot: '#a78bfa', groundTop: '#c4b5fd', groundMid: '#6d28d9', groundBot: '#2e1065', hazard: '#7c3aed', shape: 'portal' },
@@ -3538,6 +3538,7 @@
         let POSE = null;
         function drawSprite(ctx, u, facing, t) {
             const B = spriteBox(u); if (!B) return false;
+            if (ctx === _mainCtx && B.S.tk !== selectedMapId) tintArt(B.S, u.id);
             const P = POSE || {}, mech = u.category === 'mech', drone = u.id === 'bomber' || u.id === 'mech_zero', k = B.w / B.S.w;
             const walk = P.walk || 0, ph = P.phase || 0, aim = P.aim || 0, rec = P.recoil || 0, hurt = P.hurt || 0, air = P.air || 0, hd = P.hd ?? -1, osc = P.osc || 0, kick = P.kick || 0;
             ctx.save(); ctx.scale(facing, 1); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
@@ -3567,7 +3568,7 @@
                 ctx.restore();
             };
             paint();
-            if (ctx === _mainCtx) { ctx.globalCompositeOperation = 'lighter'; const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.2; paint(); ctx.globalAlpha = a0; }
+            if (ctx === _mainCtx && !B.S.tk) { ctx.globalCompositeOperation = 'lighter'; const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.2; paint(); ctx.globalAlpha = a0; }
             ctx.restore(); return true;
         }
         function applySceneBgs() { if (!_sceneReady) return; Object.entries({ dawn: 'grassland', night: 'moon', storm: 'storm_gorge', sky: 'sky_island', swamp: 'swamp', castle: 'tiered_fort', ice: 'glacier', lava: 'volcano', cyber: 'cyber_city', ruins: 'ruins_floors', abyss: 'abyss', void: 'portal_ruins' }).forEach(([k, m]) => { if (BG_SRC[m]) BG_STYLE[k] = `linear-gradient(rgba(2,6,23,.15), rgba(2,6,23,.1) 50%, rgba(2,6,23,.75)), url(${BG_SRC[m]}) center/cover`; }); }
@@ -6909,8 +6910,9 @@
                 for (const [y, a] of [[-78, 1], [-40, .8]]) { g.fillStyle = '#070809'; g.beginPath(); g.moveTo(-4.5, y + 8); g.lineTo(-4.5, y - 3); g.arc(0, y - 3, 4.5, Math.PI, 0); g.lineTo(4.5, y + 8); g.closePath(); g.fill(); g.strokeStyle = 'rgba(210,196,160,.35)'; g.lineWidth = 1; g.stroke(); }
                 const m = g.createLinearGradient(0, -120, 0, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = m; g.fillRect(-22, -124, 44, 126); g.globalAlpha = .22; g.fillStyle = mo.groundTop; g.fillRect(-22, -14, 44, 16); g.globalAlpha = 1;
                 if (st < 2) { g.strokeStyle = '#050505'; g.lineWidth = 2; for (const L of [[[-18, -70], [-8, -62], [-10, -52], [2, -46], [0, -34], [12, -26], [18, -28]], [[2, -46], [12, -56], [18, -54]], [[-10, -52], [-18, -44]]]) { g.beginPath(); L.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.stroke(); } g.fillStyle = '#0a0a0a'; g.beginPath(); g.moveTo(8, -34); g.lineTo(19, -40); g.lineTo(19, -24); g.closePath(); g.fill(); }
-                g.restore(); path(); g.strokeStyle = '#0a0a0b'; g.lineWidth = 1.3; g.stroke(); g.strokeStyle = 'rgba(255,236,196,.4)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-18, -4); g.lineTo(-16, -30); g.lineTo(-15, -100); g.stroke();
+                g.restore(); path(); g.strokeStyle = 'rgba(24,21,17,.55)'; g.lineWidth = .7; g.stroke(); g.strokeStyle = 'rgba(255,236,196,.4)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-18, -4); g.lineTo(-16, -30); g.lineTo(-15, -100); g.stroke();
             }
+            g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; const am = ambOf(mo.id); g.globalAlpha = .5; g.globalCompositeOperation = 'multiply'; const cp = document.createElement('canvas'); cp.width = c.width; cp.height = c.height; cp.getContext('2d').drawImage(c, 0, 0); g.fillStyle = `rgb(${am})`; g.globalAlpha = 1; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(cp, 0, 0);
             return _propC[key] = c;
         }
         function drawProps(t) {
@@ -7020,6 +7022,16 @@
                 ctx.restore(); return true; });
         }
 
+        // ===== GPU 효과 층에 알려 줄 화면 상태 =====
+        const GFX_THEME = { grassland: 'mote', glacier: 'snow', ice_slide: 'snow', volcano: 'ember', lava_river: 'ember', moon: 'star', meteor_belt: 'star', desert: 'sand', swamp: 'spore', sky_island: 'mote', cyber_city: 'neon', skyscraper: 'neon', sakura: 'petal', abyss: 'bubble', storm_gorge: 'spark', portal_ruins: 'firefly', ruins_floors: 'mote', tiered_fort: 'ember', canyon_bridges: 'sand', terraces: 'mote' };
+        const GFX_WATER = { volcano: [1, .62, .38], lava_river: [1, .62, .38], swamp: [.62, .9, .5], abyss: [.5, .9, .95], glacier: [.8, .92, 1], ice_slide: [.8, .92, 1], cyber_city: [.62, .7, 1], skyscraper: [.62, .7, 1], sakura: [.9, .78, .9], moon: [.62, .6, .9], meteor_belt: [.62, .6, .9] };
+        function gfxState() {
+            const z = battle.fz > 1 ? battle.fz : 1, hud = !tickFocus.c, y = (battle.hazardY + 2 - battle.camY) * ZOOM / VIEW_H; const g = window.GFXS || (window.GFXS = {});
+            g.x = battle.camX * .0009; g.y = battle.camY * .0009; g.water = z === 1 && y > 0 && y < 1 ? y : 0; g.theme = GFX_THEME[selectedMapId] || 'mote'; g.waterColor = GFX_WATER[selectedMapId] || [.7, .82, .9]; g.wind = 1 + (battle.wind || 0) * .8;
+            g.skip = hud ? [[0, 0, 255 / VIEW_W, 72 / VIEW_H], [1 - 252 / VIEW_W, 0, 252 / VIEW_W, 124 / VIEW_H], [.5 - 170 / VIEW_W, 0, 340 / VIEW_W, 96 / VIEW_H]] : [[0, 0, 1, 53 / VIEW_H], [0, 1 - 75 / VIEW_H, 1, 75 / VIEW_H]];
+        }
+        const gfxShock = (x, y, r, a) => { if (window.GPUFX) GPUFX.shock((x - battle.camX) * ZOOM / VIEW_W, (y - battle.camY) * ZOOM / VIEW_H, r, a); };
+
         // ===== 결정타: 느린 화면 · 확대 · 다시보기 =====
         let TSC = 1;   // 화면 시간 배율. 탄도 계산은 그대로 두고 그리는 속도만 늦춘다(온라인 결과가 달라지지 않게)
         function koStart(side) { if (battle.ko) return; const u = battle[side]; battle.ko = { t: performance.now(), x: u.x, y: u.y - 26, side }; }
@@ -7075,6 +7087,7 @@
             }
         }
         function explodeAt(x, y, proj) {
+            gfxShock(x, y, proj.ult ? .75 : .34, proj.ult ? .045 : .018);
             playSound('explosion', proj.ult ? 3 : proj.sub ? 0 : (proj.rMul || 1) >= 1.25 ? 2 : 1);
             const attacker = battle[proj.side];
             const attUnit = UNITS_MAP[attacker.unitId];
@@ -8190,21 +8203,37 @@
             const id = g.getImageData(0, 0, 256, 256); for (let i = 0; i < id.data.length; i += 4) { const v = (R() - .5) * 26; id.data[i] += v; id.data[i + 1] += v; id.data[i + 2] += v; id.data[i + 3] = Math.max(id.data[i + 3], R() * 22); } g.putImageData(id, 0, 0);
             return _rockPat = ctx.createPattern(c, 'repeat');
         }
+        const _bgC = {}; let _fogC = null; const _amb = {};
+        // 지도 배경의 평균 색 → 캐릭터와 지형지물에 같은 빛을 입힘
+        function ambOf(id) {
+            if (_amb[id]) return _amb[id]; const im = BGI[id]; if (!im) return [255, 255, 255];
+            try { const c = document.createElement('canvas'); c.width = 8; c.height = 6; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 8, 6); const d = g.getImageData(0, 0, 8, 6).data, a = [0, 0, 0]; for (let i = 0; i < d.length; i++) if (i % 4 < 3) a[i % 4] += d[i]; const m = Math.max(...a) || 1; return _amb[id] = a.map(v => Math.round(255 * (.62 + .38 * v / m))); } catch (e) { return _amb[id] = [240, 240, 245]; }
+        }
+        function tintArt(S, uid) {
+            const src = S.raw || (S.raw = S.im), c = document.createElement('canvas'); c.width = S.w; c.height = S.h; const g = c.getContext('2d'), a = ambOf(selectedMapId); if (!BGI[selectedMapId]) return;
+            g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,1)';
+            g.globalCompositeOperation = 'lighter'; g.globalAlpha = .2; g.drawImage(src, 0, 0); g.globalAlpha = 1;
+            g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${a})`; g.fillRect(0, 0, S.w, S.h);
+            const v = g.createLinearGradient(0, 0, 0, S.h); v.addColorStop(.45, '#fff'); v.addColorStop(1, '#8d8d96'); g.fillStyle = v; g.fillRect(0, 0, S.w, S.h);
+            g.globalCompositeOperation = 'destination-in'; g.drawImage(src, 0, 0); S.im = c; S.tk = selectedMapId; delete RIGC[uid];
+        }
         function drawParallaxBackground(mapObj, timeSec) {
             const th = MAP_THEME[mapObj.id] || { sun: 'sun', fx: [] };
             const bgi = BGI[mapObj.id];
             if (bgi) {
                 const prog = W > VIEW_WW ? battle.camX / (W - VIEW_WW) : 0, k = Math.max(VIEW_W * 1.22 / bgi.width, (VIEW_H + 60) / bgi.height);
                 const bw0 = bgi.width * k, bh0 = bgi.height * k;
-                ctx.imageSmoothingQuality = 'high';
-                ctx.drawImage(bgi, -(bw0 - VIEW_W) * prog, -(bh0 - VIEW_H) * Math.max(0, Math.min(1, (battle.camY + 200) / Math.max(60, H + camPad - VIEW_HH + 200))), bw0, bh0);
-                const hz = ctx.createLinearGradient(0, 0, 0, VIEW_H); hz.addColorStop(0, 'rgba(2,6,23,.34)'); hz.addColorStop(.3, 'rgba(2,6,23,.05)'); hz.addColorStop(.65, 'rgba(2,6,23,.12)'); hz.addColorStop(1, 'rgba(2,6,23,.6)');
-                ctx.fillStyle = hz; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-                // 흐르는 안개 (앞뒤 깊이감)
+                const sc = Math.min(2, ctx.getTransform().a || 1), cw = Math.round(bw0 * sc), ch = Math.round(bh0 * sc), ck = mapObj.id + cw + 'x' + ch;
+                if (_bgC.k !== ck) {
+                    const c = _bgC.c || (_bgC.c = document.createElement('canvas')); c.width = cw; c.height = ch; const g = c.getContext('2d', { alpha: false }); g.imageSmoothingQuality = 'high'; g.drawImage(bgi, 0, 0, cw, ch); _bgC.k = ck;
+                    const hz = g.createLinearGradient(0, 0, 0, ch); hz.addColorStop(0, 'rgba(2,6,23,.34)'); hz.addColorStop(.3, 'rgba(2,6,23,.05)'); hz.addColorStop(.65, 'rgba(2,6,23,.12)'); hz.addColorStop(1, 'rgba(2,6,23,.6)'); g.fillStyle = hz; g.fillRect(0, 0, cw, ch);
+                }
+                const X = Math.min(0, Math.round(-(bw0 - VIEW_W) * prog * sc)), Y = Math.min(0, Math.round(-(bh0 - VIEW_H) * Math.max(0, Math.min(1, (battle.camY + 200) / Math.max(60, H + camPad - VIEW_HH + 200))) * sc));
+                ctx.save(); ctx.scale(1 / sc, 1 / sc); ctx.drawImage(_bgC.c, X, Y); ctx.restore();
+                if (!_fogC) { _fogC = document.createElement('canvas'); _fogC.width = _fogC.height = 64; const g = _fogC.getContext('2d'), r = g.createRadialGradient(32, 32, 1, 32, 32, 32); r.addColorStop(0, 'rgba(203,213,225,.10)'); r.addColorStop(1, 'rgba(203,213,225,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }
                 for (let i = 0; i < 4; i++) {
                     const fx = ((i * 330 + timeSec * (7 + i * 3) * (battle.wind >= 0 ? 1 : -1) - battle.camX * (0.25 + i * 0.08)) % 1400 + 1400) % 1400 - 220, fy = 300 + i * 42;
-                    const fg = ctx.createRadialGradient(fx, fy, 10, fx, fy, 230); fg.addColorStop(0, 'rgba(203,213,225,.10)'); fg.addColorStop(1, 'rgba(203,213,225,0)');
-                    ctx.save(); ctx.translate(0, fy * 0.62); ctx.scale(1, 0.38); ctx.fillStyle = fg; ctx.fillRect(fx - 230, fy - 230, 460, 460); ctx.restore();
+                    if (fx > -230 && fx < VIEW_W + 230) ctx.drawImage(_fogC, fx - 230, fy - 87, 460, 175);
                 }
                 return;
             }
@@ -8916,7 +8945,7 @@
             ctx.restore(); ctx.restore();   // 카메라 이동·확대 해제
             if (!tickFocus.c) { drawWeatherAndWind(timeSec); drawInCanvasHud(); drawFoeArrow(timeSec); }
             if (!tickFocus.c) drawMinimap();
-            drawKoHud();
+            drawKoHud(); gfxState();
             ctx.restore();
             requestAnimationFrame(gameLoop);
         }
@@ -8927,6 +8956,7 @@
             initFirebase();
         });
     </script>
+<script src="../gfx/gpufx.js?v=1"></script>
 <script>/* 화면 맞춤: ⛶ 최대화(전체 화면) + ⚙ 화면 배율(자동·직접) — 모든 게임 공용 v4 */
 (function(){if(window.__fsfit)return;window.__fsfit=3;const D=document,H=D.documentElement,KEY='fsfit:'+location.pathname;
  const st=D.createElement('style');st.textContent=`#fsfitBar{position:fixed;left:10px;bottom:10px;z-index:2147483000;display:flex;gap:6px;align-items:flex-end;font:600 13px/1.3 "Noto Sans KR",sans-serif;zoom:1!important}
