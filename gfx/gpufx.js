@@ -72,7 +72,7 @@
     wrap(); setInterval(wrap, 300);
   }
   const $S = () => window.GFXS || (C.state && C.state()) || {};
-  let mode = store.get('gfx_q', 'auto'), show = store.get('gfx_fps', '1') === '1', AK = 'gfx_auto_' + GAME, Q = mode === 'auto' ? +store.get(AK, 3) : +mode, gl = null, dead = false, cv, P = {}, T = {}, W = 0, H = 0, sw = 0, sh = 0, timer = null, tq = [], gpuMs = 0;
+  let mode = store.get('gfx_q', 'auto'), show = store.get('gfx_fps', '1') === '1', AK = 'gfx_auto2_' + GAME, Q = mode === 'auto' ? +store.get(AK, 3) : +mode, gl = null, dead = false, cv, P = {}, T = {}, W = 0, H = 0, sw = 0, sh = 0, timer = null, tq = [], gpuMs = 0;
   const off = {}; // 원인 찾기용 임시 끄기
   const shocks = [];
 
@@ -136,7 +136,7 @@
     if (k === box) return; box = k; const s = cv.style; s.position = r[0]; s.left = r[1] + 'px'; s.top = r[2] + 'px'; s.width = r[3] + 'px'; s.height = r[4] + 'px'; s.zIndex = r[5]; s.transform = r[6]; s.filter = r[7];
   }
   function alloc() {
-    const w = src.width, h = src.height, k = Math.min(1, (Q >= 3 ? 1920 : Q === 2 ? 1600 : 1280) / w), nw = Math.round(w * k), nh = Math.round(h * k), q = Q >= 3 ? 4 : Q === 2 ? 6 : 8, key = [w, h, nw, nh, q].join();
+    const w = src.width, h = src.height, k = Math.min(1, (Q >= 3 ? 3840 : Q === 2 ? 2560 : 1920) / w), nw = Math.round(w * k), nh = Math.round(h * k), q = Q >= 3 ? 4 : Q === 2 ? 6 : 8, key = [w, h, nw, nh, q].join();
     if (key === T.key) return; T.key = key; W = cv.width = nw; H = cv.height = nh; sw = sh = 0; ['Wt', 'Gt'].forEach(k => { if (T[k]) { gl.deleteTexture(T[k].x); gl.deleteFramebuffer(T[k].f); T[k] = null; } }); (T.B || []).forEach(o => { gl.deleteTexture(o.x); gl.deleteFramebuffer(o.f); }); (T.U || []).forEach(o => { gl.deleteTexture(o.x); gl.deleteFramebuffer(o.f); });
     T.B = []; T.U = []; let bw = Math.max(8, Math.round(w / q)), bh = Math.max(8, Math.round(h / q)); for (let i = 0; i < 4; i++) { T.B.push(mkTex(bw, bh, 1)); if (i < 3) T.U.push(mkTex(bw, bh, 1)); if (i === 1) T.Wt = mkTex(bw, bh, 1); if (i === 3) T.Gt = mkTex(bw, bh, 1); bw = Math.max(4, bw >> 1); bh = Math.max(4, bh >> 1); }
   }
@@ -165,19 +165,21 @@
   // ---------- 시간 재기 · 자동 품질 ----------
   let jsAcc = 0, fxAcc = 0; const raf0 = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (f) => raf0((n) => { const a = performance.now(); try { f(n); } finally { jsAcc += performance.now() - a; } });
-  const M = { fps: 60, ms: 16.7, js: 0, fx: 0, worst: 0 }; let last = 0, acc = 0, cnt = 0, wst = 0, bad = 0, good = 0, tries = 0, before = 0, hold = 0, active = false, vis = 0, testing = false;
+  const M = { fps: 60, ms: 16.7, js: 0, fx: 0, worst: 0, mid: 16.7 }; const dl = []; let last = 0, acc = 0, cnt = 0, wst = 0, bad = 0, good = 0, tries = 0, before = 0, hold = 0, active = false, vis = 0, testing = false;
   // 게임 화면이 메뉴·대화 상자에 덮여 있으면 표시를 숨긴다 (다섯 점 가운데 둘 이상이 게임 캔버스여야 '플레이 중')
   const playing = () => { const r = src.getBoundingClientRect(); let n = 0; for (const [a, b] of [[.5, .5], [.35, .4], [.65, .6], [.5, .3], [.4, .65]]) { const l = document.elementsFromPoint(r.left + r.width * a, r.top + r.height * b), k = l.findIndex(e => e === src); if (k >= 0 && !l.slice(0, k).some(e => { const s = getComputedStyle(e); return e !== cv && (e.contains(src) ? 0 : s.backgroundImage !== 'none' || (s.backgroundColor.match(/[\d.]+/g) || []).length === 3 || +(s.backgroundColor.match(/[\d.]+/g) || [])[3] > .5); })) n++; } return n >= 2; };
   const visible = () => { const r = src.getClientRects(); return r.length > 0 && r[0].width > 60 && getComputedStyle(src).visibility !== 'hidden' && (!C.active || C.active()); };
   function setQ(q) { Q = q; T.key = ''; }
-  function judge() { // 1초마다
-    if (mode !== 'auto' || testing || document.hidden) return; if (hold > 0) { hold--; return; }
-    if (before > 0 && Q === 0) { if (M.ms > before * .93) { setQ(1); store.set(AK, 1); before = -1; } else before = 0; return; } // 껐는데도 그대로면 효과 탓이 아니므로 낮은 품질로 복귀
-    if (M.ms > 19.5) { good = 0; if (++bad >= 2 && Q > (before === -1 ? 1 : 0)) { bad = 0; hold = Q === 1 ? 3 : 1; if (Q === 1) before = M.ms; if (tries) tries = 2; setQ(Q - 1); store.set(AK, Q); } } else { bad = 0; if (Q < 3 && M.ms < 17.3 && ++good >= 25 && tries < 2) { good = 0; tries++; hold = 1; setQ(Q + 1); store.set(AK, Q); } }
+  // 1초마다: 정말 느릴 때만, 낮춰서 빨라질 때만 낮춘다. 그림을 불러오느라 잠깐 끊긴 것은 느린 것이 아니다.
+  let warm = 0, trial = null, lock = 0;
+  function judge() {
+    if (mode !== 'auto' || testing || document.hidden) return; if (warm < 7) { warm++; return; } if (hold > 0) { hold--; return; } if (lock > 0) lock--;
+    if (trial) { const t = trial; trial = null; if (M.mid > t.ms * .92) { setQ(t.q); store.set(AK, t.q); lock = 90; bad = 0; return; } } // 낮춰도 그대로면 화질 탓이 아니므로 되돌린다
+    if (M.mid > 19.5) { good = 0; if (++bad >= 3 && Q > 0 && !lock) { bad = 0; trial = { q: Q, ms: M.mid }; hold = 3; setQ(Q - 1); store.set(AK, Q); } } else { bad = 0; if (Q < 3 && M.mid < 17.6 && ++good >= 12 && tries < 4) { good = 0; tries++; hold = 2; setQ(Q + 1); store.set(AK, Q); } }
   }
   function loop(now) {
     raf0(loop); if (document.hidden) { last = 0; return; } if (!(vis++ % 15)) active = visible();
-    if (last && now - last < 400) { const d = now - last; acc += d; cnt++; if (d > wst) wst = d; if (acc >= 1000) { M.ms = acc / cnt; M.fps = 1000 / M.ms; M.js = jsAcc / cnt; M.fx = fxAcc / cnt; M.worst = wst; acc = cnt = jsAcc = fxAcc = wst = 0; if (active) judge(); if (show && !testing) { const h = !(active && playing()) && g('gfxP').hidden !== false; if (ui.hidden !== h) ui.hidden = h; } paint(); } } last = now;
+    if (last && now - last < 400) { const d = now - last; acc += d; cnt++; dl.push(d); if (d > wst) wst = d; if (acc >= 1000) { M.ms = acc / cnt; M.fps = 1000 / M.ms; M.js = jsAcc / cnt; M.fx = fxAcc / cnt; M.worst = wst; dl.sort((a, b) => a - b); M.mid = dl[dl.length >> 1]; dl.length = 0; acc = cnt = jsAcc = fxAcc = wst = 0; if (active) judge(); if (show && !testing) { const h = !(active && playing()) && g('gfxP').hidden !== false; if (ui.hidden !== h) ui.hidden = h; } paint(); } } last = now;
     if (dead) return; if (!active || Q <= 0 || off.all) { if (cv && cv.style.display !== 'none') cv.style.display = 'none'; return; }
     if (!gl) { init(); if (dead) return; } const a = performance.now(); try { render(now); } catch (e) { dead = true; cv.style.display = 'none'; console.warn('GPU 효과 중지:', e.message); return; } fxAcc += performance.now() - a; if (cv.style.display !== 'block') cv.style.display = 'block';
   }
