@@ -1,0 +1,167 @@
+/* 말랑숲 대소동 - 퍼즐 판 그리기 (Phaser 4.3)
+   규칙은 core.js가 즉시 계산하고, 여기서는 일어난 일(ev)을 움직임으로 보여 준다. 움직임이 끝나면 sync()로 규칙과 다시 맞춘다 */
+(() => {
+  'use strict';
+  const S = 160, COL = [0xe8583a, 0x4f95d8, 0xf5b22e, 0x8a5cc0, 0x77b843, 0xf08aa4], CSSC = ['#e8583a', '#4f95d8', '#f5b22e', '#8a5cc0', '#77b843', '#f08aa4'];
+  const F = 'a'; // 그림 한 장(아틀라스)에 모두 담아 빠르게 그린다
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+
+  // 조각 그림을 실행할 때 한 장으로 합친다
+  function atlas(sc) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 2048; const g = cv.getContext('2d'), img = sc.textures.get('tiles').getSourceImage(), tex = sc.textures.addCanvas(F, cv); let n = 0;
+    const cell = (name, draw) => { const x = (n % 12) * 168 + 4, y = (n / 12 | 0) * 168 + 4; n++; g.save(); g.translate(x, y); draw(g); g.restore(); tex.add(name, 0, x, y, S, S); };
+    const src = (i, x, y, s) => g.drawImage(img, (i % 8) * 256, (i / 8 | 0) * 256, 256, 256, x, y, s, s);
+    for (let i = 0; i < 6; i++) cell('f' + i, () => src(i, 4, 4, S - 8));
+    for (let i = 0; i < 16; i++) cell('p' + i, () => { // 사천성 타일
+      g.fillStyle = '#c79a63'; rr(g, 8, 14, S - 16, S - 18, 26); g.fill(); g.fillStyle = '#a87642'; rr(g, 8, 120, S - 16, 34, 22); g.fill(); const q = g.createLinearGradient(0, 0, 0, S); q.addColorStop(0, '#fffdf4'); q.addColorStop(1, '#f8e8c8'); g.fillStyle = q; rr(g, 8, 4, S - 16, S - 18, 26); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; rr(g, 12, 8, S - 24, S - 26, 22); g.stroke(); src(8 + i, 21, 14, 118); });
+    ['ice', 'cloud', 'mix', 'prank', 'look', 'shield', 'clean', 'hammer'].forEach((k, i) => cell('i_' + k, () => src(24 + i, 4, 4, S - 8)));
+    cell('cell', () => { g.fillStyle = 'rgba(255,250,235,.30)'; rr(g, 4, 4, S - 8, S - 8, 30); g.fill(); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 4; g.stroke(); });
+    cell('spot', () => { g.fillStyle = 'rgba(40,28,60,.38)'; rr(g, 6, 6, S - 12, S - 12, 40); g.fill(); g.strokeStyle = 'rgba(255,240,200,.65)'; g.lineWidth = 6; g.setLineDash([18, 12]); g.stroke(); });
+    const dust = a => { const q = g.createLinearGradient(0, 0, S, S); q.addColorStop(0, a > 1 ? '#ffc93d' : '#ffe58a'); q.addColorStop(1, a > 1 ? '#ff9d2e' : '#ffc95c'); g.fillStyle = q; rr(g, 4, 4, S - 8, S - 8, 30); g.fill(); g.strokeStyle = a > 1 ? '#fff3b8' : 'rgba(255,255,255,.75)'; g.lineWidth = a > 1 ? 10 : 5; g.stroke(); g.fillStyle = 'rgba(255,255,255,.85)';[[28, 28, 11], [132, 36, 8], [30, 130, 8], [130, 128, 11]].forEach(([x, y, r]) => star(g, x, y, r)); };
+    cell('d1', () => dust(1)); cell('d2', () => dust(2));
+    const arrow = v => { g.translate(S / 2, S / 2); if (v) g.rotate(Math.PI / 2); g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; for (const [w, c] of [[24, 'rgba(60,30,70,.85)'], [13, '#fff']]) { g.lineWidth = w; g.strokeStyle = c;[-1, 1].forEach(d => { g.beginPath(); g.moveTo(d * 48, -16); g.lineTo(d * 64, 0); g.lineTo(d * 48, 16); g.stroke(); }); } };
+    cell('sh', () => arrow(0)); cell('sv', () => arrow(1));
+    cell('sb', () => { g.lineWidth = 12; g.strokeStyle = 'rgba(60,30,70,.8)'; g.beginPath(); g.arc(80, 80, 68, 0, 7); g.stroke(); g.setLineDash([22, 16]); g.lineCap = 'round'; g.lineWidth = 8; g.strokeStyle = '#ffe36b'; g.stroke(); });
+    cell('sc', () => { const q = g.createConicGradient(0, 80, 80); CSSC.concat(CSSC[0]).forEach((c, i) => q.addColorStop(i / 6, c)); g.fillStyle = q; g.beginPath(); g.arc(80, 80, 60, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = '#4a2a4e'; g.stroke(); g.fillStyle = '#fff'; star(g, 80, 80, 38); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(58, 46, 18, 10, -.6, 0, 7); g.fill(); });
+    cell('ice', () => { const q = g.createLinearGradient(0, 0, S, S); q.addColorStop(0, 'rgba(225,248,255,.86)'); q.addColorStop(.5, 'rgba(130,205,245,.6)'); q.addColorStop(1, 'rgba(180,232,255,.85)'); g.fillStyle = q; rr(g, 3, 3, S - 6, S - 6, 24); g.fill(); g.lineWidth = 7; g.strokeStyle = '#eafaff'; g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(30, 60); g.lineTo(66, 26); g.moveTo(34, 96); g.lineTo(98, 30); g.stroke(); });
+    cell('lock', () => { g.fillStyle = 'rgba(40,20,60,.75)'; rr(g, 6, 6, S - 12, S - 12, 40); g.fill(); g.strokeStyle = '#ff7b7b'; g.lineWidth = 18; g.lineCap = 'round'; g.beginPath(); g.moveTo(50, 50); g.lineTo(110, 110); g.moveTo(110, 50); g.lineTo(50, 110); g.stroke(); });
+    cell('ring', () => { g.lineWidth = 11; g.strokeStyle = '#fff'; g.shadowColor = '#fff'; g.shadowBlur = 8; rr(g, 11, 11, S - 22, S - 22, 32); g.stroke(); });
+    cell('puff', () => { const q = g.createRadialGradient(80, 80, 0, 80, 80, 78); q.addColorStop(0, 'rgba(104,100,140,1)'); q.addColorStop(.5, 'rgba(92,88,130,.97)'); q.addColorStop(1, 'rgba(80,76,120,0)'); g.fillStyle = q; g.fillRect(0, 0, S, S); });
+    cell('star', () => { g.fillStyle = '#fff'; star(g, 80, 80, 74); });
+    cell('dot', () => { const q = g.createRadialGradient(80, 80, 0, 80, 80, 78); q.addColorStop(0, '#fff'); q.addColorStop(.35, 'rgba(255,255,255,.7)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, S, S); });
+    cell('sha', () => { g.fillStyle = 'rgba(30,15,40,.28)'; g.beginPath(); g.ellipse(80, 138, 52, 14, 0, 0, 7); g.fill(); });
+    CSSC.forEach((c, i) => { const w = 520, h = 190, x = (i % 3) * 540 + 6, y = 1040 + (i / 3 | 0) * 210; g.save(); g.translate(x, y); // 열차
+      g.fillStyle = '#4a2f3a'; [90, 260, 430].forEach(a => { g.beginPath(); g.arc(a, 160, 27, 0, 7); g.fill(); }); g.fillStyle = '#e9d9b8';[90, 260, 430].forEach(a => { g.beginPath(); g.arc(a, 160, 12, 0, 7); g.fill(); });
+      g.fillStyle = c; rr(g, 5, 22, w - 10, 134, 44); g.fill(); g.fillStyle = 'rgba(255,255,255,.28)'; rr(g, 22, 30, w - 44, 20, 10); g.fill(); g.fillStyle = 'rgba(40,20,40,.2)'; rr(g, 5, 126, w - 10, 30, 22); g.fill(); g.lineWidth = 9; g.strokeStyle = '#4a2f3a'; rr(g, 5, 22, w - 10, 134, 44); g.stroke();
+      [92, 260, 428].forEach(a => { g.fillStyle = 'rgba(35,20,50,.55)'; g.beginPath(); g.arc(a, 86, 56, 0, 7); g.fill(); g.lineWidth = 7; g.strokeStyle = '#fff4d6'; g.stroke(); }); g.restore(); tex.add('t' + i, 0, x, y, w, h); });
+    tex.refresh();
+  }
+  function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); }
+
+  class View {
+    constructor(sc, o) { this.sc = sc; this.o = o || {}; this.root = sc.add.container(0, 0); this.L = ['bg', 'dust', 'pc', 'top', 'fx'].reduce((m, k) => (this.root.add(m[k] = sc.add.container(0, 0)), m), {}); this.m = new Map(); this.q = []; this.busy = 0; this.sel = -1; this.cur = -1; this.b = null; this.line = sc.add.graphics(); this.L.fx.add(this.line); this.tr = []; this.gen = 0; }
+    img(k, l) { const i = this.sc.add.image(0, 0, F, k); this.L[l].add(i); return i; }
+    clear() { this.gen++; for (const k in this.L) { this.sc.tweens.killTweensOf(this.L[k].list); if (k !== 'fx') this.L[k].removeAll(true); } this.L.fx.list.slice().forEach(q => q !== this.line && q.destroy()); this.line.clear(); this.m.clear(); this.q = []; this.busy = 0; this.sel = this.cur = -1; this.tr = []; this.iceI = []; this.puffs = []; this.locks = []; this.ringI = []; this.mini = this.cf = null; }
+    rect(x, y, w, h) { this.R = [x, y, w, h]; if (this.b || this.mk) { const [W, H, k] = this.b ? [this.b.w, this.b.h, this.b.kind] : this.mk; const head = k === 'train' ? 2.75 : 0, pad = k === 'pair' ? .9 : .3; this.u = Math.min(w / (W + pad), h / (H + head + pad), this.o.max || 1e9); this.k = this.u / S; this.ox = x + (w - W * this.u) / 2; this.oy = y + (h - (H + head) * this.u) / 2 + head * this.u; this.W = W; this.H = H; } }
+    xy(i) { return [this.ox + (i % this.W + .5) * this.u, this.oy + ((i / this.W | 0) + .5) * this.u]; }
+    cellAt(px, py, any) { const x = Math.floor((px - this.ox) / this.u), y = Math.floor((py - this.oy) / this.u); return x >= 0 && y >= 0 && x < this.W && y < this.H ? y * this.W + x : -1; }
+    inside(px, py) { const [x, y, w, h] = this.R || [0, 0, 0, 0]; return this.b && px >= x && py >= y && px <= x + w && py <= y + h; }
+
+    // ── 직접 하는 판 ──
+    bind(b) {
+      this.clear(); this.mk = null; this.b = b; this.rect(...this.R); const plate = this.sc.add.graphics(); this.L.bg.add(plate); this.plate(plate);
+      b.g.forEach((_, i) => { if (b.hole[i]) return; const c = this.img('cell', 'bg'), [x, y] = this.xy(i); c.setPosition(x, y).setScale(this.k * .98); if (b.kind === 'pair') c.setAlpha(.35); });
+      if (b.kind === 'pang') { this.dv = b.dust.slice(); this.dI = b.g.map((_, i) => { if (b.hole[i]) return null; const d = this.img('d1', 'dust'), [x, y] = this.xy(i); return d.setPosition(x, y).setScale(this.k * .98); }); this.dusts(); }
+      if (b.kind === 'train') { this.slot = []; for (let i = 0; i < b.o.cap; i++) { const s = this.img('spot', 'bg'); const [x, y] = this.wxy(i); s.setPosition(x, y).setScale(this.k * .95); const l = this.img('lock', 'top').setPosition(x, y).setScale(this.k * .95).setVisible(false); this.locks.push(l); } this.trains(1); }
+      b.live().forEach((i, q) => { const s = this.piece(b.g[i], i); const sc = s.scale; s.setScale(0); this.sc.tweens.add({ targets: s, scale: sc, delay: 60 + ((i / b.w | 0) + i % b.w) * 28, duration: 260, ease: 'Back.easeOut' }); }); if (b.kind === 'train') this.shade();
+    }
+    plate(g) { const u = this.u, p = u * .16, y0 = this.oy - (this.b && this.b.kind === 'train' ? 2.68 * u : 0); g.fillStyle(0x2a1b3d, .5).fillRoundedRect(this.ox - p, y0 - p, this.W * u + p * 2, this.oy + this.H * u - y0 + p * 2, u * .3); g.lineStyle(Math.max(2, u * .05), 0xffe9b8, .75).strokeRoundedRect(this.ox - p, y0 - p, this.W * u + p * 2, this.oy + this.H * u - y0 + p * 2, u * .3); }
+    piece(p, i) { const s = this.sc.add.container(0, 0), kd = this.b.kind; if (kd === 'train') s.add(this.sc.add.image(0, 0, F, 'sha')); const a = this.sc.add.image(0, 0, F, p.s === 'c' ? 'sc' : (kd === 'pair' ? 'p' : 'f') + p.k); s.add(a); s.face = a; if (p.s && p.s !== 'c') { const o = this.sc.add.image(0, 0, F, 's' + p.s); s.add(o); s.ov = o; } const [x, y] = this.xy(i); s.setPosition(x, y).setScale(this.k * (kd === 'pair' ? 1.0 : .92)); s.base = s.scale; s.pid = p.id; s.kd = p.k; this.L.pc.add(s); this.m.set(p.id, s); return s; }
+    dusts() { this.dI.forEach((d, i) => d && d.setVisible(this.dv[i] > 0).setFrame(this.dv[i] > 1 ? 'd2' : 'd1')); }
+    relayout() { if (!this.b) { if (this.mini) { const s = this.mini.last; this.clear(); this.small(this.mk, s, 1); } return; } const b = this.b, f = this.sel; this.bind(b); this.sel = f; this.L.pc.list.forEach(s => { this.sc.tweens.killTweensOf(s); s.setScale(s.base); }); this.sync(); }
+
+    // 규칙과 화면이 어긋났으면 바로잡는다
+    sync() {
+      const b = this.b; if (!b) return; const seen = new Set(); b.g.forEach((p, i) => { if (!p) return; seen.add(p.id); let s = this.m.get(p.id); if (s && s.ty !== (p.s || '') && s.ty != null) { s.destroy(); s = null; } if (!s) s = this.piece(p, i); if (s.kd !== p.k && p.s !== 'c') { s.kd = p.k; s.face.setFrame((b.kind === 'pair' ? 'p' : 'f') + p.k); } if (!s.way || !s.way.length) { const [x, y] = this.xy(i); s.setPosition(x, y); } if (!this.sc.tweens.isTweening(s)) s.setScale(s.base).setAlpha(1).setAngle(0); });
+      if (b.kind === 'train') { b.wait.forEach((p, j) => { seen.add(p.id); if (!this.m.get(p.id)) this.piece(p, 0); this.go(this.m.get(p.id), { w: j }, 1); }); b.seat.forEach((p, j) => { seen.add(p.id); if (!this.m.get(p.id)) { this.piece(p, 0); this.go(this.m.get(p.id), { t: this.tr[0], s: j }, 1); this.tr[0].rid.push(this.m.get(p.id)); } }); this.shade(); }
+      for (const [id, s] of [...this.m]) if (!seen.has(id) && !s.ride) { s.destroy(); this.m.delete(id); } if (b.kind === 'pang') { this.dv = b.dust.slice(); this.dusts(); }
+    }
+
+    // ── 일어난 일 보여 주기 ──
+    play(ev) { if (!this.b || !ev || !ev.length) return; if (this.b.kind === 'pang') { this.q.push(...ev); this.pump(); } else ev.forEach(e => this.one(e)); }
+    async pump() { if (this.busy) return; this.busy = 1; const g = this.gen; try { while (this.q.length && g === this.gen) { const e = this.q.shift(); await this.pang(e, g); } } finally { if (g === this.gen) { this.busy = 0; this.sync(); this.o.idle && this.o.idle(); } } }
+    wait(ms) { return new Promise(ok => setTimeout(ok, ms)); }
+    tw(t, c) { if (t && t.active) this.sc.tweens.add(Object.assign({ targets: t }, c)); }
+    async pang(e, gen) {
+      const T = (ms) => this.wait(ms);
+      if (e.t === 'swap' || (e.t === 'bad' && e.b != null)) { const at = i => this.L.pc.list.find(s => { const [x, y] = this.xy(i); return Math.abs(s.x - x) < 3 && Math.abs(s.y - y) < 3; }), A = at(e.a), B = at(e.b), a = this.xy(e.a), b = this.xy(e.b), back = e.t === 'bad'; if (back) snd(e.ice ? 'ice' : 'no'); else snd('swap'); if (e.ice) { this.jig(A); this.jig(B); return T(200); } this.tw(A, { x: b[0], y: b[1], duration: 130, yoyo: back, ease: 'Sine.easeInOut' }); this.tw(B, { x: a[0], y: a[1], duration: 130, yoyo: back, ease: 'Sine.easeInOut' }); return T(back ? 270 : 135); }
+      if (e.t === 'pop') {
+        e.boom.forEach(b => this.boom(b)); const born = new Set(e.born.map(b => b.i));
+        e.gone.forEach(p => { const s = this.m.get(p.id); if (!s) return; this.m.delete(p.id); const [x, y] = this.xy(p.i); if (e.gone.length < 40) this.sc.burst(x, y, COL[p.k] || 0xffffff, 5, this.u); this.tw(s, { scale: born.has(p.i) ? s.base * 1.3 : 0, alpha: born.has(p.i) ? 0 : 1, angle: 25, duration: 170, ease: 'Back.easeIn', onComplete: () => s.destroy() }); });
+        e.wiped.forEach(i => { this.dv[i] = Math.max(0, this.dv[i] - 1); const [x, y] = this.xy(i); this.sc.twinkle(x, y, this.u); }); this.dusts();
+        e.born.forEach(b => { const s = this.piece(b.p, b.i), z = s.base; s.setScale(0); this.tw(s, { scale: z, duration: 240, ease: 'Back.easeOut' }); }); snd(e.boom.length ? 'boom' : 'pop', e.round + Math.min(6, e.combo - 1)); if (e.boom.length) this.sc.shake(.004); const c = e.gone[e.gone.length >> 1]; if (e.round > 1 || e.combo > 2) this.sc.say(...this.xy(c.i), '×' + Math.max(e.round, e.combo), this.u); this.o.item && e.item && this.o.item();
+        await T(150); if (gen !== this.gen) return; let mx = 0;
+        e.fall.forEach(f => { let s = this.m.get(f.id); const [x, y] = this.xy(f.to); if (!s) { s = this.piece({ id: f.id, k: f.k, s: '' }, f.to); s.setPosition(x, this.oy + (f.from + .5) * this.u - this.u * .3); s.setAlpha(0); this.tw(s, { alpha: 1, duration: 80 }); } const d = Math.abs(y - s.y) / this.u, ms = 110 + 48 * d; mx = Math.max(mx, ms); this.tw(s, { y, duration: ms, ease: 'Quad.easeIn', onComplete: () => this.tw(s, { scaleY: s.base * .86, scaleX: s.base * 1.08, duration: 55, yoyo: true }) }); });
+        return T(mx + 50);
+      }
+      this.one(e); if (e.t === 'mix' || e.t === 'dust') return T(380);
+    }
+    one(e) {
+      const b = this.b;
+      if (e.t === 'bad') { snd(e.ice ? 'ice' : 'no'); [e.a, e.b].forEach(i => i != null && b.g[i] && this.jig(this.m.get(b.g[i].id))); if (e.full) this.sc.say(...this.wxy(2), '대기 자리가 가득!', this.u * .7); if (e.far && b.kind === 'pair') this.sc.say(...this.xy(e.b), '길이 막혔어요', this.u * .7); }
+      else if (e.t === 'link') { [e.a, e.b].forEach(i => { const [x, y] = this.xy(i), s = this.L.pc.list.find(q => Math.abs(q.x - x) < 3 && Math.abs(q.y - y) < 3 && q.kd === e.k && this.m.has(q.pid)); if (s) { this.m.delete(s.pid); s.gone = 1; this.tw(s, { scale: s.base * 1.18, duration: 120, onComplete: () => { this.sc.burst(x, y, 0xffd86b, 9, this.u); this.tw(s, { scale: 0, angle: 40, duration: 170, ease: 'Back.easeIn', onComplete: () => s.destroy() }); } }); } }); if (e.path) this.trace(e.path); snd('link', e.combo); if (e.combo > 1) this.sc.say(...this.xy(e.b), '×' + e.combo, this.u); if (e.item) this.o.item && this.o.item(); }
+      else if (e.t === 'add') { e.at.forEach(a => { const s = this.piece(a, a.i); s.setScale(s.base * 2.4).setAlpha(0); this.tw(s, { scale: s.base, alpha: 1, duration: 300, ease: 'Bounce.easeOut' }); }); }
+      else if (e.t === 'mix') { snd('mix'); e.at.forEach((a, n) => { const s = this.m.get(a.id), [x, y] = this.xy(a.i); if (!s) return; if (a.k != null && s.kd !== a.k) { s.kd = a.k; this.tw(s, { scaleX: 0, duration: 130, yoyo: true, onYoyo: () => s.face.setFrame('f' + a.k) }); } else this.tw(s, { x, y, angle: { from: 200, to: 0 }, duration: 340, ease: 'Cubic.easeInOut' }); }); }
+      else if (e.t === 'dust') { e.at.forEach(i => { this.dv[i]++; this.sc.burst(...this.xy(i), 0xffc93d, 6, this.u); }); this.dusts(); }
+      else if (e.t === 'walk') { const s = this.m.get(e.id); if (!s) return; this.L.pc.bringToTop(s); s.way = []; s.fly = e.fly; e.path.slice(1).forEach(i => s.way.push({ i })); snd('step'); }
+      else if (e.t === 'ride') { const s = this.m.get(e.id), t = this.tr[0]; if (s && t) { s.ride = 1; s.setAlpha(1); s.face.setTint(0xffffff); this.L.pc.bringToTop(s); t.rid.push(s); s.way = (s.way || []).filter(w => w.i != null); s.way.push({ t, s: e.s }); snd('ride', e.s); } }
+      else if (e.t === 'sit') { const s = this.m.get(e.id); if (s) (s.way = s.way || []).push({ w: e.s }); }
+      else if (e.t === 'leave') { const t = this.tr.shift(); if (t) { t.out = 1; e.ids.forEach(id => this.m.delete(id)); (this.outs = this.outs || []).push(t); } this.trains(); }
+      else if (e.t === 'end') { b.wait.forEach((p, j) => { const s = this.m.get(p.id); if (s) this.go(s, { w: j }); }); this.shade(); if (e.combo > 1) this.sc.say(this.ox + this.u * 2, this.oy - this.u * 2.2, '×' + e.combo, this.u); if (e.item) this.o.item && this.o.item(); }
+      else if (e.t === 'jam' || e.t === 'back') { if (e.t === 'jam') { snd('jam'); this.sc.shake(.006); this.sc.say(this.ox + this.W * this.u / 2, this.oy - this.u * .6, '꽉 막혔어요! 잠깐 정리 중', this.u * .8); this.lockT = 1; } e.back.forEach(a => { const s = this.m.get(a.id); if (s) { s.way = []; s.fly = 1; s.way.push({ i: a.i }); } }); this.shade(); }
+    }
+    go(s, w, now) { if (!s) return; const l = s.way && s.way[s.way.length - 1]; if (l && l.w != null) l.w = w.w ?? l.w; else if (!s.way || !s.way.length) s.way = [w]; else if (w.w != null && l.i != null) s.way.push(w); if (now && s.way.length === 1) { const [x, y] = this.tgt(w); s.setPosition(x, y); s.way = w.t ? [w] : []; } }
+    tgt(w) { return w.i != null ? this.xy(w.i) : w.w != null ? this.wxy(w.w) : [w.t.x + (w.s - 1) * this.u * 1.185, w.t.y - this.u * .08]; }
+    wxy(i) { const n = this.b.o.cap; return [this.ox + this.W * this.u / 2 + (i - (n - 1) / 2) * this.u * 1.04, this.oy - this.u * .58]; }
+    trains(now) { const b = this.b, u = this.u, y = this.oy - u * 1.92; while (this.tr.length < Math.min(3, b.line.length)) { const t = this.img('t' + b.line[this.tr.length], 'bg'); t.rid = []; t.setPosition(this.ox + this.W * u + u * 3, y); this.tr.push(t); }
+      this.tr.forEach((t, i) => { t.setFrame('t' + b.line[i]); const s = i ? .405 : 1, k = u * 3.7 / 520 * s; t.tx = i ? this.ox + u * (4.62 + (i - 1) * 1.57) : this.ox + u * 1.93; t.ts = k; t.ty_ = i ? y + u * .28 : y; if (now) t.setPosition(t.tx, t.ty_).setScale(k); }); }
+    shade() { const b = this.b; if (!b || b.kind !== 'train') return; const o = new Set(b.open()); b.g.forEach((p, i) => { if (!p) return; const s = this.m.get(p.id); if (!s) return; const on = o.has(i); s.face.setTint(on ? 0xffffff : 0x9c93b4); s.on_ = on; }); }
+    jig(s) { if (!s || s.jg) return; s.jg = 1; const x = s.x; this.tw(s, { x: x + this.u * .09, duration: 45, yoyo: true, repeat: 2, onComplete: () => { s.jg = 0; } }); }
+    boom(b) { const [x, y] = this.xy(b.i), u = this.u, z = (sx, sy) => { const d = this.sc.add.image(x, y, F, 'dot').setBlendMode('ADD').setTint(0xfff0a8); this.L.fx.add(d); d.setScale(this.k * sx * .3, this.k * sy * .3); this.sc.tweens.add({ targets: d, scaleX: this.k * sx, scaleY: this.k * sy, alpha: 0, duration: 380, ease: 'Cubic.easeOut', onComplete: () => d.destroy() }); }; if (b.s === 'h') z(18, 1.2); else if (b.s === 'v') z(1.2, 18); else z(b.s === 'c' ? 14 : 6, b.s === 'c' ? 14 : 6); }
+    trace(p) { const g = this.line, P = p.map(([x, y]) => [this.ox + (Math.max(-.62, Math.min(this.W - .38, x)) + .5) * this.u, this.oy + (Math.max(-.62, Math.min(this.H - .38, y)) + .5) * this.u]); const dr = a => { g.clear(); [[.24, 0xffc93d, .45], [.1, 0xffffff, 1]].forEach(([w, c, o]) => { g.lineStyle(this.u * w, c, o * a); g.beginPath(); P.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q[0], q[1])); g.strokePath(); }); }; const s = { a: 1 }; this.lt && this.lt.stop(); dr(1); this.lt = this.sc.tweens.add({ targets: s, a: 0, delay: 130, duration: 260, onUpdate: () => dr(s.a), onComplete: () => g.clear() }); }
+
+    // ── 매 프레임: 걷기, 얼음, 먹구름, 고른 표시 ──
+    tick(now, dt) {
+      const b = this.b; if (!b) return; const u = this.u;
+      if (b.kind === 'train') {
+        const v = u * dt * .017; const walk = s => { if (!s.way || !s.way.length) return 1; let left = v * (s.fly ? 1.6 : 1) * (s.way.length > 4 ? 1.6 : 1); while (s.way.length && left > 0) { const w = s.way[0], [x, y] = this.tgt(w), dx = x - s.x, dy = y - s.y, d = Math.hypot(dx, dy); if (d <= left) { s.setPosition(x, y); left -= d; if (w.t && s.way.length === 1) { s.face.y = 0; s.setScale(s.base * .84); return 1; } s.way.shift(); } else { s.x += dx / d * left; s.y += dy / d * left; left = 0; } } s.face.y = -Math.abs(Math.sin(now * .018)) * 16; if (!s.way.length) s.face.y = 0; return !s.way.length; };
+        for (const s of this.m.values()) walk(s);
+        const f = Math.min(1, dt * .012); const hold = (this.outs || []).length; this.tr.forEach((t, i) => { if (i === 0 && hold) return; t.x += (t.tx - t.x) * f; t.y += (t.ty_ - t.y) * f; t.setScale(t.scale + (t.ts - t.scale) * f); });
+        (this.outs || []).forEach(t => { const all = t.rid.map(walk).every(Boolean); if (all && !t.go) { t.go = 1; snd('horn'); this.sc.burst(t.x, t.y, 0xffe08a, 14, u); } if (t.go) { t.go += dt; const q = Math.min(.09, t.go * .00012) * dt * u * .5; t.x -= q; t.rid.forEach(s => s.x -= q); if (t.x < this.ox - u * 3 || t.go > 520) { t.rid.forEach(s => s.destroy()); t.destroy(); t.dead = 1; } else if (t.go > 260) { const a = 1 - (t.go - 260) / 260; t.setAlpha(a); t.rid.forEach(s => s.setAlpha(a)); } } }); this.outs = (this.outs || []).filter(t => !t.dead);
+        this.locks.forEach((l, i) => l.setVisible(b.fx.lock > now && i >= b.o.cap - 2));
+      }
+      const ice = b.fx.ice > now ? b.fx.iceAt.filter(i => b.g[i]) : []; while (this.iceI.length < ice.length) this.iceI.push(this.img('ice', 'top')); this.iceI.forEach((s, j) => { const on = j < ice.length; s.setVisible(on); if (on) { const [x, y] = this.xy(ice[j]); s.setPosition(x, y).setScale(this.k * .97).setAlpha(b.fx.ice - now < 1200 ? .5 + .4 * Math.sin(now * .02) : .95); } });
+      const cl = b.fx.cloud > now ? b.fx.cloudAt : []; while (this.puffs.length < cl.length) { const p = this.img('puff', 'top'); p.ph = Math.random() * 6; this.puffs.push(p); } this.puffs.forEach((s, j) => { const on = j < cl.length; s.setVisible(on); if (on) { const [x, y] = this.xy(cl[j]); s.setPosition(x + Math.sin(now * .0016 + s.ph) * u * .14, y + Math.cos(now * .0013 + s.ph) * u * .12).setScale(this.k * (2.1 + .1 * Math.sin(now * .002 + s.ph))).setAlpha(Math.min(1, (b.fx.cloud - now) / 700)); } });
+      if (cl.length) { if (!this.cf) this.cf = this.img('i_cloud', 'top'); const a = this.xy(cl[0]), z = this.xy(cl[cl.length - 1]); this.cf.setVisible(true).setPosition((a[0] + z[0]) / 2, (a[1] + z[1]) / 2 + Math.sin(now * .003) * u * .12).setScale((z[1] - a[1] + u) / S * 1.05).setAlpha(Math.min(1, (b.fx.cloud - now) / 700)); this.L.top.bringToTop(this.cf); } else if (this.cf) this.cf.setVisible(false);
+      const R = []; if (this.sel >= 0 && b.g[this.sel]) R.push([this.sel, 0xffffff]); if (this.cur >= 0) R.push([this.cur, 0x7ff0ff]); if (b.fx.look > now && !this.busy) { if (this.hv !== b.moves + b.live().length * 1000 + (b.fx.ice > now ? .5 : 0)) { this.hv = b.moves + b.live().length * 1000 + (b.fx.ice > now ? .5 : 0); this.ht = b.hint(now); } if (this.ht) [this.ht.a, this.ht.b].forEach(i => i != null && R.push([i, 0xffe14d])); } else this.hv = null;
+      while (this.ringI.length < R.length) this.ringI.push(this.img('ring', 'top')); this.ringI.forEach((s, j) => { const on = j < R.length; s.setVisible(on); if (on) { const [x, y] = this.xy(R[j][0]); s.setPosition(x, y).setTint(R[j][1]).setScale(this.k * (1.04 + .05 * Math.sin(now * .009))); } });
+    }
+
+    // ── 상대 작은 판: 요약 글자열만으로 그린다 ──
+    small(mk, str, force) {
+      if (!this.mini || force || this.mk.join() !== mk.join()) { this.clear(); this.b = null; this.mk = mk; this.rect(...this.R); const g = this.sc.add.graphics(); this.L.bg.add(g); const u = this.u, y0 = this.oy - (mk[2] === 'train' ? 2.68 * u : 0), p = u * .2; g.fillStyle(0x2a1b3d, .55).fillRoundedRect(this.ox - p, y0 - p, this.W * u + p * 2, this.oy + this.H * u - y0 + p * 2, u * .4); g.lineStyle(Math.max(1.5, u * .07), 0xffd0c0, .7).strokeRoundedRect(this.ox - p, y0 - p, this.W * u + p * 2, this.oy + this.H * u - y0 + p * 2, u * .4); this.mini = { a: [], d: [], x: [], last: '' }; for (let i = 0; i < this.W * this.H; i++) { const [x, y] = this.xy(i); this.mini.d.push(this.img('d1', 'dust').setPosition(x, y).setScale(this.k * .98).setVisible(false)); this.mini.a.push(this.img('f0', 'pc').setPosition(x, y).setScale(this.k * .95).setVisible(false)); } }
+      if (!str || str === this.mini.last) return; const P = str.split('|'), O = (this.mini.last || '').split('|'), kd = mk[2]; this.mini.last = str;
+      for (let i = 0; i < this.W * this.H; i++) { const c = P[0][i], o = (O[0] || '')[i], a = this.mini.a[i], n = c.charCodeAt(0) - 48; if (c !== o) { const on = c !== '.' && c !== '#'; if (!on && a.visible) this.sc.burst(a.x, a.y, 0xffe08a, 2, this.u); a.setVisible(on); if (on) { a.setFrame(c === 'c' ? 'sc' : (kd === 'pair' ? 'p' + n : 'f' + n % 10)); a.setScale(this.k * 1.2); this.sc.tweens.killTweensOf(a); this.sc.tweens.add({ targets: a, scale: this.k * .95, duration: 160 }); } } if (kd === 'pang') { const d = +P[1][i]; this.mini.d[i].setVisible(d > 0).setFrame(d > 1 ? 'd2' : 'd1'); } }
+      if (kd === 'train') { this.mini.x.forEach(q => q.destroy()); this.mini.x = []; const u = this.u, y = this.oy - u * 1.9, add = (f, x, yy, s) => this.mini.x.push(this.img(f, 'pc').setPosition(x, yy).setScale(s)); if (P[2][0]) { add('t' + P[2][0], this.ox + u * 1.93, y, u * 3.7 / 520); for (let s = 0; s < +P[3]; s++) add('f' + P[2][0], this.ox + u * 1.93 + (s - 1) * u * 1.185, y - u * .08, this.k * .77); }[1, 2].forEach(j => P[2][j] && add('t' + P[2][j], this.ox + u * (4.62 + (j - 1) * 1.57), y + u * .28, u * 1.5 / 520));[...P[1]].forEach((c, j) => add('f' + c, this.ox + this.W * u / 2 + (j - 2) * u * 1.04, this.oy - u * .58, this.k * .9)); }
+    }
+    smallFx(f, now) { if (!this.mini) return; const m = this.mini; m.fx = m.fx || []; const need = (f.ice || []).map(i => ['ice', i]).concat((f.cloud || []).map(i => ['puff', i])); while (m.fx.length < need.length) m.fx.push(this.img('ice', 'top')); m.fx.forEach((s, j) => { const on = j < need.length; s.setVisible(on); if (on) { const [x, y] = this.xy(need[j][1]); s.setFrame(need[j][0]).setPosition(x, y).setScale(this.k * (need[j][0] === 'puff' ? 1.7 : .97)); } }); }
+    center() { const [x, y, w, h] = this.R; return [x + w / 2, y + h / 2]; }
+  }
+
+  let ready, sceneRef; const boot = new Promise(ok => ready = ok);
+  const snd = (k, n) => window.SFX && window.SFX(k, n);
+  class Play extends Phaser.Scene {
+    constructor() { super('Play'); }
+    preload() { this.load.image('tiles', 'img/tiles.webp?v=1'); }
+    create() {
+      atlas(this); sceneRef = this; this.input.addPointer(3); this.input.mouse && this.input.mouse.disableContextMenu();
+      const P = (f, c) => this.add.particles(0, 0, F, Object.assign({ frame: f, emitting: false }, c)).setDepth(50);
+      this.pB = P(['dot', 'star'], { speed: { min: 60, max: 260 }, lifespan: { min: 260, max: 560 }, scale: { onEmit: q => q.s0 = this.ps || .2, onUpdate: (q, k, t) => (q.s0 || .2) * (1 - t) }, rotate: { min: 0, max: 360 }, gravityY: 420, tint: { onEmit: () => this.pc || 0xffffff } });
+      this.pS = P('star', { speed: { min: 20, max: 110 }, lifespan: { min: 380, max: 700 }, scale: { start: .17, end: 0 }, rotate: { start: 0, end: 220 }, tint: 0xfff2a0, blendMode: 'ADD' }); ready(this);
+      this.input.on(Phaser.Input.Events.POINTER_DOWN, p => this.app && this.app.down(p)); this.input.on(Phaser.Input.Events.POINTER_MOVE, p => p.isDown && this.app && this.app.move(p)); this.input.on(Phaser.Input.Events.POINTER_UP, p => this.app && this.app.up(p));
+    }
+    update(t, dt) { this.app && this.app.tick(performance.now(), Math.min(60, dt)); }
+    burst(x, y, c, n, u) { this.pc = c; this.ps = Math.max(.05, (u || 60) * .0033); this.pB.explode(n, x, y); }
+    twinkle(x, y) { this.pS.explode(4, x, y); }
+    shake(a) { if (!this.calm) this.cameras.main.shake(130, a); }
+    say(x, y, s, u) { const z = Math.max(18 * this.dpr, Math.min(u * .62, 64 * this.dpr)), t = this.add.text(x, y, s, { fontFamily: 'Jua, "Malgun Gothic", sans-serif', fontSize: z + 'px', color: '#fff6c8', stroke: '#5b2b52', strokeThickness: z * .22 }).setOrigin(.5).setDepth(60).setScale(.3); t.x = Phaser.Math.Clamp(x, t.width / 2 + 4, this.scale.width - t.width / 2 - 4); this.tweens.add({ targets: t, scale: 1, duration: 170, ease: 'Back.easeOut' }); this.tweens.add({ targets: t, y: y - u * .7, alpha: 0, delay: 480, duration: 380, onComplete: () => t.destroy() }); }
+    throwItem(k, a, b, done) { const s = this.add.image(a[0], a[1], F, 'i_' + k).setDepth(70).setScale(.2 * this.dpr), z = .46 * this.dpr; const q = { t: 0 }; this.tweens.add({ targets: q, t: 1, duration: 460, ease: 'Sine.easeIn', onUpdate: () => { const t = q.t; s.setPosition(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * 90 * this.dpr).setAngle(t * 540).setScale(z * (.5 + t * .7)); }, onComplete: () => { s.destroy(); this.burst(b[0], b[1], 0xffe08a, 16, 60); done(); } }); }
+  }
+  let game; const dprOf = () => Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+  window.MV = {
+    View, boot, scene: () => sceneRef,
+    start() { if (game) return boot; const d = dprOf(); game = new Phaser.Game({ type: Phaser.AUTO, parent: 'stage', transparent: true, banner: false, audio: { noAudio: true }, render: { antialias: true, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' }, scale: { mode: Phaser.Scale.NONE, width: Math.round(innerWidth * d), height: Math.round(innerHeight * d), zoom: 1 / d }, scene: [Play] }); window.MG = game; return boot; },
+    fit() { const d = dprOf(), s = sceneRef; if (!s) return d; s.dpr = d; s.scale.setZoom(1 / d); s.scale.resize(Math.round(innerWidth * d), Math.round(innerHeight * d)); return d; },
+    sleep(v) { if (game) v ? game.loop.sleep() : game.loop.wake(); }
+  };
+})();

@@ -13,12 +13,14 @@
 | 스카이 아레나 | `sky-arena/` | 턴제 포격 대전 |
 | 열 개의 군단 | `legion-td/` | 군단 디펜스 (혼자, 온라인 1~4인) |
 | 달그믐 마을 | `dalgeumeum/` | 카드 타워 디펜스 |
+| 말랑숲 대소동 | `mallang/` | 3종 퍼즐 대전 (이야기, AI, 온라인 1:1, 한 화면 둘이서) |
 
-화면 효과와 FPS 표시는 모든 게임이 `gfx/gpufx.js` 하나를 같이 씁니다. 왼쪽 FPS 단추에서 품질을 바꾸거나 느린 원인을 찾을 수 있고, F2로 표시를 끄고 켭니다.
+화면 효과와 FPS 표시는 말랑숲 대소동을 뺀 모든 게임이 `gfx/gpufx.js` 하나를 같이 씁니다. 왼쪽 FPS 단추에서 품질을 바꾸거나 느린 원인을 찾을 수 있고, F2로 표시를 끄고 켭니다.
 
 ## 사용한 외부 자료
 - 달그믐 마을 타일: Kenney Tiny Town (CC0) — `dalgeumeum/assets/Kenney-Tiny-Town-License.txt`
 - 달그믐 마을 지형·당산나무·첫 화면·타격 효과: 코드로 그린 그림(이미지 AI 미사용), 타격 효과 제작 도구는 agent-sprite-forge codeart2d
 - 야화 효과: pixelfx (MIT), 3D 모델 일부: Quaternius (CC0)
 - 열 개의 군단: 그림은 AI 이미지 도구로 직접 제작, 음악과 효과음은 코드로 합성, 온라인 연결은 PeerJS (MIT) — `legion-td/peerjs-LICENSE.txt`
+- 말랑숲 대소동: 그림은 AI 이미지 도구(Google Flow)로 제작, 음악과 효과음은 코드로 합성, 게임 엔진은 Phaser 4.3 (MIT, `mallang/phaser.min.js`), 온라인 연결은 PeerJS (MIT) — `mallang/peerjs-LICENSE.txt`, 글꼴은 Jua (OFL)
 - 스카이 아레나: 캐릭터와 배경 그림은 AI 이미지 도구로 제작, 효과음은 Tone.js(MIT)로 합성
