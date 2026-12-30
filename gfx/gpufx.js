@@ -18,6 +18,59 @@
     firefly: [[.85, 1, .45], -.006, .02, 3.4, .75], sand: [[1, .8, .5], .006, .16, 2, .3], spore: [[.6, 1, .5], -.02, .012, 3, .45], bubble: [[.5, .95, 1], -.04, .008, 3, .4], star: [[.8, .82, 1], 0, .004, 1.8, .5], neon: [[.35, .9, 1], .12, .01, 2, .45], spark: [[.7, .75, 1], .02, .08, 2, .5] };
   const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const src = document.querySelector(C.src); if (!src) return;
+
+  // ---------- 큰 화면에서 메뉴·정보 글씨 키우기 ----------
+  // 글씨 크기가 고정된 게임은 큰 모니터에서 메뉴가 상대적으로 작아 보인다. 화면 크기에 맞춘 배율을 --hz 로 알려 준다 (작은 화면은 1 그대로).
+  const HUD = { yahwa: '.hud>*', dalgeumeum: '.hud,#toast,.modal>*', 'legion-td': '#top,#lanes,#next,#sel,#kpick,#bot,#toast', 'blackmoon-keep': '#hud>*,#pbar,#phint,#gclk,#qguide,#tut2,#toast,#fxh,#fxs,#wpm,#mmb' }[GAME];
+  if (HUD) {
+    const st = document.createElement('style'), D = document.documentElement; st.textContent = HUD.split(',').map(s => 'html.hz ' + s).join(',') + '{zoom:var(--hz)}'; document.head.append(st); let z0 = 1;
+    const fitH = () => { const z = innerWidth < 1400 || innerHeight < 640 ? 1 : Math.max(1, Math.min(2, Math.min(innerWidth / 1700, innerHeight / 820))), k = Math.round(z * 20) / 20; if (k === z0) return; z0 = k; D.style.setProperty('--hz', k); D.classList.toggle('hz', k > 1); dispatchEvent(new Event('resize')); };
+    addEventListener('resize', fitH); fitH();
+  }
+
+  // ---------- 또렷한 글씨 판 ----------
+  // 게임 그림판은 자동 화질·효과 합성 때문에 모니터보다 낮은 해상도로 그려질 수 있어 글씨가 흐려진다.
+  // 그림판에 쓰는 글씨(fillText·strokeText)만 모니터 실제 화소로 된 투명 판에 같은 자리·같은 비율로 그린다.
+  // 게임은 한 장면을 그리기 시작할 때 TXL.begin()만 부르면 된다. 부르지 않는 장면은 예전대로 그림판에 쓴다.
+  window.TXL = (() => {
+    const X = src.getContext('2d'), PR = CanvasRenderingContext2D.prototype, F0 = PR.fillText, S0 = PR.strokeText; if (!X) return null;
+    const tv = document.createElement('canvas'), Y = tv.getContext('2d'), MIN = { yahwa: 11, 'legion-td': 12, dalgeumeum: 12 }[GAME] || 10, sz = {}; tv.id = 'gfxText'; src.insertAdjacentElement('afterend', tv); let live = 0, dirty = 0, fitT = 0, clip = null, box = '', d = 1, saved = [];
+    function fit() {
+      const p = getComputedStyle(src), f = p.position === 'fixed', r = src.getBoundingClientRect(), cw = src.clientWidth, ch = src.clientHeight; if (!cw || !ch) return; const z = Math.max(1, Math.min(3, r.width / cw || 1)); d = Math.min(3, (window.devicePixelRatio || 1) * z);
+      const L = f ? 0 : src.offsetLeft, T = f ? 0 : src.offsetTop, w = Math.round(cw * d), h = Math.round(ch * d), k = [f, L, T, cw, ch, p.zIndex, src.style.transform].join();
+      if (k !== box) { box = k; Object.assign(tv.style, { position: f ? 'fixed' : 'absolute', left: L + 'px', top: T + 'px', right: 'auto', bottom: 'auto', width: cw + 'px', height: ch + 'px', zIndex: p.zIndex, transform: src.style.transform, pointerEvents: 'none', background: 'none', margin: 0, border: 0 }); }
+      if (tv.width !== w || tv.height !== h) { tv.width = w; tv.height = h; }
+    }
+    function wipe() { if (dirty) { Y.setTransform(1, 0, 0, 1, 0, 0); Y.clearRect(0, 0, tv.width, tv.height); dirty = 0; } }
+    const size = (f) => sz[f] ?? (sz[f] = +(/([\d.]+)px/.exec(f) || [0, 10])[1]);
+    function put(fill, t, x, y, mw) {
+      const m = X.getTransform(), a = tv.width / src.width, b = tv.height / src.height; dirty = 1; Y.save();
+      if (clip) { Y.setTransform(a, 0, 0, b, 0, 0); Y.beginPath(); Y.rect(...clip); Y.clip(); }
+      Y.setTransform(m.a * a, m.b * b, m.c * a, m.d * b, m.e * a, m.f * b);
+      // 작은 화면에서 읽기 어려울 만큼 작아지면 제자리에서 조금 키운다 (가로세로 같은 비율)
+      const e = size(X.font) * Math.hypot(m.c * a, m.d * b) / d; if (e < MIN && e > 3) { const k = Math.min(1.4, MIN / e); Y.translate(x, y); Y.scale(k, k); Y.translate(-x, -y); }
+      Y.font = X.font; Y.textAlign = X.textAlign; Y.textBaseline = X.textBaseline; Y.globalAlpha = X.globalAlpha; if (X.shadowBlur || X.shadowOffsetX || X.shadowOffsetY) { Y.shadowColor = X.shadowColor; Y.shadowBlur = X.shadowBlur * a; Y.shadowOffsetX = X.shadowOffsetX * a; Y.shadowOffsetY = X.shadowOffsetY * b; }
+      if ('letterSpacing' in X) Y.letterSpacing = X.letterSpacing;
+      if (fill) { Y.fillStyle = X.fillStyle; mw === undefined ? F0.call(Y, t, x, y) : F0.call(Y, t, x, y, mw); } else { Y.strokeStyle = X.strokeStyle; Y.lineWidth = X.lineWidth; Y.lineJoin = 'round'; mw === undefined ? S0.call(Y, t, x, y) : S0.call(Y, t, x, y, mw); } Y.restore();
+    }
+    const on = (c) => c === X && live && tv.width && X.globalCompositeOperation === 'source-over' && performance.now() - live < 250;
+    PR.fillText = function (t, x, y, mw) { on(this) ? put(1, t, x, y, mw) : arguments.length > 3 ? F0.call(this, t, x, y, mw) : F0.call(this, t, x, y); };
+    PR.strokeText = function (t, x, y, mw) { on(this) ? put(0, t, x, y, mw) : arguments.length > 3 ? S0.call(this, t, x, y, mw) : S0.call(this, t, x, y); };
+    addEventListener('resize', () => { fitT = 0; });
+    return {
+      begin() { const n = performance.now(); if (n - fitT > 500) { fitT = n; fit(); } wipe(); live = n; clip = null; },
+      end() { wipe(); live = 0; },
+      // 그림판 화소 기준 네모 안에서만 쓰기 / 글씨 위에 판이 덮일 때 그 자리 지우기 (지금 좌표계 기준)
+      clip(x, y, w, h) { if (x == null) { clip = null; return; } const m = X.getTransform(); clip = [x * m.a + m.e, y * m.d + m.f, w * m.a, h * m.d]; },
+      erase(x, y, w, h) { if (!live || !dirty) return; const m = X.getTransform(), a = tv.width / src.width, b = tv.height / src.height; Y.setTransform(1, 0, 0, 1, 0, 0); Y.clearRect((x * m.a + m.e) * a, (y * m.d + m.f) * b, w * m.a * a, h * m.d * b); },
+    };
+  })();
+  // 흑월 성채: 본체가 커서 여기서 붙인다. 장면을 그리기 직전에 글씨 판을 비우고, 메뉴 화면에서는 끈다
+  if (GAME === 'blackmoon-keep' && window.TXL) {
+    const st = document.createElement('style'); st.textContent = 'body.mob #phint{font-size:11.5px!important;bottom:calc(32px + env(safe-area-inset-bottom))!important}body.mob #gclk{font-size:12px!important}#hpbox #mpbar{height:16px!important}#hpbox #mpt{font-size:11px!important;letter-spacing:-.03em;white-space:nowrap}#hpbox .bar span .ei{position:static!important;display:inline;font-size:inherit;line-height:inherit}'; document.head.append(st);
+    const wrap = () => { try { const r = window.render; if (typeof r === 'function' && !r._txl) { const f = window.render = function () { TXL.begin(); return r.apply(this, arguments); }; f._txl = 1; } if (typeof Plaza !== 'undefined' && Plaza.frame && !Plaza.frame._txl) { const p = Plaza.frame; Plaza.frame = function () { TXL.begin(); return p.apply(this, arguments); }; Plaza.frame._txl = 1; } if (typeof MODE !== 'undefined' && MODE !== 'run' && MODE !== 'plaza') TXL.end(); } catch (e) {} };
+    wrap(); setInterval(wrap, 300);
+  }
   const $S = () => window.GFXS || (C.state && C.state()) || {};
   let mode = store.get('gfx_q', 'auto'), show = store.get('gfx_fps', '1') === '1', AK = 'gfx_auto_' + GAME, Q = mode === 'auto' ? +store.get(AK, 3) : +mode, gl = null, dead = false, cv, P = {}, T = {}, W = 0, H = 0, sw = 0, sh = 0, timer = null, tq = [], gpuMs = 0;
   const off = {}; // 원인 찾기용 임시 끄기
@@ -134,7 +187,7 @@
   const ui = document.createElement('div'); ui.id = 'gfxUi'; const css = document.createElement('style');
   css.textContent = '#gfxUi{position:fixed;left:6px;top:50%;z-index:2147483647;font:600 12px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;color:#e9e4d6;user-select:none;-webkit-user-select:none}#gfxUi[hidden]{display:none}#gfxUi button{all:unset;cursor:pointer;box-sizing:border-box}#gfxUi button:focus-visible{outline:2px solid #e4b45a}#gfxUi #gfxB{padding:3px 8px;background:rgba(9,10,14,.72);border:1px solid rgba(190,160,100,.35);border-radius:4px;font-variant-numeric:tabular-nums;touch-action:none}#gfxB i{font-style:normal;color:#8fd6a0}#gfxB.m i{color:#f0c466}#gfxB.b i{color:#ff7b6b}#gfxP{margin-top:6px;width:236px;padding:10px 12px;background:rgba(11,12,17,.95);border:1px solid rgba(190,160,100,.4);border-radius:6px;font-weight:500}#gfxP[hidden]{display:none}#gfxP b{display:block;margin:0 0 4px;color:#e4c98d}#gfxP p{margin:0 0 8px;color:#c4beb0;white-space:pre-line}#gfxP .q{display:flex;gap:4px;margin:0 0 8px}#gfxUi #gfxP .q button,#gfxUi #gfxP .a button{padding:4px 7px;border:1px solid #4a4334;border-radius:4px;text-align:center;flex:1;white-space:nowrap}#gfxUi #gfxP .q button.on{background:#6b4d1f;color:#fff}#gfxP .a{display:flex;gap:4px}';
   ui.innerHTML = '<button id="gfxB" title="누르면 화면 효과 조절"><i>--</i> FPS</button><div id="gfxP" hidden><b>화면 효과</b><div class="q"></div><p id="gfxT"></p><div class="a"><button id="gfxD">느린 원인 찾기</button><button id="gfxH">FPS 숨기기</button></div></div>';
-  const mount = () => { document.head.append(css); (document.fullscreenElement || document.body).append(ui); ui.hidden = true; const y = +store.get('gfx_y', innerHeight < 480 ? { yahwa: 76, 'legion-td': 26, dalgeumeum: 82, 'blackmoon-keep': 67, 'sky-arena': 36 }[GAME] || 50 : { yahwa: 60, 'legion-td': 24, dalgeumeum: 80, 'sky-arena': 34 }[GAME] || 50); ui.style.top = Math.max(2, Math.min(94, y)) + '%'; }; document.body ? mount() : addEventListener('DOMContentLoaded', mount);
+  const mount = () => { document.head.append(css); (document.fullscreenElement || document.body).append(ui); ui.hidden = true; const y = +store.get('gfx_y', innerHeight < 480 ? { yahwa: 76, 'legion-td': 26, dalgeumeum: 82, 'blackmoon-keep': 67, 'sky-arena': 36 }[GAME] || 50 : { yahwa: 60, 'legion-td': 24, dalgeumeum: 80, 'sky-arena': innerWidth < 600 ? 26 : 34 }[GAME] || 50); ui.style.top = Math.max(2, Math.min(94, y)) + '%'; }; document.body ? mount() : addEventListener('DOMContentLoaded', mount);
   const g = (i) => ui.querySelector('#' + i), QN = [['auto', '자동'], ['3', '높음'], ['2', '중간'], ['1', '낮음'], ['0', '끔']];
   QN.forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.dataset.k = k; b.onclick = () => { mode = k; store.set('gfx_q', k); bad = good = tries = before = 0; setQ(k === 'auto' ? 3 : +k); paint(); }; ui.querySelector('.q').append(b); });
   function why() { const e = M.fx + gpuMs; return M.ms < 18.5 ? '여유 있음' : M.js > M.ms * .5 ? '게임 계산' : e > M.ms * .4 ? 'GPU 효과' : '게임 화면 그리기'; }
