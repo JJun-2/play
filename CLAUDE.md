@@ -11,3 +11,5 @@
 - API 키, 토큰, 비밀번호, 개인정보는 코드와 커밋에 넣지 않는다.
 - 새 게임은 폴더와 `index.html`만 올려도 카드가 자동으로 생긴다(이름은 `<title>`, 설명은 `<meta name="description">`). 아이콘·태그까지 꾸미려면 메인 `index.html`의 카드와 `NAMES`에 추가하고, `README.md` 표에도 넣는다.
 - Claude 게시 페이지(아티팩트)에만 올리면 게임방에는 반영되지 않는다. 게시했으면 같은 파일을 이 저장소에도 올린다(흑월 성채: 단일 HTML 끝에 `화면 맞춤` 스크립트를 다시 붙여서 `blackmoon-keep/index.html`로).
+- 모든 게임 `index.html` 끝의 `<script src="../gfx/gpufx.js?v=…"></script>`(공통 GPU 효과·FPS 표시)를 지우지 않는다. 파일을 통째로 다시 올릴 때는 이 줄을 다시 붙인다. `gfx/gpufx.js`를 고치면 다섯 게임의 `?v=`를 함께 올린다.
+- 흑월 성채의 예전 고화질 필터(HQ)는 공통 효과와 동시에 돌리지 않는다. HQ 루프의 `!(window.GPUFX && (GPUFX.on || GPUFX.slow))` 조건을 유지한다.
