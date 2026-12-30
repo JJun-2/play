@@ -2132,6 +2132,7 @@
         #fxBanner { top: 31% !important; } #chargeWrap { bottom: 84px !important; border-radius: 4px !important; }
         .ux { position: absolute; inset: 0; overflow: hidden; background: #000; animation: uxOut 2.1s both; container-type: size; isolation: isolate; }
         .ux-en { position: absolute; inset: -8%; background-size: cover; background-position: center; animation: uxZoom 2.1s cubic-bezier(.1,.8,.3,1) both; } .ux.r .ux-en { scale: -1 1; } .ux.r .ux-tint { scale: -1 1; }
+        html:has(body:not(.in-battle)) #fsfitBar { left: auto; right: 10px; } html:has(body:not(.in-battle)) #fsfitPan { left: auto; right: 0; }
         .ux-el { position: absolute; width: 150cqh; height: 150cqh; background-size: 400% 300%; mix-blend-mode: screen; top: 50%; translate: -50% -50%; animation: uxEl 2.1s cubic-bezier(.1,.8,.3,1) both; } .ux.l .ux-el.a { left: 30%; } .ux.r .ux-el.a { left: 70%; } .ux-el.b { width: 78cqh; height: 78cqh; top: 30%; animation-delay: .28s; } .ux.l .ux-el.b { left: 78%; } .ux.r .ux-el.b { left: 22%; } .ux-el.spin { animation-name: uxElS; }
         @keyframes uxEl { 0% { scale: .2; opacity: 0; } 18% { opacity: 1; } 34% { scale: 1.05; } 100% { scale: 1.28; opacity: .75; } } @keyframes uxElS { 0% { scale: .2; opacity: 0; rotate: -70deg; } 18% { opacity: 1; } 34% { scale: 1.05; } 100% { scale: 1.28; opacity: .75; rotate: 60deg; } }
         .ux-say { margin-top: 2.4cqh; font-size: 4.3cqh; line-height: 1.35; font-weight: 700; color: #ffe9bd; text-shadow: 0 .3cqh 1.4cqh #000, 0 0 .6cqh #000; animation: uxT 2.1s .25s both; }
@@ -8664,12 +8665,14 @@
                 ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = 2; topLine(0); ctx.stroke();
                 ctx.restore();
                 // 풀·자갈
+                const gA = new Path2D(), gB = new Path2D(), pA = new Path2D(), pB = new Path2D();
                 for (let x = Math.ceil(vx0 / 5) * 5; x < vx1; x += 5) {
                     const h1 = _hash(x), gy = battle.terrain[x]; if (h1 < .38 || gy >= battle.hazardY - 6) continue;
-                    if (h1 > .93) { const r = 1.6 + _hash(x + 3) * 3; ctx.fillStyle = 'rgba(14,18,28,.85)'; ctx.beginPath(); ctx.ellipse(x, gy - r * .4, r * 1.3, r, 0, 0, 6.3); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.ellipse(x - r * .3, gy - r * .8, r * .6, r * .35, 0, 0, 6.3); ctx.fill(); continue; }
+                    if (h1 > .93) { const r = 1.6 + _hash(x + 3) * 3; pA.moveTo(x + r * 1.3, gy - r * .4); pA.ellipse(x, gy - r * .4, r * 1.3, r, 0, 0, 6.3); pB.moveTo(x + r * .3, gy - r * .8); pB.ellipse(x - r * .3, gy - r * .8, r * .6, r * .35, 0, 0, 6.3); continue; }
                     const hh = 2.5 + h1 * 5.5, sway = Math.sin(timeSec * 2.4 + x * .07) * .8 + battle.wind * .7;
-                    ctx.strokeStyle = h1 > .66 ? mapObj.groundTop : mapObj.groundMid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, gy + 1); ctx.quadraticCurveTo(x + sway * .3, gy - hh * .6, x + sway, gy - hh); ctx.stroke();
+                    const gp = h1 > .66 ? gA : gB; gp.moveTo(x, gy + 1); gp.quadraticCurveTo(x + sway * .3, gy - hh * .6, x + sway, gy - hh);
                 }
+                ctx.fillStyle = 'rgba(14,18,28,.85)'; ctx.fill(pA); ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fill(pB); ctx.lineWidth = 1; ctx.strokeStyle = mapObj.groundMid; ctx.stroke(gB); ctx.strokeStyle = mapObj.groundTop; ctx.stroke(gA);
             }
 
             // 공중 발판 (2층 이상)
@@ -8956,7 +8959,7 @@
             initFirebase();
         });
     </script>
-<script src="../gfx/gpufx.js?v=1"></script>
+<script src="../gfx/gpufx.js?v=2"></script>
 <script>/* 화면 맞춤: ⛶ 최대화(전체 화면) + ⚙ 화면 배율(자동·직접) — 모든 게임 공용 v4 */
 (function(){if(window.__fsfit)return;window.__fsfit=3;const D=document,H=D.documentElement,KEY='fsfit:'+location.pathname;
  const st=D.createElement('style');st.textContent=`#fsfitBar{position:fixed;left:10px;bottom:10px;z-index:2147483000;display:flex;gap:6px;align-items:flex-end;font:600 13px/1.3 "Noto Sans KR",sans-serif;zoom:1!important}
