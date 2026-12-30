@@ -14,6 +14,8 @@
 | 열 개의 군단 | `legion-td/` | 군단 디펜스 (혼자, 온라인 1~4인) |
 | 달그믐 마을 | `dalgeumeum/` | 카드 타워 디펜스 |
 
+화면 효과와 FPS 표시는 모든 게임이 `gfx/gpufx.js` 하나를 같이 씁니다. 왼쪽 FPS 단추에서 품질을 바꾸거나 느린 원인을 찾을 수 있고, F2로 표시를 끄고 켭니다.
+
 ## 사용한 외부 자료
 - 달그믐 마을 타일: Kenney Tiny Town (CC0) — `dalgeumeum/assets/Kenney-Tiny-Town-License.txt`
 - 야화 효과: pixelfx (MIT), 3D 모델 일부: Quaternius (CC0)
