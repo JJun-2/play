@@ -2452,6 +2452,7 @@ cv.addEventListener('pointerdown', (e) => {
         <div class="krow rg"><span>☀️ 화면 밝기</span><input type="range" id="se-br" min="0" max="100" value="${s.bright | 0}"><b id="se-brn">${s.bright | 0}</b></div>
         <div class="krow"><span>✨ 고화질 필터 <small class="dim">(도트 스무딩·빛 번짐·색감)</small></span><button id="se-hq">${s.hq === false ? '꺼짐' : '켜짐'}</button></div>
         <div class="krow"><span>📳 화면 흔들림 <small class="dim">(타격·폭발 연출, 멀미가 나면 줄이세요)</small></span><button id="se-shk">${s.shake === 0 ? '꺼짐' : s.shake === 0.5 ? '약하게' : '보통'}</button></div>
+        <div class="krow"><span>📊 FPS 표시 <small class="dim">(화면 왼쪽 위에 프레임·처리 시간 표시)</small></span><button id="se-fps">${s.fps ? '켜짐' : '꺼짐'}</button></div>
         <div class="krow"><span>🖼 일러스트 연출 <small class="dim">(영웅 초상·구역 화면·스킬 빛 효과)</small></span><button id="se-ai">${s.aiart === false ? '꺼짐' : '켜짐'}</button></div>
         <div class="krow"><span>🔊 효과음</span><button id="se-snd">${Snd.mute ? '꺼짐' : '켜짐'}</button></div>
         <div class="krow rg"><span>효과음 볼륨</span><input type="range" id="se-vs" min="0" max="100" value="${pc('vsfx')}"><b id="se-vsn">${pc('vsfx')}</b></div>
@@ -2465,6 +2466,7 @@ cv.addEventListener('pointerdown', (e) => {
         $('#se-x', b).onclick = fin; $('#se-bgm', b).onclick = () => { s.bgm = s.bgm === false; save(); Music.sync(); draw(); };
         $('#se-snd', b).onclick = () => { Snd.mute = !Snd.mute; s.mute = Snd.mute; save(); Music.sync(); draw(); }; $('#se-zoom', b).oninput = (e) => { s.zoomPct = +e.target.value; $('#se-zn', b).textContent = s.zoomPct; save(); resize(); }; $('#se-zr', b).onclick = () => { s.zoomPct = 100; $('#se-zoom', b).value = '100'; $('#se-zn', b).textContent = 100; save(); resize(); };
         $('#se-br', b).oninput = (e) => { s.bright = +e.target.value; $('#se-brn', b).textContent = e.target.value; save(); window.applyBright(); };
+        $('#se-fps', b).onclick = () => { s.fps = !s.fps; save(); $('#se-fps', b).textContent = s.fps ? '켜짐' : '꺼짐'; window.PERF && PERF.sync(); };
         $('#se-shk', b).onclick = () => { s.shake = s.shake === 0 ? 1 : s.shake === 0.5 ? 0 : 0.5; save(); $('#se-shk', b).textContent = s.shake === 0 ? '꺼짐' : s.shake === 0.5 ? '약하게' : '보통'; };
         $('#se-ai', b).onclick = () => { s.aiart = s.aiart === false; save(); $('#se-ai', b).textContent = s.aiart === false ? '꺼짐' : '켜짐'; toast('일러스트 연출 ' + (s.aiart === false ? '꺼짐 (타이틀은 다음 접속부터 적용)' : '켜짐')); };
         $('#se-hq', b).onclick = () => { if (window.HQ) HQ.toggle(s.hq === false); $('#se-hq', b).textContent = s.hq === false ? '꺼짐' : '켜짐'; };
@@ -3050,7 +3052,7 @@ setInterval(() => window.applyBright(), 1500);
     _rd(); if (!RUN || !W || W.bio === undefined || MODE !== 'run') return; const cv = ctx.canvas, w = cv.width, h = cv.height, dt = 1 / 60, k = bio().amb, c = W.cam; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (const p of parts) {
       p.p += dt;
-      if (k === 'fog') { p.x += 0.0006 * p.z; if (p.x > 1.1) p.x = -0.1; ctx.globalAlpha = 0.05 * p.z; ctx.fillStyle = '#c8e0d0'; ctx.beginPath(); ctx.ellipse(p.x * w, p.y * h, 80 * p.z * p.s, 14 * p.z, 0, 0, 7); ctx.fill(); }
+      if (k === 'fog') { p.x += 0.0006 * p.z; if (p.x > 1.1) p.x = -0.1; ctx.globalAlpha = 0.075 * p.z; const fb = window.__fogBlob || (window.__fogBlob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(200,224,208,1)'); r.addColorStop(0.5, 'rgba(200,224,208,.4)'); r.addColorStop(1, 'rgba(200,224,208,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c; })()); const fw2 = 190 * p.z * p.s, fh2 = 60 * p.z; ctx.drawImage(fb, p.x * w - fw2, p.y * h - fh2, fw2 * 2, fh2 * 2); }
       else if (k === 'sand') { p.x += 0.012 * p.z; p.y += 0.002; if (p.x > 1.05) { p.x = -0.05; p.y = Math.random(); } if (p.y > 1) p.y = 0; ctx.globalAlpha = 0.28 * p.z; ctx.fillStyle = '#e0c088'; ctx.fillRect(p.x * w, p.y * h, 10 * p.z * p.s, 1); }
       else if (k === 'spore') { p.y -= 0.0012 * p.z; p.x += Math.sin(p.p) * 0.0007; if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); } ctx.globalAlpha = 0.6 * (0.4 + 0.6 * Math.sin(p.p * 2.2)) ** 2; ctx.fillStyle = p.s > 2 ? '#c8ff6a' : '#6affc0'; ctx.fillRect(p.x * w, p.y * h, 2, 2); }
       else if (k === 'snow') { p.y += 0.0035 * p.z; p.x += 0.0012 * p.z + Math.sin(p.p * 0.8) * 0.0006; if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); } if (p.x > 1.05) p.x = -0.05; ctx.globalAlpha = 0.75 * p.z * 0.7; ctx.fillStyle = '#f4faff'; const s = p.s > 2 ? 3 : 2; ctx.fillRect(p.x * w, p.y * h, s, s); }
@@ -10042,17 +10044,16 @@ const Co = { active: false, host: false, guest: false, ghosts: {}, party: [], hi
   cv.insertAdjacentElement('afterend', gq);
   let gl = null, prog = null, tex = null, U = {}, tw = 0, th = 0, bad = false;
   const VSH = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-  const FSH = `precision highp float;uniform sampler2D T;uniform vec2 res;uniform float k;
+  const FSH = `precision highp float;uniform sampler2D T;uniform vec2 res;uniform float k;uniform float q;
   vec4 s(vec2 p){return texture2D(T,p/res);}
   bool eq(vec4 a,vec4 b){return all(lessThan(abs(a-b),vec4(.03)));}
   vec3 bloom(vec2 p){
     vec3 acc=vec3(0.);
-    for(int i=0;i<8;i++){
-      float a=float(i)*0.7854+0.3; vec2 d=vec2(cos(a),sin(a));
-      vec3 c1=s(p+d*k*3.).rgb, c2=s(p+d*k*7.).rgb;
-      acc+=max(c1-vec3(.62),0.)*.9+max(c2-vec3(.6),0.)*.55;
+    for(int i=0;i<4;i++){
+      float a=float(i)*1.5708+0.3; vec2 d=vec2(cos(a),sin(a));
+      acc+=max(s(p+d*k*4.).rgb-vec3(.6),0.)*.8;
     }
-    return acc/8.;
+    return acc/4.;
   }
   vec3 grade(vec3 c){
     float l=dot(c,vec3(.299,.587,.114));
@@ -10066,7 +10067,7 @@ const Co = { active: false, host: false, guest: false, ghosts: {}, party: [], hi
     vec2 b=floor(p/k);vec2 c=(b+.5)*k;vec2 f=p/k-b;
     vec4 A=s(p),C=s(c);
     vec4 o=A;
-    if(eq(A,C)){
+    if(q<1.5&&eq(A,C)){
       vec4 U=s(c-vec2(0.,k)),D=s(c+vec2(0.,k)),L=s(c-vec2(k,0.)),R=s(c+vec2(k,0.));
       vec4 p1=(eq(L,U)&&!eq(L,D)&&!eq(U,R))?U:C;
       vec4 p2=(eq(U,R)&&!eq(U,L)&&!eq(R,D))?R:C;
@@ -10075,7 +10076,7 @@ const Co = { active: false, host: false, guest: false, ghosts: {}, party: [], hi
       vec2 a=smoothstep(.3,.7,f);
       o=mix(mix(p1,p2,a.x),mix(p3,p4,a.x),a.y);
     }
-    vec3 col=grade(o.rgb)+bloom(p)*.42;
+    vec3 col=grade(o.rgb);if(q<0.5)col+=bloom(p)*.42;
     gl_FragColor=vec4(col,1.);
   }`;
   function initGL() {
@@ -10085,7 +10086,7 @@ const Co = { active: false, host: false, guest: false, ghosts: {}, party: [], hi
       prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VSH)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FSH)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
       gl.useProgram(prog); const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      U = { res: gl.getUniformLocation(prog, 'res'), k: gl.getUniformLocation(prog, 'k'), T: gl.getUniformLocation(prog, 'T') };
+      U = { res: gl.getUniformLocation(prog, 'res'), k: gl.getUniformLocation(prog, 'k'), q: gl.getUniformLocation(prog, 'q'), T: gl.getUniformLocation(prog, 'T') };
       tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -10094,7 +10095,7 @@ const Co = { active: false, host: false, guest: false, ghosts: {}, party: [], hi
   }
   function hqSize() { if (gq.width !== cv.width || gq.height !== cv.height) { gq.width = cv.width; gq.height = cv.height; tw = 0; } }
   let slow = 0, last = 0, cnt = 0;
-  function loop(now) {
+  function loop0(now) {
     requestAnimationFrame(loop);
     if (bad) return;
     const active = on() && typeof MODE !== 'undefined' && (MODE === 'run' || MODE === 'plaza') && cv.getClientRects().length > 0 && getComputedStyle(cv).display !== 'none' && !document.hidden;
@@ -10103,14 +10104,25 @@ const Co = { active: false, host: false, guest: false, ghosts: {}, party: [], hi
     hqSize(); const k = typeof VS === 'number' ? VS : 2; if (Math.abs(k - Math.round(k)) > 0.01) { gq.style.display = 'none'; return; } // 정수 배율일 때만
     gl.viewport(0, 0, gq.width, gq.height);
     if (tw !== cv.width || th !== cv.height) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); tw = cv.width; th = cv.height; } else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, cv);
-    gl.uniform2f(U.res, gq.width, gq.height); gl.uniform1f(U.k, k); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform2f(U.res, gq.width, gq.height); gl.uniform1f(U.k, k); gl.uniform1f(U.q, window.__hqQ || 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (gq.style.display !== 'block') gq.style.display = 'block';
     gq.style.filter = cv.style.filter || '';
     // 성능 보호: 오래 느리면 자동으로 끔
-    if (last) { const d = now - last; if (d > 34) slow++; else slow = Math.max(0, slow - 1); if (++cnt > 240 && slow > 150) { window.__hqOff = true; gq.style.display = 'none'; try { toast('⚡ 기기가 느려서 고화질 필터를 잠시 껐어요 (설정에서 다시 켤 수 있어요)', 3500); } catch (e) {} } } last = now;
+    if (last) {
+      const d = now - last; if (d > 24) slow++; else slow = Math.max(0, slow - 1); cnt++;
+      // 단계별 자동 절약: 블룸 끄기 → 외곽 스무딩 끄기 → 필터 끄기 (매 90프레임 판단)
+      if (cnt >= 90) {
+        if (slow > 55) {
+          const q = window.__hqQ || 0;
+          if (q < 2) { window.__hqQ = q + 1; } else { window.__hqOff = true; gq.style.display = 'none'; try { toast('⚡ 기기가 느려서 고화질 필터를 잠시 껐어요 (설정에서 다시 켤 수 있어요)', 3500); } catch (e) {} }
+        }
+        cnt = 0; slow = 0;
+      }
+    } last = now;
   }
+  const loop = function (now) { if (!(window.PERF && PERF.on)) return loop0(now); const a = performance.now(); loop0(now); try { if (gl && !bad) gl.finish(); } catch (e) {} window.__perf.post += performance.now() - a; };
   requestAnimationFrame(loop);
-  window.HQ = { on, toggle(v) { S().hq = v; if (typeof save === 'function') save(); window.__hqOff = false; resize(); } };
+  window.HQ = { on, toggle(v) { S().hq = v; if (typeof save === 'function') save(); window.__hqOff = false; window.__hqQ = 0; resize(); } };
   hqSize(); try { resize(); } catch (e) {}
 })();
 
@@ -11149,6 +11161,180 @@ html.dk ::-webkit-scrollbar{width:9px;height:9px}html.dk ::-webkit-scrollbar-thu
   emo(document.body); setTimeout(() => emo(document.body), 600); setTimeout(() => emo(document.body), 2500);
 })();
 
+// ===== 04p_visual.js : 2D 질감·발광·반사·입자 강화 (배치 렌더: 캐시된 스프라이트를 모아서 그림) =====
+(function () {
+  'use strict';
+  const S = () => (typeof SAVE !== 'undefined' && SAVE && SAVE.settings) || {};
+  const lite = () => (window.__hqQ | 0) >= 1 || window.__hqOff || window.__vfxOff || S().vfx === false;
+  const mk = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
+
+  // 1) 재질 타일: 균열·이끼·돌결을 섞은 128px 타일 (월드 좌표에 고정, 곱하기 합성)
+  const tex = {};
+  function tile(th) {
+    if (tex[th]) return tex[th];
+    let s = 1234 + th * 77; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    return (tex[th] = mk(128, 128, (g, w, h) => {
+      g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 260; i++) { const x = rnd() * w, y = rnd() * h, r = 1 + rnd() * 5, l = rnd() > 0.5 ? 255 : 0; g.fillStyle = `rgba(${l},${l},${l},${0.035 + rnd() * 0.05})`; g.beginPath(); g.ellipse(x, y, r * 1.6, r, rnd() * 3, 0, 7); g.fill(); }
+      g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 0.7;
+      for (let i = 0; i < 9; i++) { let x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (rnd() - 0.5) * 16; y += (rnd() - 0.2) * 14; g.lineTo(x, y); } g.stroke(); }
+      g.strokeStyle = th ? 'rgba(150,100,255,.07)' : 'rgba(120,200,110,.07)'; g.lineWidth = 2;
+      for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(rnd() * w, rnd() * h, 4 + rnd() * 10, 0, rnd() * 5); g.stroke(); }
+      // 가장자리 이음새 숨김: 반대편으로 한 번 더
+      const cp = mk(w, h, (g2) => g2.drawImage(g.canvas, 0, 0)); g.globalAlpha = 0.5; g.drawImage(cp, 64, 64); g.drawImage(cp, -64, -64); g.globalAlpha = 1;
+    }));
+  }
+  // 2) 발광 스프라이트 캐시 (색별)
+  const glows = {};
+  const glow = (rgb) => glows[rgb] || (glows[rgb] = mk(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, `rgba(${rgb},.9)`); r.addColorStop(0.35, `rgba(${rgb},.32)`); r.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }));
+  // 3) 입자 (먼지·불씨·반딧불) — 고정 개수, 한 번에 배치
+  let parts = null;
+  function initParts(th) {
+    parts = []; const n = 24;
+    for (let i = 0; i < n; i++) parts.push({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.9, p: Math.random() * 6.28, k: Math.random() < 0.3 ? 1 : 0 });
+    parts.th = th;
+  }
+
+  // 바닥 캔버스에 재질을 한 번만 입힘 (매 프레임 비용 0)
+  function bake() {
+    W.__tx = 1;
+    try {
+      const f = W.floor, g = f.getContext('2d'), fs = W.fs || 1, th = W.theme ? 1 : 0, pt = g.createPattern(tile(th), 'repeat');
+      g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.6; g.scale(fs, fs); g.fillStyle = pt; g.fillRect(0, 0, f.width / fs, f.height / fs); g.restore();
+    } catch (e) { window.__vfxErr = String(e); }
+  }
+  const _render = render;
+  render = function () {
+    if (typeof MODE !== 'undefined' && MODE === 'run' && W && W.floor && !W.__tx && !lite()) bake();
+    _render.apply(this, arguments);
+    if (typeof MODE === 'undefined' || MODE !== 'run' || !W || !W.cam || lite()) return;
+    try {
+      const th = W.theme ? 1 : 0, c = W.cam, t = W.t || 0;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const toS0 = 0;
+      // 발광 (출구·상자·모닥불류)
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
+      const toS = (x, y) => [(x - c.x) * VS, (y - c.y) * VS];
+      const gl = (x, y, r, rgb, a) => { const [sx, sy] = toS(x, y), R2 = r * VS; if (sx < -R2 || sy < -R2 || sx > cv.width + R2 || sy > cv.height + R2) return; ctx.globalAlpha = a; ctx.drawImage(glow(rgb), sx - R2, sy - R2, R2 * 2, R2 * 2); };
+      const ex = W.exit; if (ex) gl(ex.open ? ex.x : ex.x, ex.y, ex.open ? 70 : 40, ex.open ? '120,255,200' : '255,70,100', 0.35 + 0.12 * Math.sin(t * 3));
+      for (const ch of W.chests) if (!ch.open) gl(ch.x, ch.y - 6, 34, '255,200,90', 0.35 + 0.1 * Math.sin(t * 4 + ch.x));
+      for (const d of W.drops) { const q = d.it && d.it.rar | 0; if (q >= 2) gl(d.x, d.y - 4, 22 + q * 4, q >= 4 ? '255,140,40' : q === 3 ? '255,230,90' : '120,170,255', 0.4); }
+      // 입자
+      if (!parts || parts.th !== th) initParts(th);
+      const rgbA = th ? '190,140,255' : '170,230,130', rgbB = '255,150,60';
+      for (const p of parts) {
+        const wx = c.x + ((p.x * VW * 1.2 + t * 6 * p.z + Math.sin(t * 0.6 + p.p) * 10) % (VW * 1.2) + VW * 1.2) % (VW * 1.2) - VW * 0.1;
+        const wy = c.y + (((p.y * VH * 1.2 - t * (p.k ? 14 : 4) * p.z) % (VH * 1.2)) + VH * 1.2) % (VH * 1.2) - VH * 0.1;
+        const [sx, sy] = toS(wx, wy), R2 = (p.k ? 7 : 5) * p.z * VS;
+        ctx.globalAlpha = (0.25 + 0.35 * Math.abs(Math.sin(t * 1.4 + p.p))) * p.z;
+        ctx.drawImage(glow(p.k ? rgbB : rgbA), sx - R2, sy - R2, R2 * 2, R2 * 2);
+      }
+      ctx.restore();
+    } catch (e) { window.__vfxErr = String(e); }
+  };
+
+  // 4) 바닥 반사: 영웅 발밑에 뒤집힌 옅은 상
+  const _dp = drawPlayer;
+  drawPlayer = function () {
+    _dp.apply(this, arguments);
+    if (lite() || typeof P === 'undefined' || !P || MODE !== 'run') return;
+    try {
+      ctx.save(); ctx.globalAlpha = 0.16; ctx.translate(0, P.y * 2 + 6); ctx.scale(1, -0.55); ctx.translate(0, P.y * 0.82 * 0 );
+      ctx.beginPath(); ctx.rect(P.x - 60, P.y - 80, 120, 80); ctx.restore();
+      ctx.save();
+      ctx.beginPath(); ctx.rect(P.x - 60, P.y + 4, 120, 36); ctx.clip();
+      ctx.globalAlpha = 0.18; ctx.translate(0, P.y + 4); ctx.scale(1, -0.55); ctx.translate(0, -P.y);
+      _dp.apply(this, arguments);
+      ctx.restore();
+    } catch (e) { window.__vfxErr = String(e); }
+  };
+
+  // 자동 절약: 효과를 켠 채로 오래 느리면 이 효과층만 끈다 (재시작 전까지)
+  let lt = 0, slow = 0, n = 0;
+  (function mon(now) {
+    requestAnimationFrame(mon);
+    if (typeof MODE === 'undefined' || MODE !== 'run' || document.hidden) { lt = 0; return; }
+    if (lt) { const d = now - lt; if (d > 28 && d < 500) slow++; else if (slow > 0) slow--; if (++n >= 180) { if (slow > 100 && !window.__vfxOff && !(window.PERF && PERF.on === 'x')) window.__vfxOff = true; n = 0; slow = 0; } } lt = now;
+  })(performance.now());
+})();
+
+// ===== 04o_perf.js : FPS 표시(설정 📊) + 구간별 처리 시간 + 그리기 호출 수 =====
+(function () {
+  'use strict';
+  const S = () => (typeof SAVE !== 'undefined' && SAVE && SAVE.settings) || {};
+  const box = document.createElement('div');
+  box.id = 'perfbox';
+  box.style.cssText = 'position:fixed;left:4px;top:96px;z-index:99999;display:none;pointer-events:none;font:11px/1.35 Consolas,monospace;color:#bff;background:rgba(0,0,0,.62);padding:4px 7px;border-radius:5px;white-space:pre;text-shadow:0 1px 0 #000';
+  document.body.appendChild(box);
+  const T = { update: 0, render: 0, hud: 0, plaza: 0, post: 0, frames: 0, raf: 0 };
+  const C = { drawImage: 0, grad: 0, lighter: 0, filter: 0, shadow: 0, save: 0, path: 0 };
+  let on = false, t0 = performance.now(), lastRaf = performance.now(), fpsHist = [], shown = null, worst = 0;
+  window.__perf = T; window.__perfC = C;
+
+  // 구간 시간: 켜져 있을 때만 측정
+  const wrap = (name, key) => {
+    try {
+      const f = eval(name);
+      eval(name + ' = function(){ if(!window.PERF||!PERF.on) return f.apply(this,arguments); const a=performance.now(); try{ return f.apply(this,arguments);} finally{ __perf.' + key + ' += performance.now()-a; } }');
+    } catch (e) {}
+  };
+  wrap('update', 'update'); wrap('render', 'render'); wrap('hudUpdate', 'hud');
+  if (typeof Plaza !== 'undefined' && Plaza.frame) { const pf = Plaza.frame.bind(Plaza); Plaza.frame = function () { if (!on) return pf.apply(null, arguments); const a = performance.now(); try { return pf.apply(null, arguments); } finally { T.plaza += performance.now() - a; } }; }
+
+  // 그리기 호출 수: 켜져 있을 때만 prototype 을 가로챈다
+  const P = CanvasRenderingContext2D.prototype, orig = {};
+  const hook = (n, k) => { orig[n] = P[n]; P[n] = function () { C[k]++; return orig[n].apply(this, arguments); }; };
+  let hooked = false;
+  function hookAll() {
+    if (hooked) return; hooked = true;
+    hook('drawImage', 'drawImage'); hook('createRadialGradient', 'grad'); hook('createLinearGradient', 'grad'); hook('save', 'save'); hook('fill', 'path'); hook('stroke', 'path');
+    const gco = Object.getOwnPropertyDescriptor(P, 'globalCompositeOperation'); if (gco) Object.defineProperty(P, 'globalCompositeOperation', { get: gco.get, set(v) { if (v === 'lighter') C.lighter++; gco.set.call(this, v); }, configurable: true });
+    const fl = Object.getOwnPropertyDescriptor(P, 'filter'); if (fl) Object.defineProperty(P, 'filter', { get: fl.get, set(v) { if (v && v !== 'none') C.filter++; fl.set.call(this, v); }, configurable: true });
+    const sb = Object.getOwnPropertyDescriptor(P, 'shadowBlur'); if (sb) Object.defineProperty(P, 'shadowBlur', { get: sb.get, set(v) { if (v) C.shadow++; sb.set.call(this, v); }, configurable: true });
+  }
+  function unhookAll() {
+    if (!hooked) return; hooked = false;
+    for (const n in orig) P[n] = orig[n];
+    for (const k of ['globalCompositeOperation', 'filter', 'shadowBlur']) { /* 접근자는 가볍게 두고 계수만 멈춤 */ }
+  }
+  function ents() {
+    try {
+      if (MODE === 'run' && W) return `적 ${W.enemies.length} 투사체 ${W.projs.length + W.eprojs.length} 이펙트 ${W.fxs.length} 글자 ${W.texts.length} 드롭 ${W.drops.length}`;
+      if (MODE === 'plaza') return '마을';
+    } catch (e) {} return '';
+  }
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (!on) return;
+    const d = now - lastRaf; lastRaf = now; T.frames++; fpsHist.push(d); if (d > worst) worst = d;
+    if (now - t0 >= 500) {
+      const n = T.frames, el = now - t0, fps = n * 1000 / el;
+      const avg = (v) => (v / n).toFixed(1);
+      const busy = (T.update + T.render + T.hud + T.plaza + T.post) / n;
+      const gpuWait = Math.max(0, el / n - busy);
+      const mx = Math.max(...fpsHist).toFixed(0);
+      const per = (v) => Math.round(v / n);
+      const lines = [`FPS ${fps.toFixed(0)}  (${(el / n).toFixed(1)}ms, 최대 ${mx}ms)`,
+        `update ${avg(T.update)}  render ${avg(T.render)}  hud ${avg(T.hud)}${T.plaza ? '  마을 ' + avg(T.plaza) : ''}  필터 ${avg(T.post)}  대기 ${gpuWait.toFixed(1)}ms`,
+        `drawImage ${per(C.drawImage)}  그라데이션 ${per(C.grad)}  발광합성 ${per(C.lighter)}  filter ${per(C.filter)}  그림자 ${per(C.shadow)}  경로 ${per(C.path)}`,
+        ents()];
+      window.__perfLast = { fps, ms: el / n, update: T.update / n, render: T.render / n, hud: T.hud / n, plaza: T.plaza / n, post: T.post / n, wait: gpuWait, drawImage: per(C.drawImage), grad: per(C.grad), lighter: per(C.lighter), filter: per(C.filter), shadow: per(C.shadow), path: per(C.path), ents: ents(), worst: +mx };
+      box.textContent = lines.join('\n');
+      box.style.color = fps >= 55 ? '#9f9' : fps >= 40 ? '#ff9' : '#f99';
+      for (const k in T) T[k] = 0; for (const k in C) C[k] = 0; fpsHist = []; t0 = now;
+    }
+  }
+  function sync() {
+    on = !!S().fps || !!window.__perfForce;
+    box.style.display = on ? 'block' : 'none';
+    if (on) { hookAll(); t0 = performance.now(); T.frames = 0; for (const k in T) T[k] = 0; for (const k in C) C[k] = 0; fpsHist = []; } else unhookAll();
+    window.PERF.on = on;
+  }
+  window.PERF = { on: false, sync, force(v) { window.__perfForce = v; sync(); } };
+  requestAnimationFrame(tick);
+  setTimeout(sync, 300); setInterval(sync, 3000);
+})();
+
 // ===== 부팅 =====
 (async function boot() {
   loadSave(); const bar = $('#loadbar');
@@ -11159,6 +11345,7 @@ html.dk ::-webkit-scrollbar{width:9px;height:9px}html.dk ::-webkit-scrollbar-thu
 window.__dbg = { get RUN() { return RUN; }, get W() { return W; }, get P() { return P; }, SAVE: () => SAVE, NET, Net, UI, startRun, castSkill, makeItem, curHero, update: (dt) => update(dt), render, doDash, usePotion, enterStage, openExit };
 
 </script>
+
 <script>/* 화면 맞춤: ⛶ 최대화(전체 화면) + ⚙ 화면 배율(자동·직접) — 모든 게임 공용 v3 */
 (function(){if(window.__fsfit)return;window.__fsfit=3;const D=document,H=D.documentElement,KEY='fsfit:'+location.pathname;
  const st=D.createElement('style');st.textContent=`#fsfitBar{position:fixed;left:10px;bottom:10px;z-index:2147483000;display:flex;gap:6px;align-items:flex-end;font:600 13px/1.3 "Noto Sans KR",sans-serif;zoom:1!important}
