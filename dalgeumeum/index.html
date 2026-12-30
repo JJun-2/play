@@ -2475,6 +2475,7 @@ window.LC_TILEMAP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAACwCAMAAAB
   };
 })(window);
 </script>
+<script src="art2.js?v=20261230a"></script>
 <script>
 /* 화면 그리기: 지도·건물·좀비·투사체·폭발·조명 */
 (function (g) {
@@ -2498,7 +2499,7 @@ window.LC_TILEMAP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAACwCAMAAAB
     const w = cv.clientWidth || 960, h = cv.clientHeight || 600;
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; lightCv.width = w; lightCv.height = h; }
   };
-  R.reset = function () { parts = []; shots = []; texts = []; rings = []; bolts = []; zpos.clear(); hpos = []; dark = 0; };
+  R.reset = function () { parts = []; shots = []; texts = []; rings = []; bolts = []; zpos.clear(); hpos = []; dark = 0; LC.Art.fxClear(); };
   R.center = function (S, pi) { const home = LC.homeOf(S, pi || 0); cam.z = Math.max(2, Math.min(4.5, Math.min(cv.width / (15 * T), cv.height / (11 * T)))); cam.x = (home.x + 0.5) * T; cam.y = (home.y + 0.5) * T; };
   R.clampCam = function (S) {
     cam.z = Math.max(1.2, Math.min(7, cam.z));
@@ -2518,7 +2519,7 @@ window.LC_TILEMAP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAACwCAMAAAB
   const float = (x, y, s, c, size = 12) => { if (texts.length < 80) texts.push({ x: x + rnd(-0.2, 0.2), y, s, c, size, t: 0 }); };
 
   R.event = function (e, opt) {
-    const A = LC.Audio;
+    const A = LC.Audio; LC.Art.fxEvent(e, opt);
     switch (e.k) {
       case 'shot': {
         const kind = e.kind;
@@ -2563,6 +2564,7 @@ window.LC_TILEMAP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAACwCAMAAAB
       s.t += dt;
       if (s.t >= s.dur && s.boom) { s.boom = false; rings.push({ x: s.x2, y: s.y2, r: 2, t: 0, life: 0.5, c: '#ff8a3a' }); burst(s.x2, s.y2, 70, ['#fff3b0', '#ffb13b', '#ff4a1c', '#52403a'], 6, 0.9, 3, 4); shake = 10; LC.Audio.play('boom'); }
     }
+    for (const s of shots) if (s.t >= s.dur && s.kind === 'frost') LC.Art.fxHit('frost', s.x2, s.y2);
     shots = shots.filter(s => s.t < s.dur);
     texts = texts.filter(t => (t.t += dt) < 0.9);
     rings = rings.filter(r => (r.t += dt) < r.life);
@@ -2596,6 +2598,7 @@ window.LC_TILEMAP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAACwCAMAAAB
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const i = y * W + x, px = Math.floor(sx(x)), py = Math.floor(sy(y));
       cx.drawImage(A.terrain(S.map[i], A.hash(x, y), frame), px, py, size, size);
+      if (S.seen[i]) { const tk = S.map[i], hh = A.hash(x, y); if (tk === 3 || tk === 4) [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([ax, ay], q) => { const nx = x + ax, ny = y + ay; if (nx >= 0 && ny >= 0 && nx < W && ny < H && S.map[ny * W + nx] !== tk) cx.drawImage(A.edge(tk, q, hh), px, py, size, size); }); }
       if (S.glyph[i] && S.seen[i]) { cx.globalAlpha = 0.65 + 0.35 * Math.sin(time * 3 + x); cx.drawImage(A.glyph(S.glyph[i]), px, py, size, size); cx.globalAlpha = 1; }
       if (ui.opt.grid && S.seen[i]) { cx.strokeStyle = '#00000022'; cx.strokeRect(px + 0.5, py + 0.5, ts, ts); }
       if (!S.seen[i]) {
@@ -2769,6 +2772,7 @@ window.LC_TILEMAP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAACwCAMAAAB
         cx.fillStyle = gr; cx.fillRect(fx - 220, fy - 220, 440, 440);
       }
     }
+    A.fxDraw(cx, sx, sy, ts, ui.paused ? 0 : dt);
     // 빛나는 효과는 어둠 위에
     cx.globalCompositeOperation = 'lighter';
     for (const r of rings) { const t = r.t / r.life; cx.globalAlpha = 1 - t; cx.strokeStyle = r.c; cx.lineWidth = (1 - t) * 5 * cam.z; cx.beginPath(); cx.arc(sx(r.x), sy(r.y), r.r * ts * (0.2 + 0.8 * t), 0, 7); cx.stroke(); }
@@ -3485,5 +3489,5 @@ html.fsfit,html.fsfit body{overflow:hidden!important;overscroll-behavior:none}`;
   D.addEventListener('fullscreenchange',()=>{if(!D.fullscreenElement&&fs)setFs(false);else burst()});addEventListener('resize',burst);window.visualViewport&&visualViewport.addEventListener('resize',burst);
   setTimeout(burst,300);setTimeout(apply,1500)};
  D.body?init():addEventListener('DOMContentLoaded',init)})();
-</script><script src="../gfx/gpufx.js?v=1"></script></body>
+</script><script src="../gfx/gpufx.js?v=2"></script></body>
 </html>
