@@ -2201,17 +2201,19 @@ function bootLoad(){const hk=META.hu[META.sel.hk]&&META.hu[META.sel.hk].have?MET
 
 /* ================= v8.1: 최적화 ================= */
 // QL: 0 최고 → 3 가벼움. 실제 프레임이 밀리면 스스로 내려가고, 여유가 있으면 다시 올린다
-const PF={n:0,s:0,w:0,last:0,hold:0,ups:0,fps:60,easy:0};
-function setQ(q){QL=q;const qs=[1,.9,.8,.7][q];PF.qs=qs}
+const PF={d:[],warm:0,try:null,lock:0,n:0,s:0,w:0,last:0,hold:0,ups:0,fps:60,easy:0};
+function setQ(q){QL=q;const qs=[1,1,.9,.75][q];PF.qs=qs}
 // 해상도는 그리기 직전에 바꾼다 (그린 뒤 바꾸면 한 프레임 까맣게 지워진다)
 function applyQ(){if(PF.qs&&window.__qs!==PF.qs){window.__qs=PF.qs;resize()}}
 const WQ={g:null,q:[]};
 // 이번 막에 나올 귀신 색을 미리 조금씩 입혀 둔다 (첫 등장 때 끊기거나 색이 늦게 입혀지지 않게)
 function warmTick(){if(WQ.g!==G){WQ.g=G;WQ.q=[];stTypes();const L=[...(G._types||[]),'wisp'].reverse();for(const t of L){const E=S3E[t];if(!E||!E.tint||!s3Ready(E.k))continue;const S=S3[E.k],M=S.m,BB=S3BB[S.img],tn=eTint(E.tint);for(const an of['die','atk','run']){const A=M.anims[an];if(!A)continue;for(let d=0;d<5;d++)for(let f=0;f<A.F;f++){const b=BB&&BB[A.row+d]&&BB[A.row+d][f];if(b)WQ.q.push([S,tn,f*M.W+b[0],(A.row+d)*M.H+b[1],b[2]-b[0],b[3]-b[1]])}}}}
  for(let i=0;i<5&&WQ.q.length;i++){const j=WQ.q[WQ.q.length-1];if(!tintFrame(j[0],img(j[0].img),j[1],j[2],j[3],j[4],j[5]))break;WQ.q.pop()}}
-function perfTick(now,work){try{warmTick()}catch(e){WQ.q=[]}const d=now-PF.last;PF.last=now;if(d>400||d<=0)return;PF.n++;PF.s+=d;PF.w+=work;if(PF.s<1000)return;const f=1000*PF.n/PF.s,w=PF.w/PF.n;PF.fps=f;PF.n=PF.s=PF.w=0;fpsHud(f);
- if(META.opt.fixq||META.opt.lowfx){if(QL)setQ(0);return}if(G.paused)return;
- if(f<50){PF.easy=0;if(++PF.hold>=2&&QL<3){PF.hold=0;setQ(QL+1)}}else{PF.hold=0;if(QL>0&&f>57&&w<6){if(++PF.easy>=15&&PF.ups<2){PF.easy=0;PF.ups++;setQ(QL-1)}}else PF.easy=0}}
+function perfTick(now,work){try{warmTick()}catch(e){WQ.q=[]}const d=now-PF.last;PF.last=now;if(d>400||d<=0)return;PF.n++;PF.s+=d;PF.w+=work;PF.d.push(d);if(PF.s<1000)return;const f=1000*PF.n/PF.s,w=PF.w/PF.n,m=PF.d.sort((a,b)=>a-b)[PF.d.length>>1];PF.fps=f;PF.n=PF.s=PF.w=0;PF.d=[];fpsHud(f);
+ // 화질은 정말 느릴 때만, 낮춰서 빨라질 때만 낮춘다. 불러오느라 잠깐 끊긴 것은 세지 않고, 눈에 덜 띄는 것(안개·입자)부터 뺀 뒤 해상도는 마지막에 건드린다
+ if(META.opt.fixq||META.opt.lowfx){if(QL)setQ(0);return}if(G.paused)return;if(PF.g!==G){PF.g=G;PF.warm=0;PF.try=null}if(PF.warm++<6)return;if(PF.lock>0)PF.lock--;if(PF.wait>0){PF.wait--;return}
+ if(PF.try){const t=PF.try;PF.try=null;if(m>t.m*.92){setQ(t.q);PF.lock=90;PF.hold=0;return}}
+ if(m>19.5){PF.easy=0;if(++PF.hold>=3&&QL<3&&!PF.lock&&!(window.GPUFX&&GPUFX.q>1)){PF.hold=0;PF.try={q:QL,m};PF.wait=2;setQ(QL+1)}}else{PF.hold=0;if(QL>0&&m<17.6){if(++PF.easy>=12&&PF.ups<4){PF.easy=0;PF.ups++;PF.wait=2;setQ(QL-1)}}else PF.easy=0}}
 function fpsHud(f){let e=$('fps');if(!META.opt.fps){e&&e.remove();return}if(!e){e=document.createElement('div');e.id='fps';$('game').append(e)}e.textContent=Math.round(f)+' FPS'+(QL?` · 화질 ${['최고','높음','중간','낮음'][QL]}`:'')}
 // 적 발밑 그림자와 붉은 귀기를 한 장으로 합쳐 한 번에 그린다
 const UND={};
