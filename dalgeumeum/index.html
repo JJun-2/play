@@ -2496,13 +2496,15 @@ window.LC_TILEMAP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAACwCAMAAAB
     flies = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random() * 6 }));
   };
   R.resize = function () {
-    const w = cv.clientWidth || 960, h = cv.clientHeight || 600;
+    // 노트북처럼 화면 배율이 125~200%인 기기에서도 실제 화소로 그린다
+    const r = Math.max(1, Math.min(2, window.devicePixelRatio || 1)); if (R.r && r !== R.r) cam.z *= r / R.r; R.r = r;
+    const w = Math.round((cv.clientWidth || 960) * r), h = Math.round((cv.clientHeight || 600) * r);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; lightCv.width = w; lightCv.height = h; }
   };
   R.reset = function () { parts = []; shots = []; texts = []; rings = []; bolts = []; zpos.clear(); hpos = []; dark = 0; LC.Art.fxClear(); };
-  R.center = function (S, pi) { const home = LC.homeOf(S, pi || 0); cam.z = Math.max(2, Math.min(4.5, Math.min(cv.width / (15 * T), cv.height / (11 * T)))); cam.x = (home.x + 0.5) * T; cam.y = (home.y + 0.5) * T; };
+  R.center = function (S, pi) { const home = LC.homeOf(S, pi || 0); cam.z = Math.max(2 * R.r, Math.min(4.5 * R.r, Math.min(cv.width / (15 * T), cv.height / (11 * T)))); cam.x = (home.x + 0.5) * T; cam.y = (home.y + 0.5) * T; };
   R.clampCam = function (S) {
-    cam.z = Math.max(1.2, Math.min(7, cam.z));
+    cam.z = Math.max(1.2 * R.r, Math.min(7 * R.r, cam.z));
     cam.x = Math.max(0, Math.min(S.W * T, cam.x)); cam.y = Math.max(0, Math.min(S.H * T, cam.y));
   };
   const sx = wx => (wx * T - cam.x) * cam.z + cv.width / 2;
@@ -2632,10 +2634,10 @@ window.LC_TILEMAP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAACwCAMAAAB
       if ((sp.v || 0) !== (ui.me || 0)) continue; // 화살표는 우리 마을 것만
       const px = sx(sp.x + 0.5), py = sy(sp.y + 0.5);
       if (px > 0 && px < cv.width && py > 0 && py < cv.height) continue;
-      const ax = Math.max(26, Math.min(cv.width - 26, px)), ay = Math.max(70, Math.min(cv.height - 130, py));
-      cx.save(); cx.translate(ax, ay); cx.rotate(Math.atan2(py - ay, px - ax));
+      const ax = Math.max(26 * R.r, Math.min(cv.width - 26 * R.r, px)), ay = Math.max(70 * R.r, Math.min(cv.height - 130 * R.r, py));
+      cx.save(); cx.translate(ax, ay); cx.rotate(Math.atan2(py - ay, px - ax)); cx.scale(R.r, R.r);
       cx.fillStyle = '#e5484d'; cx.beginPath(); cx.moveTo(18, 0); cx.lineTo(-8, -12); cx.lineTo(-8, 12); cx.closePath(); cx.fill(); cx.restore();
-      cx.fillStyle = '#fff'; cx.font = 'bold 12px sans-serif'; cx.textAlign = 'center'; cx.fillText('👹' + (sp.count || ''), ax, ay + 26);
+      cx.fillStyle = '#fff'; cx.font = `bold ${12 * R.r}px sans-serif`; cx.textAlign = 'center'; cx.fillText('👹' + (sp.count || ''), ax, ay + 26 * R.r);
     }
     // 본부와 건물
     for (const h of S.halls) drawSprite(A.building('hall'), h.x + 0.5, h.y + 0.35, 1.45);
@@ -2652,7 +2654,7 @@ window.LC_TILEMAP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAACwCAMAAAB
     S.halls.forEach((h, i) => {
       bar(sx(h.x + 0.5), sy(h.y - 0.38), ts * 1.3, h.hp / h.max, '#58c4ff');
       if (S.halls.length > 1 && S.players[i]) {
-        cx.font = 'bold 12px sans-serif'; cx.textAlign = 'center'; cx.fillStyle = LC.Art.HEROCOL[i];
+        cx.font = `bold ${12 * R.r}px sans-serif`; cx.textAlign = 'center'; cx.fillStyle = LC.Art.HEROCOL[i];
         cx.fillText(S.players[i].name + '의 마을', sx(h.x + 0.5), sy(h.y - 0.38) - 6);
       }
     });
@@ -2721,7 +2723,7 @@ window.LC_TILEMAP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAACwCAMAAAB
       cx.strokeStyle = A.HEROCOL[i] + (i === ui.me ? 'ff' : '99'); cx.lineWidth = i === ui.me ? 3 : 1.5;
       cx.beginPath(); cx.ellipse(sx(p.x), sy(p.y + 0.32), ts * 0.34, ts * 0.13, 0, 0, 7); cx.stroke(); cx.lineWidth = 1;
       drawSprite(A.hero(i, Math.floor(time * 3) & 1), p.x, p.y - 0.2 + bob, 1.05);
-      if (S.players.length > 1) { cx.fillStyle = '#fff'; cx.font = 'bold 12px sans-serif'; cx.textAlign = 'center'; cx.fillText(S.players[i].name, sx(p.x), sy(p.y - 0.8)); }
+      if (S.players.length > 1) { cx.fillStyle = '#fff'; cx.font = `bold ${12 * R.r}px sans-serif`; cx.textAlign = 'center'; cx.fillText(S.players[i].name, sx(p.x), sy(p.y - 0.8)); }
       if (i === ui.me && S.phase === 'night' && Math.hypot(h.tx - h.x, h.ty - h.y) > 0.3) { cx.strokeStyle = A.HEROCOL[i] + 'aa'; cx.beginPath(); cx.arc(sx(h.tx), sy(h.ty), ts * 0.18, 0, 7); cx.stroke(); }
     });
 
@@ -3101,7 +3103,7 @@ window.LC_TILEMAP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAACwCAMAAAB
       const y = Math.max(90, Math.min($('cv').height - 150, (p.y * 16 - R.cam.y) * R.cam.z + $('cv').height / 2));
       const r = 10 + ((now - p.t) % 800) / 800 * 24;
       c.strokeStyle = '#ffe25a'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
-      c.fillStyle = '#ffe25a'; c.font = 'bold 13px sans-serif'; c.textAlign = 'center'; c.fillText(p.name + ': 여기!', x, y - 36);
+      c.fillStyle = '#ffe25a'; c.font = `bold ${13 * R.r}px sans-serif`; c.textAlign = 'center'; c.fillText(p.name + ': 여기!', x, y - 36 * R.r);
     }
   }
 
@@ -3291,7 +3293,7 @@ window.LC_TILEMAP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAACwCAMAAAB
     if (dx || dy) { R.cam.x += dx * dt * 520 / R.cam.z; R.cam.y += dy * dt * 520 / R.cam.z; R.clampCam(S); }
   }
   const pointers = new Map(); let drag = null, pinch = 0;
-  const local = e => { const r = $('cv').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const local = e => { const r = $('cv').getBoundingClientRect(); return { x: (e.clientX - r.left) * R.r, y: (e.clientY - r.top) * R.r }; };
   function bindCanvas() {
     const cv = $('cv');
     cv.addEventListener('pointerdown', e => {
@@ -3490,5 +3492,5 @@ html.fsfit,html.fsfit body{overflow:hidden!important;overscroll-behavior:none}`;
   D.addEventListener('fullscreenchange',()=>{if(!D.fullscreenElement&&fs)setFs(false);else burst()});addEventListener('resize',burst);window.visualViewport&&visualViewport.addEventListener('resize',burst);
   setTimeout(burst,300);setTimeout(apply,1500)};
  D.body?init():addEventListener('DOMContentLoaded',init)})();
-</script><script src="../gfx/gpufx.js?v=3"></script></body>
+</script><script src="../gfx/gpufx.js?v=4"></script></body>
 </html>
