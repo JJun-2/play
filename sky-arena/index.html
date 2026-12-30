@@ -4065,7 +4065,7 @@
         const canvas = document.getElementById('battleCanvas');
         const ctx = canvas.getContext('2d');
         // 실제 표시 크기에 맞춰 최대 2배로 선명하게 그림 (좌표계는 960x500 그대로). 느리면 자동으로 낮춤
-        let _res = 0, _resCap = 2, _slow = 0, _lastTs = 0;
+        let _res = 0, _resCap = 4, _slowTry = null, _slowLock = 0, _calm = 0, _slow = 0, _lastTs = 0;
         function fitRes() {
             const r = canvas.getBoundingClientRect(); if (r.width < 40 || r.height < 40) return;
             const hd = document.querySelector('header'); if (hd) document.documentElement.style.setProperty('--bh', hd.offsetHeight + 'px');
@@ -4074,12 +4074,15 @@
             const a = Math.max(.75, Math.min(2.5, r.width / r.height)), vw = a > 1.92 ? Math.round(500 * a) : 960, vh = a > 1.92 ? 500 : Math.round(960 / a), ch = document.getElementById('battleItemSlots').parentElement.getBoundingClientRect().height;
             if (vw !== VIEW_W || vh !== VIEW_H) { VIEW_W = vw; VIEW_H = vh; VIEW_WW = vw / ZOOM; VIEW_HH = vh / ZOOM; _res = 0; }
             camPad = Math.max(30, Math.min(300, ch / r.height * VIEW_HH));   // 아래 조작 버튼이 가리는 높이
-            const want = Math.max(1, Math.min(_resCap, Math.ceil(r.width * (window.devicePixelRatio || 1) / VIEW_W * 4) / 4));
+            const want = Math.max(1, Math.min(_resCap, Math.min(3840 / VIEW_W, Math.ceil(r.width * (window.devicePixelRatio || 1) / VIEW_W * 4) / 4)));
             if (want === _res) return; _res = want; canvas.width = Math.round(VIEW_W * _res); canvas.height = Math.round(VIEW_H * _res); canvas.getContext('2d').setTransform(_res, 0, 0, _res, 0, 0);
         }
         function watchRes(ts) {
             const d = ts - _lastTs; _lastTs = ts; if (d > 0 && d < 400) _slow = _slow * .985 + (d > 27 ? 1 : 0) * .015;
-            if (_slow > .55 && _resCap > 1) { _resCap = Math.max(1, _res - .5); _slow = 0; }
+            // 낮춰서 빨라질 때만 낮추고, 여유가 생기면 되돌린다. 효과(GPUFX)를 먼저 줄인 뒤에 해상도를 건드린다
+            const fxq = window.GPUFX ? GPUFX.q : 0; if (_slowLock > 0) _slowLock--; _calm = _slow < .06 ? _calm + 1 : 0;
+            if (_slow > .55 && _res > 1 && fxq <= 1 && !_slowLock) { if (_slowTry) { _resCap = _slowTry; _slowTry = null; _slowLock = 5400; } else { _slowTry = _res; _resCap = Math.max(1, _res - .5); } _slow = 0; }
+            if (_calm > 900 && _resCap < 4) { _resCap = Math.min(4, _resCap + .5); _calm = 0; _slowTry = null; }
             if (frameTick % 12 === 0) fitRes();
         }
         canvas.width = VIEW_W;
@@ -8963,7 +8966,7 @@
             initFirebase();
         });
     </script>
-<script src="../gfx/gpufx.js?v=3"></script>
+<script src="../gfx/gpufx.js?v=4"></script>
 <script>/* 화면 맞춤: ⛶ 최대화(전체 화면) + ⚙ 화면 배율(자동·직접) — 모든 게임 공용 v4 */
 (function(){if(window.__fsfit)return;window.__fsfit=3;const D=document,H=D.documentElement,KEY='fsfit:'+location.pathname;
  const st=D.createElement('style');st.textContent=`#fsfitBar{position:fixed;left:10px;bottom:10px;z-index:2147483000;display:flex;gap:6px;align-items:flex-end;font:600 13px/1.3 "Noto Sans KR",sans-serif;zoom:1!important}
