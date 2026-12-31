@@ -14,7 +14,7 @@
 | 열 개의 군단 | `legion-td/` | 군단 디펜스 (혼자, 온라인 1~4인) |
 | 달그믐 마을 | `dalgeumeum/` | 카드 타워 디펜스 |
 | 말랑숲 대소동 | `mallang/` | 3종 퍼즐 (게임별 이야기, AI·온라인 1:1 대전, 협동전, 점수 랭킹, 별 상점, 한 화면 둘이서) |
-| 로드 코리아 | `road-korea/` | 실제 지도 3D 레이싱 (경주 12개, 자유 주행, 튜닝, 라디오, 온라인 친구 경주 1~4인) |
+| 로드 코리아 | `road-korea/` | 실제 지도 3D 레이싱 (승용차부터 버스·덤프·트레일러까지 16종, 경주 12개, 자유 주행, 튜닝, 라디오, 온라인 친구 경주 1~4인) |
 
 화면 효과와 FPS 표시는 말랑숲 대소동과 로드 코리아를 뺀 모든 게임이 `gfx/gpufx.js` 하나를 같이 씁니다. 왼쪽 FPS 단추에서 품질을 바꾸거나 느린 원인을 찾을 수 있고, F2로 표시를 끄고 켭니다.
 
@@ -24,5 +24,5 @@
 - 야화 효과: pixelfx (MIT), 3D 모델 일부: Quaternius (CC0)
 - 열 개의 군단: 그림은 AI 이미지 도구로 직접 제작, 음악과 효과음은 코드로 합성, 온라인 연결은 PeerJS (MIT) — `legion-td/peerjs-LICENSE.txt`
 - 말랑숲 대소동: 그림은 AI 이미지 도구(Google Flow)로 제작, 음악과 효과음은 코드로 합성, 게임 엔진은 Phaser 4.3 (MIT, `mallang/phaser.min.js`), 온라인 연결은 PeerJS (MIT) — `mallang/peerjs-LICENSE.txt`, 글꼴은 Jua (OFL)
-- 로드 코리아: 도로와 건물 자리는 © OpenStreetMap 기여자 (ODbL), 3D 엔진은 three.js (MIT) — `road-korea/three-LICENSE.txt`, 온라인 연결은 PeerJS (MIT) — `road-korea/peerjs-LICENSE.txt`, 차·풍경·음악·효과음은 코드로 제작
+- 로드 코리아: 도로와 건물 자리는 © OpenStreetMap 기여자 (ODbL), 3D 엔진은 three.js (MIT) — `road-korea/three-LICENSE.txt`, 온라인 연결은 PeerJS (MIT) — `road-korea/peerjs-LICENSE.txt`, 차 겉모습과 오프닝 그림은 AI 이미지 도구(Google Flow)로 제작, 풍경·음악·효과음은 코드로 제작
 - 스카이 아레나: 캐릭터와 배경 그림은 AI 이미지 도구로 제작, 효과음은 Tone.js(MIT)로 합성
