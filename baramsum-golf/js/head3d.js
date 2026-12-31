@@ -1,0 +1,16 @@
+// 진짜 입체 머리: 얼굴·머리카락 굴곡이 있는 입체에 색만 입히고, 명암·그림자는 조명으로, 윤곽선은 입체 가장자리로 그림
+'use strict';
+const head3Geo={};
+function head3Mesh(k){if(head3Geo[k])return head3Geo[k];const h=HEAD3[k],d=BODY[k],D=dims(d),J=joints(d),b=(s,A)=>new A(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),p=b(h.p,Int16Array),n=b(h.n,Int8Array),t=b(h.t,Uint16Array),P=new Float32Array(p.length),N=new Float32Array(p.length),U=new Float32Array(t.length),zc=D.z(d.h5.z0)-J.neck[2];
+  for(let i=0;i<p.length;i+=3){P[i]=p[i]/50*D.U;P[i+1]=D.y(p[i+1]/50)-J.neck[1];P[i+2]=p[i+2]/50*D.U+zc;N[i]=n[i]/127;N[i+1]=-n[i+1]/127;N[i+2]=n[i+2]/127}
+  for(let i=0;i<t.length;i++)U[i]=t[i]/65535;
+  const g=new T.BufferGeometry(),a=(m,v,s)=>g.setAttribute(m,new T.BufferAttribute(v,s));a('position',P,3);a('normal',N,3);a('uv',U,2);a('aL',b(h.l,Uint8Array),1);g.setIndex(new T.BufferAttribute(b(h.i,Uint16Array),1));return head3Geo[k]=g}
+// line: 윤곽선용 뒤집은 껍질. aL은 자리마다 선 굵기(0~100)
+function head3Mat(k,clip,line){const m=line?new T.MeshBasicMaterial({color:HEAD3[k].ink||0x4a3730,side:T.BackSide}):new T.MeshToonMaterial({map:skinTex(k+'D'),gradientMap:ramp,color:SUNFIX});
+  m.onBeforeCompile=s=>{s.uniforms.uClip=clip;s.vertexShader='attribute float aL;varying float vY;\n'+s.vertexShader.replace('#include <begin_vertex>','vY=position.y;vec3 transformed=position'+(line?'+normal*.0026*aL/100.':'')+';');if(line)s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=normal;').replace('#include <project_vertex>','#include <project_vertex>\nmvPosition.z-=.007;gl_Position=projectionMatrix*mvPosition;');
+    s.fragmentShader='uniform float uClip;varying float vY;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vY>uClip)discard;\n#include <map_fragment>').replace('#include <output_fragment>',line?'#include <output_fragment>':'float wL=dot(outgoingLight,vec3(.333))/max(.01,dot(diffuseColor.rgb,vec3(.333)));outgoingLight*=max(wL,.76+.24*wL)/max(wL,.15)*mix(vec3(1.07,.985,.95),vec3(1.),smoothstep(.72,1.,wL));\n#include <output_fragment>')};
+  m.customProgramCacheKey=()=>'head3'+!!line;return m}
+function head3d(k,bn,J,rig){const clip={value:9},g=head3Mesh(k),o=new T.Mesh(g,head3Mat(k,clip)),l=new T.Mesh(g,head3Mat(k,clip,1));o.castShadow=o.receiveShadow=true;o.frustumCulled=l.frustumCulled=false;rig.B.neck.add(o,l);
+  // 턱 밑부터 쇄골까지는 몸 뼈대를 따라 움직이는 기존 목 입체. 턱 위쪽은 새 머리가 대신함
+  const d=BODY[k],D=dims(d),top=D.y(HEAD3[k].cut)-0,S=new T.SkinnedMesh(solidGeo(k,bn,J,'S'),new T.MeshToonMaterial({map:skinTex(k+'S'),gradientMap:ramp,color:SUNFIX}));S.material.onBeforeCompile=s=>{s.uniforms.uTop={value:top};s.uniforms.uNape={value:new T.Vector2(D.z(d.h5.z0+4),HEAD3[k].nape*D.U)};s.vertexShader='varying float vY;varying float vZ;\n'+s.vertexShader.replace('#include <begin_vertex>','vY=position.y;vZ=position.z;vec3 transformed=position;');s.fragmentShader='uniform float uTop;uniform vec2 uNape;varying float vY;varying float vZ;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vY>uTop+clamp((uNape.x-vZ)*.8,0.,uNape.y+.02))discard;\n#include <map_fragment>')};S.material.customProgramCacheKey=()=>'neck3';S.frustumCulled=false;S.castShadow=S.receiveShadow=true;rig.root.add(S);S.bind(rig.skel,new T.Matrix4());
+  return{clip:{set value(y){clip.value=y-J.neck[1]},get value(){return clip.value}},L:[o,l,S]}}

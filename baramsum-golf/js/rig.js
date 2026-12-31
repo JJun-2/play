@@ -64,24 +64,30 @@ function makeRig(J,club){
   function armFK(s,rx,ry,rz,ex,ey=0,ez=0){qA(rx,ry,rz,A['arm'+s]).premultiply(A.chest);A['fore'+s].copy(A['arm'+s]).multiply(qA(ex,ey,ez,_q2));A['hand'+s].copy(A['fore'+s])}
   function head(yaw,pit,roll=0){A.neck.setFromAxisAngle(QY,yaw).multiply(_q2.setFromAxisAngle(QX,pit)).multiply(_q3.setFromAxisAngle(QZ,roll))}
   function clubTo(hp,dir,nn,s=1){cl.position.copy(hp);_y.copy(dir).multiplyScalar(-1).normalize();_x.copy(nn).addScaledVector(_y,-nn.dot(_y)).normalize();_z.crossVectors(_x,_y);cl.quaternion.setFromRotationMatrix(_m.makeBasis(_x,_y,_z));cl.scale.setScalar(s)}
-  const BALL=V3(.15,.05,1.06);let clubLen=1;{const a=SWF(SWK.addr);clubLen=h.set(a[0],a[1],a[2]).distanceTo(BALL)-.02}
+  const BALL=V3(.15,.045,1.10),FACE=V3(.03,-1.02,.04);let clubLen=1;{const a=SWF(SWK.addr);clubLen=h.set(a[0],a[1],a[2]).distanceTo(BALL)-.02}
+  // 클럽 면이 공에 정확히 닿게 함: 맞는 순간의 어긋남(K)을 한 번 재 두고, 그 앞뒤로 부드럽게 나눠 더함
+  const KF={},hq=new T.Quaternion(),hv=V3(),hw=V3(),hn=V3();let ck=clubLen;
+  const face=o=>{_y.copy(d).multiplyScalar(-1).normalize();_x.copy(n).addScaledVector(_y,-n.dot(_y)).normalize();_z.crossVectors(_x,_y);return o.copy(FACE).applyQuaternion(hq.setFromRotationMatrix(_m.makeBasis(_x,_y,_z))).multiplyScalar(clubLen)};
+  const gap=(id,gapX)=>{const q=KF[id]=V3();return q.copy(BALL).sub(h).sub(face(hv)).add(hw.set(-.045-gapX,0,0))};
+  function meet(K,w){ck=clubLen;if(!K||w<=0)return;for(let i=0;i<3;i++){face(hv);if(i)hw.copy(hn);else hn.copy(hw.copy(hv).add(h).addScaledVector(K,w)).setY(Math.max(hn.y,.040));hw.copy(hn).sub(h);ck=clubLen*hw.length()/hv.length();hq.setFromUnitVectors(hv.normalize(),hw.normalize());d.applyQuaternion(hq);n.applyQuaternion(hq);if(i<2)grip()}}
+  function contact(b,f){BALL.copy(b);if(f)FACE.copy(f);for(const k in KF)delete KF[k]}
   function stand(w,yr=-.32,yl=.42){feet.R.p.set(-w,0,0);feet.L.p.set(w,0,0);feet.R.yaw=yr;feet.L.yaw=yl;feet.R.lift=feet.L.lift=0}
   function grip(){ // 두 손이 샤프트를 벗어나지 않게 왼팔 길이로 손 위치를 제한
     for(let k=0;k<3;k++)for(const[s,o]of[['L',0],['R',.085]]){t1.copy(h).addScaledVector(d,o*clubLen);const a=W0['arm'+s],m=t1.distanceTo(a),lim=(L1+L2)*.995;if(m>lim)h.addScaledVector(t2.subVectors(a,t1).normalize(),m-lim)}
     // 팔꿈치: 준비 자세에서는 아래로, 몸이 돌면 접히는 쪽으로
     pole.set(.28,-1,-.25).applyQuaternion(A.chest);arm('L',t2.copy(h),pole.clone());pole.set(-.35,-1,-.35).applyQuaternion(A.chest);pole.y-=.6;arm('R',t2.copy(h).addScaledVector(d,.085*clubLen),pole.clone())}
   // 풀스윙. phase: back/down/thru, u 0~1, amp 백스윙 크기
-  function swing(phase,u,amp,t,wag){let k;if(phase=='back')k=track(TRK.back,u);else if(phase=='down'){k=track(TRK.down,u);if(amp<1)k=mixA(track(TRK.back,amp),k,smooth5(u*1.5))}else k=track(TRK.thru,u*lerp(.62,1,amp));
+  function swing(phase,u,amp,t,wag){const id=phase=='back'?'addr':'hit';if(!KF[id]){KF[id]=1;swing(phase=='back'?'back':'down',phase=='back'?0:1,1,0,0);gap(id,phase=='back'?.012:0)}let k;if(phase=='back')k=track(TRK.back,u);else if(phase=='down'){k=track(TRK.down,u);if(amp<1)k=mixA(track(TRK.back,amp),k,smooth5(u*1.5))}else k=track(TRK.thru,u*lerp(.62,1,amp));
     h.set(k[0],k[1],k[2]);d.set(k[3],k[4],k[5]).normalize();n.set(k[6],k[7],k[8]);const br=Math.sin(t*1.9);
-    if(wag){h.x+=Math.sin(t*2.3)*.012*wag;h.y+=br*.004*wag;d.x+=(Math.sin(t*2.3-.7)*.05)*wag;d.normalize()}
+    if(wag){h.x+=Math.sin(t*2.3)*.012*wag;h.y+=br*.004*wag;d.x-=(.5+.5*Math.sin(t*2.3-.7))*.05*wag;d.normalize()}
     stand(.17);const r=clamp(k[14],0,1);feet.R.lift=r*1.02;feet.R.yaw=lerp(-.32,.75,r);
     trunk(k[12]+(wag?Math.sin(t*1.15)*.012*wag:0),-.045+k[13]+(wag?br*.003*wag:0),-.05*(k[11]/.5),k[9],k[10],k[11]+(wag?br*.008*wag:0),k[16]);
     // 공이나 클럽 헤드가 땅에 닿는 구간은 클럽 끝을 공에 맞춤
-    grip();const near=phase=='back'?1-smooth5(u/.12):phase=='down'?smooth5((u-.9)/.1):1-smooth5(u/.08);if(near>0&&!wag){t1.subVectors(BALL,h).normalize();d.lerp(t1,near).normalize();grip()}
-    clubTo(h,d,n,clubLen);const l=smooth5(k[15]);head(lerp(k[10]*.10+.06,1.30,l),lerp(.44,-.12,l),lerp(-.05-.05*Math.sign(k[10])*Math.min(1,Math.abs(k[10])),0,l))}
+    grip();if(KF[id]!==1)meet(KF[id],phase=='back'?1-smooth5(u/.55):phase=='down'?smooth5((u-.45)/.45):1-smooth5((u-.03)/.45));else ck=clubLen;
+    clubTo(h,d,n,ck);const l=smooth5(k[15]);head(lerp(k[10]*.10+.06,1.30,l),lerp(.44,-.12,l),lerp(-.05-.05*Math.sign(k[10])*Math.min(1,Math.abs(k[10])),0,l))}
   // 퍼팅: 어깨와 팔이 한 덩어리로 시계추처럼
-  function putt(a,t,wag){const c=Math.cos(a),s=Math.sin(a),o=1.32;h.set(.05,.80,.36);d.set(.08,-.74,.66).normalize();h.set(.05+s*(o-.80)*.95,o-(o-.80)*c,.36);d.applyAxisAngle(QZ,a);n.set(1,0,0).applyAxisAngle(QZ,a);stand(.135,-.12,.16);const br=Math.sin(t*1.9);if(wag)h.y+=br*.003;
-    trunk(0,-.04,-.06,a*.05,a*.42,.60,0);grip();if(wag){d.subVectors(BALL,h).normalize();grip()}clubTo(h,d,n,clubLen);head(.05+(a>.2?(a-.2)*2.4:0),.54-(a>.2?(a-.2)*.8:0),0)}
+  function putt(a,t,wag){if(!KF.putt){KF.putt=1;putt(0,0,0);gap('putt',.004)}const c=Math.cos(a),s=Math.sin(a),o=1.32;h.set(.05,.80,.36);d.set(.08,-.74,.66).normalize();h.set(.05+s*(o-.80)*.95,o-(o-.80)*c,.36);d.applyAxisAngle(QZ,a);n.set(1,0,0).applyAxisAngle(QZ,a);stand(.135,-.12,.16);const br=Math.sin(t*1.9);if(wag)h.y+=br*.003;
+    trunk(0,-.04,-.06,a*.05,a*.42,.60,0);grip();if(KF.putt!==1)meet(KF.putt,1);else ck=clubLen;clubTo(h,d,n,ck);head(.05+(a>.2?(a-.2)*2.4:0),.54-(a>.2?(a-.2)*.8:0),0)}
   // 원화와 같은 대기 자세. st: rest(두 손을 클럽 위에) shoulder(어깨에 걸침) side(한 손에 들고)
   function idle(st,t,m){const sl=Math.sin(t*.55),br=Math.sin(t*1.7),lk=smooth5((Math.sin(t*.37)+.55)*1.2)-.5;stand(m?.13:.095,-.22,.30);
     trunk(.022*sl+(m?.012:.0),-.008-.004*Math.abs(sl),0,.05*sl,-.04*sl+.02*lk,.015+br*.010,-.035*sl-(m?.0:.02),.0);feet.L.p.z=m?.04:.05;
@@ -103,6 +109,17 @@ function makeRig(J,club){
     else if(p=='bow'){const b=smooth5(Math.sin(Math.min(PI,t*1.45))*1.15);stand(.05,-.08,.08);trunk(0,-.005*b,-.09*b,0,0,.80*b,0,.45*b);for(const[q,x]of[['L',1],['R',-1]]){t2.set(x*lerp(.17,.075,b),lerp(.80,.80,b),lerp(.05,.30,b));pole.set(x*.5,-.1,-1);arm(q,t2,pole.clone())}head(0,.72*b,0)}
     else if(p=='cool'){trunk(-.03,-.006,-.01,-.12,-.16,-.05+br*.008,.06);feet.L.p.z=.07;feet.L.yaw=.5;hip('L');h.set(-.30,1.27+br*.004,.20);d.set(.60,.36,-.52).normalize();n.set(-.3,.9,0);arm('R',t2.copy(h),V3(-.6,-1,.05));clubTo(t1.copy(h).addScaledVector(d,-.10),d,n,.92);head(.22,-.09,-.10)}
     else if(p=='pray'){const s=Math.sin(t*7)*.006;trunk(s,-.045,0,0,0,.13,0);t2.set(0,1.21,.31);for(const[q,x]of[['L',1],['R',-1]]){t1.set(x*.018+s,1.19,.31);arm(q,t2.copy(t1),V3(x*.8,-1,.0))}head(s*3,.36,0)}
+    // 두 손의 자리를 바로 정하는 자세: 왼손·오른손 높이, 벌어짐, 앞뒤
+    else if(p=='clap'){const c=J2(t*8.5)*.10;trunk(0,J2(t*4.2)*.02,0,0,0,-.02,0);for(const[q,x]of[['L',1],['R',-1]]){t2.set(x*(.022+c),1.24,.33);arm(q,t2,V3(x*.9,-1,-.1))}head(0,-.05+J2(t*4.2)*.05,.05)}
+    else if(p=='wow'){const j=smooth5(Math.min(1,t*5));trunk(0,.01*j,-.05*j,0,0,-.10*j,0);for(const[q,x]of[['L',1],['R',-1]]){t2.set(x*lerp(.16,.27,j),lerp(-.45,.17,j),lerp(.10,.13,j)).applyQuaternion(A.neck).add(W0.neck);pole.set(x*1,-.9,-.1);arm(q,t2,pole.clone())}head(Math.sin(t*3)*.05,-.18*j,0)}
+    else if(p=='laugh'){const s=J2(t*9);trunk(0,-.02-s*.018,-.03,0,0,.10+s*.05,0);t2.set(.06,1.04,.17);arm('L',t2,V3(1,-.3,-.3));t2.set(-.05,1.00,.18);arm('R',t2,V3(-1,-.3,-.3));head(.06,-.20+s*.10,.06)}
+    else if(p=='sad'){trunk(Math.sin(t*1.3)*.012,-.03,0,0,0,.20+br*.01,0);armFK('L',-.10,0,.06,-.06);armFK('R',-.10,0,-.06,-.06);head(Math.sin(t*1.6)*.10,.46,.04)}
+    else if(p=='grr'){const k=Math.sin(t*22)*.008,s=J2(t*5);trunk(k,-.035,0,0,0,.10,0);feet.R.p.y=s*.05;feet.R.lift=s*.5;for(const[q,x]of[['L',1],['R',-1]]){t2.set(x*.23+k,.98,.20);arm(q,t2,V3(x*1,-.4,-.7))}head(k*4,.12,0)}
+    else if(p=='fight'){const j=J2(t*3.6);trunk(0,-.02+j*.035,0,-.12,-.14,-.02,0);feet.L.p.z=.08;t2.set(-.21,.10+j*.09,.17).applyQuaternion(A.neck).add(W0.neck);arm('R',t2,V3(-.9,-1,.1));t2.set(.20,1.02,.24);arm('L',t2,V3(.9,-.7,-.5));head(-.10,-.16,0)}
+    else if(p=='sleepy'){const n=smooth5((Math.sin(t*1.5)+1)*.5);trunk(Math.sin(t*.8)*.02,-.015,0,0,0,.05,.03);t2.set(.03,.02,.17).applyQuaternion(A.neck).add(W0.neck);arm('L',t2,V3(.9,-1,.2));armFK('R',-.05,0,-.12,-.12);head(.04,-.12+n*.38,.12)}
+    else if(p=='think'){trunk(-.02,-.006,0,-.06,-.08,.03+br*.006,.03);t2.set(.03,.015,.15).applyQuaternion(A.neck).add(W0.neck);arm('L',t2,V3(.6,-1,.1));t2.set(.10,1.05,.20);arm('R',t2,V3(-.9,-.6,-.2));head(.16+Math.sin(t*1.1)*.10,-.06,.12)}
+    else if(p=='sorry'){const b=smooth5(Math.min(1,t*3));trunk(0,-.02*b,-.04*b,0,0,.34*b,0,.15*b);for(const[q,x]of[['L',1],['R',-1]]){t2.set(x*.018,1.22-.04*b,.36+.04*b);arm(q,t2,V3(x*.8,-1,0))}head(0,.42*b+J2(t*3)*.05,0)}
+    else if(p=='gg'){const s=Math.sin(t*3)*.02;trunk(0,-.005,0,.10,.14,.03,0);t2.set(-.10,1.18+s,.44);arm('R',t2,V3(-.7,-1,-.2));armFK('L',-.05,0,.14,-.18);head(-.08,-.04+J2(t*2.4)*.10,.06)}
     else{trunk(0,0,0,0,0,br*.008,0);armFK('L',-.04,0,.16,-.15);armFK('R',-.04,0,-.16,-.15);head(0,0,0)}}
   function stand2(w){feet.R.p.set(-w,0,0);feet.L.p.set(w,0,0)}
   // 절대 회전을 뼈에 적고, 자세가 바뀔 때는 앞 자세에서 부드럽게 이어 줌
@@ -110,4 +127,4 @@ function makeRig(J,club){
   function commit(dt){legs();for(const k of BN){const p=par[k];B[k].quaternion.copy(p?_q.copy(A[p]).invert().multiply(A[k]):A[k])}
     if(snap){fade=Math.min(1,fade+dt/fadeT);const u=smooth5(fade);BN.forEach((k,i)=>B[k].quaternion.copy(_q.copy(snap.q[i]).slerp(B[k].quaternion,u)));B.pelvis.position.lerpVectors(snap.p,h2.copy(B.pelvis.position),u);cl.position.lerpVectors(snap.c,h2.copy(cl.position),u);cl.quaternion.copy(_q.copy(snap.cq).slerp(cl.quaternion,u));cl.scale.setScalar(lerp(snap.cs,cl.scale.x,u));if(fade>=1)snap=null}}
   const cross=s=>{snap={q:BN.map(k=>B[k].quaternion.clone()),p:B.pelvis.position.clone(),c:cl.position.clone(),cq:cl.quaternion.clone(),cs:cl.scale.x};fade=0;fadeT=s};
-  return{root,B,skel,P,R,cl,swing,putt,idle,act,commit,cross,W0,A,get L(){return{L1,L2,G1,G2,clubLen}}}}
+  return{root,B,skel,P,R,cl,contact,swing,putt,idle,act,commit,cross,W0,A,get L(){return{L1,L2,G1,G2,clubLen}}}}

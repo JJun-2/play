@@ -86,7 +86,8 @@ const CELEBS={
 const ITEMS={
  calm:{name:'바람 잠재우기',desc:'이번 샷의 바람을 10%로.',price:40},power:{name:'파워 드링크',desc:'이번 샷 비거리 +5%.',price:50},wide:{name:'넓은 임팩트',desc:'이번 샷의 임팩트 구간 2배.',price:40},magnet:{name:'자석 홀컵',desc:'이번 샷에 홀컵이 두 배로.',price:60}};
 const EMOTES={
- hi:{name:'안녕',say:'안녕!',pose:'wave',free:1},nice:{name:'나이스',say:'나이스 샷!',pose:'cheer',free:1},oops:{name:'앗차',say:'앗차!',pose:'oops',free:1},spin:{name:'빙글 댄스',say:'빙글빙글~',pose:'spin'},wave:{name:'파도 춤',say:'파도를 타요~',pose:'dance'},heart:{name:'하트',say:'고마워 ♥',pose:'heart'},duel:{name:'덤벼',say:'덤벼!',pose:'jump'},bow:{name:'인사',say:'잘 부탁해요',pose:'bow'},cool:{name:'으쓱',say:'이 정도쯤이야',pose:'cool'},pray:{name:'제발',say:'제발 들어가라…',pose:'pray'}};
+ hi:{name:'안녕',say:'안녕!',pose:'wave',free:1},nice:{name:'나이스',say:'나이스 샷!',pose:'cheer',free:1},oops:{name:'앗차',say:'앗차!',pose:'oops',free:1},spin:{name:'빙글 댄스',say:'빙글빙글~',pose:'spin'},wave:{name:'파도 춤',say:'파도를 타요~',pose:'dance'},heart:{name:'하트',say:'고마워 ♥',pose:'heart'},duel:{name:'덤벼',say:'덤벼!',pose:'jump'},bow:{name:'인사',say:'잘 부탁해요',pose:'bow'},cool:{name:'으쓱',say:'이 정도쯤이야',pose:'cool'},pray:{name:'제발',say:'제발 들어가라…',pose:'pray'},
+ clap:{name:'짝짝짝',say:'짝짝짝!',pose:'clap',free:1},wow:{name:'우와',say:'우와!',pose:'wow',free:1},laugh:{name:'하하하',say:'하하하!',pose:'laugh'},sad:{name:'속상해',say:'속상해…',pose:'sad',free:1},grr:{name:'분하다',say:'분하다!',pose:'grr'},fight:{name:'파이팅',say:'파이팅!',pose:'fight',free:1},sleepy:{name:'졸려',say:'졸려…',pose:'sleepy'},think:{name:'고민',say:'음…',pose:'think'},sorry:{name:'미안',say:'미안!',pose:'sorry'},gg:{name:'좋은 경기',say:'좋은 경기였어요!',pose:'gg',free:1}};
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 
 // 매끈한 회전체와 끝이 가늘어지는 머리카락
@@ -192,8 +193,19 @@ function propGeo(k){
 
 // 상점 물건 그림에 쓰는 모형
 const ballTex={};
-function ballMat(k){if(ballTex[k])return ballTex[k];const b=BALLS[k]||BALLS.white,c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d'),R=rng(7);g.fillStyle=b.a;g.fillRect(0,0,128,64);if(b.b){g.fillStyle=g.strokeStyle=b.b;if(b.p=='stripe')for(let i=0;i<8;i++)g.fillRect(i*16,0,6,64);if(b.p=='dot')for(let i=0;i<34;i++){g.beginPath();g.arc(R()*128,8+R()*48,k=='moon'?2+R()*4:2,0,7);g.fill()}if(b.p=='crack'){g.lineWidth=2.5;for(let i=0;i<9;i++){let x=R()*128,y=0;g.beginPath();g.moveTo(x,y);while(y<64){x+=R()*18-9;y+=9;g.lineTo(x,y)}g.stroke()}}}
-  return ballTex[k]=new T.MeshToonMaterial({map:new T.CanvasTexture(c),gradientMap:ramp})}
+function ballMat(k){if(ballTex[k])return ballTex[k];const b=BALLS[k]||BALLS.white,c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d'),R=rng(7);g.scale(8,8);g.fillStyle=b.a;g.fillRect(0,0,128,64);if(b.b){g.fillStyle=g.strokeStyle=b.b;if(b.p=='stripe')for(let i=0;i<8;i++)g.fillRect(i*16,0,6,64);if(b.p=='dot')for(let i=0;i<34;i++){g.beginPath();g.arc(R()*128,8+R()*48,k=='moon'?2+R()*4:2,0,7);g.fill()}if(b.p=='crack'){g.lineWidth=2.5;for(let i=0;i<9;i++){let x=R()*128,y=0;g.beginPath();g.moveTo(x,y);while(y<64){x+=R()*18-9;y+=9;g.lineTo(x,y)}g.stroke()}}}
+  // 딤플: 공 전체에 고르게, 위도에 따라 가로를 늘려 어디서나 동그랗게 보이게 함
+  g.setTransform(1,0,0,1,0,0);const N=210;for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,la=Math.acos(y),lo=(i*2.39996)%(2*PI),sx=1/Math.max(.12,Math.sin(la)),px=lo/(2*PI)*1024,py=la/PI*512,r=14;for(const ox of[-1024,0,1024]){if(px+ox<-r*sx||px+ox>1024+r*sx)continue;g.save();g.translate(px+ox,py);g.scale(sx,1);g.beginPath();g.arc(0,0,r,0,7);g.fillStyle='rgba(74,62,92,.17)';g.fill();g.beginPath();g.arc(1.6,2.4,r*.80,0,7);g.fillStyle='rgba(255,255,255,.34)';g.fill();g.restore()}}
+  // 굴러가는 게 보이도록 정렬선 하나
+  if(!b.b){g.strokeStyle=k=='white'||k=='yellow'?'#d9583f':'#fff8e8';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(330,256);g.lineTo(700,256);g.stroke()}
+  const tx=new T.CanvasTexture(c);tx.wrapS=T.RepeatWrapping;tx.anisotropy=8;const mt=new T.MeshBasicMaterial({map:tx});
+  // 명암은 그림처럼 두 단으로: 해 쪽은 밝게, 아래는 보랏빛 그늘과 잔디 반사
+  mt.onBeforeCompile=s=>{s.vertexShader='varying vec3 vBN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBN=normalize(mat3(modelMatrix)*normal);');s.fragmentShader='varying vec3 vBN;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    vec3 bn=normalize(vBN);float bl=dot(bn,normalize(vec3(.45,.80,.40)));
+    vec3 sh=mix(vec3(.85,.82,.91),vec3(.84,.90,.72),smoothstep(-.2,-.95,bn.y));
+    diffuseColor.rgb*=mix(sh,vec3(1.,.985,.95),smoothstep(-.20,-.10,bl));diffuseColor.rgb*=mix(1.,.93,smoothstep(.62,.50,bl)*step(.10,bl));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),smoothstep(.955,.975,bl)*.85);`)};
+  return ballTex[k]=mt}
 function shopModel(cat,k){const g=new T.Group(),E={...SAVE.eq};
   if(cat=='char'){const c=makeChar({...EQ0,char:k});c.pose='none';c.update(0);c.g.position.y=-1.69;c.head.rotation.set(0,-.16,.03);g.add(c.g)}
   if(cat=='outfit'){const c=makeChar({...EQ0,char:E.char,outfit:k});c.pose='none';c.update(0);c.g.position.y=-1.16;c.g.scale.setScalar(1.22);g.add(c.g)}

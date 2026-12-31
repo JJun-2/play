@@ -7,12 +7,12 @@ const PRICE={char:{haneul:0,musoe:0,chorong:0,bori:0,taeo:0,solmi:0,gangto:0,yun
  acc:{cap:150,straw:200,beanie:200,beret:220,crown:900,witch:500,flowers:300,shades:250,round:200,goggle:300,monocle:350,bag:450,pack:350,wings:1000,cape:600,kite:300,scarf:250,medal:700,bow:180,lei:220},
  club:{wood:0,bolt:1000,needle:1000,bat:1300,bamboo:500,ice:1200,flame:1600,candy:800,fish:1100,carrot:900,brolly:900,gold:3500},ball:{white:0,yellow:80,coral:80,mint:80,melon:200,star:250,berry:200,moon:250,lava:350,gold:800},
  caddy:{chick:0,robot:700,ghost:800,turtle:750,cat:900,otter:1100,fox:950,penguin:1000,rabbit:750,dragon:1500},pethat:{none:0,ribbon:120,pcrown:500,pstraw:150,party:150,pflower:100,pbeanie:180,phones:300,pcap:180},
- trail:{none:0,rainbow:400,fire:500,petal:350,star:450,bubble:350,leaf:250,snowy:300,confet:350,gold:600},celeb:{paper:0,flower:300,meteor:450,fireworks:600,coins:500,bubbles:350},emote:{hi:0,nice:0,oops:0,spin:200,wave:200,heart:150,duel:150,bow:120,cool:180,pray:150}};
+ trail:{none:0,rainbow:400,fire:500,petal:350,star:450,bubble:350,leaf:250,snowy:300,confet:350,gold:600},celeb:{paper:0,flower:300,meteor:450,fireworks:600,coins:500,bubbles:350},emote:{hi:0,nice:0,oops:0,spin:200,wave:200,heart:150,duel:150,bow:120,cool:180,pray:150,clap:0,wow:0,laugh:150,sad:0,grr:150,fight:0,sleepy:120,think:120,sorry:120,gg:0}};
 const CATS={char:['캐릭터',CHARS],outfit:['의상',OUTFITS],acc:['액세서리',ACC],club:['클럽',CLUBSETS],ball:['공',BALLS],caddy:['펫',PETS],pethat:['펫 모자',PETHATS],food:['펫 먹이',FOODS],item:['소모품',ITEMS],trail:['공 궤적',TRAILS],celeb:['축하 연출',CELEBS],emote:['감정표현',EMOTES]};
 const SLOTS={hat:1,glass:1,back:1,neck:1};
 const okEq=(c,k)=>SLOTS[c]?k=='none'||has(ACC,k)&&ACC[k].slot==c:has(CATS[c][1],k);
 const EQD={char:'haneul',outfit:'basic',club:'wood',caddy:'chick',trail:'none',celeb:'paper',ball:'white',pethat:'none',hat:'none',glass:'none',back:'none',neck:'none'};
-const SAVE={coin:600,own:{},eq:{...EQD},items:{calm:2,power:2,wide:2,magnet:1},food:{cookie:3,grill:1,cake:0},pet:{},trip:null,trips:{},day:'',prog:{},got:{},nick:'',mute:false,cont:true,speed:'normal',bgm:'normal',best:{},round:null,seen:false,keys:{}};
+const SAVE={coin:600,own:{},eq:{...EQD},items:{calm:2,power:2,wide:2,magnet:1},food:{cookie:3,grill:1,cake:0},pet:{},trip:null,trips:{},day:'',prog:{},got:{},nick:'',mute:false,cont:true,speed:'normal',bgm:'normal',best:{},round:null,seen:false,keys:{},stat:{},ach:{}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in SAVE)if(d[k]!=null&&(typeof d[k]==typeof SAVE[k]))SAVE[k]=k!='trip'&&k!='round'&&typeof SAVE[k]=='object'&&SAVE[k]?{...SAVE[k],...d[k]}:d[k]}catch(e){}
 for(const c in EQD)if(!okEq(c,SAVE.eq[c]))SAVE.eq[c]=EQD[c];for(const c in SAVE.eq)if(!(c in EQD))delete SAVE.eq[c];
 // 단축키: 바꾼 것만 저장
@@ -22,7 +22,7 @@ const keyName=c=>KEYNAME[c]||(/^(Key[A-Z]|Digit[0-9])$/.test(c)?c.slice(-1):'');
 const codeOf=e=>/^Numpad[0-9]$/.test(e.code)?'Digit'+e.code.slice(-1):e.code;
 const keyOf=a=>SAVE.keys[a]||ACTS[a][1];
 const actOf=c=>Object.keys(ACTS).find(a=>keyOf(a)==c);
-// 위/아래 방향키는 , . 기본키와 함께 예전처럼 클럽을 바꿈(멀리 보기 중에는 카메라를 돌림)
+// 위/아래 방향키는 , . 기본키와 함께 예전처럼 클럽을 바꿈
 const ALTK={ArrowUp:'up',ArrowDown:'down'},actK=c=>actOf(c)||ALTK[c];
 for(const a in SAVE.keys)if(!ACTS[a]||!keyName(SAVE.keys[a]))delete SAVE.keys[a];
 if(new Set(Object.keys(ACTS).map(keyOf)).size<Object.keys(ACTS).length)SAVE.keys={};
@@ -50,4 +50,30 @@ let AC;function sfx(k){if(SAVE.mute)return;try{AC=AC||new(window.AudioContext||w
   const nz=(d,v,f,q=1)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain(),l=AC.createBiquadFilter();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start(t)};
   const nz2=(d,v)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.sin(i/a.length*Math.PI);const s=AC.createBufferSource(),g=AC.createGain(),l=AC.createBiquadFilter(),n=AC.currentTime;s.buffer=b;l.type='bandpass';l.frequency.setValueAtTime(2600,n);l.frequency.exponentialRampToValueAtTime(350,n+d);g.gain.value=v;s.connect(l).connect(g).connect(AC.destination);s.start()};
   ({hit(){nz(.09,.7,2400);tone(900,0,.07,.2,'triangle',240)},putt(){tone(1100,0,.05,.14,'triangle',500)},perfect(){nz(.12,.8,3000);[880,1175,1568].forEach((f,i)=>tone(f,i*.06,.35,.1,'triangle'))},drive(){nz(.16,1,3600,.6);tone(150,0,.5,.45,'sine',38);tone(1500,0,.06,.22,'triangle',300);setTimeout(()=>nz2(.9,.35),420);[880,1175,1568,2093].forEach((f,i)=>tone(f,.45+i*.06,.45,.09,'triangle'))},bounce(){tone(190,0,.09,.12,'sine',90)},sand(){nz(.25,.4,1300,.5)},water(){nz(.6,.5,700,.6);tone(500,.02,.3,.1,'sine',120)},tree(){nz(.3,.45,3200,.5)},pole(){tone(1900,0,.4,.12,'square',1700)},cup(){[700,560,640].forEach((f,i)=>tone(f,i*.07,.09,.16,'triangle'));[784,988,1319].forEach((f,i)=>tone(f,.28+i*.09,.4,.1,'triangle'))},click(){tone(620,0,.05,.06,'triangle')},buy(){[1047,1319,1760].forEach((f,i)=>tone(f,i*.07,.25,.09,'triangle'))},pop(){nz(.35,.35,900,.5);tone(300,0,.25,.1,'sine',60)},win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.12,.35,.1,'triangle'))},turn(){tone(660,0,.12,.07,'triangle');tone(990,.1,.2,.07,'triangle')}}[k]||(()=>{}))()}catch(e){}}
+// 캐릭터 목소리: 퍼펙트 샷 외침과 감정표현. 캐릭터마다 js/voice/이름.js 한 개, 필요할 때만 불러옴
+const vLoad={},vBuf={};let vNow=null;
+function loadVoice(c){if(!has(CHARS,c))return Promise.resolve();return vLoad[c]||(vLoad[c]=new Promise(r=>{const e=document.createElement('script');e.src='js/voice/'+c+'.js?v=4';e.onload=r;e.onerror=()=>{delete vLoad[c];r()};document.head.append(e)}))}
+const lineOf=(c,k)=>window.LINES&&LINES[c]&&LINES[c][k]||'';
+async function voice(c,k){if(SAVE.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!='running')await Promise.race([AC.resume(),new Promise(r=>setTimeout(r,400))]);if(AC.state!='running')return;await loadVoice(c);const v=window.VOICE&&VOICE[c]&&VOICE[c][k];if(!v)return;
+  const id=c+k,b=vBuf[id]||(vBuf[id]=await AC.decodeAudioData(Uint8Array.from(atob(v),x=>x.charCodeAt(0)).buffer));if(SAVE.mute)return;if(vNow)try{vNow.stop()}catch(e){}
+  const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=.95;s.connect(g).connect(AC.destination);s.start(AC.currentTime+.05);vNow=s;window.LASTV=id;if(window.BGM&&BGM.duck)BGM.duck(b.duration+.2)}catch(e){}}
+// 통산 기록과 업적
+const STATS={hio:'홀인원',alb:'알바트로스',eagle:'이글',birdie:'버디',par:'파',pf:'퍼펙트 샷',win:'대전 승리',lput:'롱퍼팅',holes:'끝낸 홀',far:'최장 드라이브'};
+const ACHS={hio1:['첫 홀인원','hio',1,500],hio5:['홀인원 5번','hio',5,1500],alb1:['첫 알바트로스','alb',1,1000],eagle1:['첫 이글','eagle',1,200],eagle10:['이글 10번','eagle',10,800],birdie1:['첫 버디','birdie',1,80],birdie20:['버디 20번','birdie',20,400],birdie100:['버디 100번','birdie',100,1500],par30:['파 30번','par',30,250],pf1:['첫 퍼펙트 샷','pf',1,50],pf50:['퍼펙트 샷 50번','pf',50,500],pf200:['퍼펙트 샷 200번','pf',200,1500],win1:['대전 첫 승리','win',1,100],win20:['대전 20승','win',20,800],lput10:['롱퍼팅 10번','lput',10,300],far250:['드라이브 250야드','far',250,300],holes18:['18홀 끝내기','holes',18,200],holes180:['180홀 끝내기','holes',180,1000]};
+const statN=k=>Math.max(0,Math.floor(+SAVE.stat[k]||0));
+function tally(k,n=1,max){SAVE.stat[k]=max?Math.max(statN(k),Math.round(n)):statN(k)+n;for(const a in ACHS){const A=ACHS[a];if(A[1]==k&&!SAVE.ach[a]&&statN(k)>=A[2]){SAVE.ach[a]=today();toast('업적 달성: '+A[0],'coin');SAVE.coin+=A[3];coins();toast('+'+A[3]+' 조개 · 업적 보상','coin')}}save()}
+// 기록 코드: 글자를 옮기다 빠진 것을 알아채도록 짧은 확인 값을 붙임
+const b64u=s=>{let o='';for(const b of new TextEncoder().encode(s))o+=String.fromCharCode(b);return btoa(o).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+const chk=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
+const packCode=(tag,o)=>{const b=b64u(JSON.stringify(o));return tag+'.'+b+'.'+chk(b)};
+function openCode(tag,t){const m=String(t).replace(/\s/g,'').split('.');if(m.length!=3||m[0]!=tag||chk(m[1])!=m[2])return null;try{return JSON.parse(unb64u(m[1]))}catch(e){return null}}
+// 밖에서 들어온 값은 숫자, 참거짓, 기호를 뺀 짧은 글자만 받음
+const cleanVal=(v,d=0)=>typeof v=='number'?(isFinite(v)?v:0):typeof v=='boolean'||v===null?v:typeof v=='string'?v.replace(/[<>&"'`\u0000-\u001f]/g,'').slice(0,60):Array.isArray(v)?(d>5?[]:v.slice(0,60).map(x=>cleanVal(x,d+1))):v&&typeof v=='object'&&d<6?Object.fromEntries(Object.entries(v).slice(0,400).filter(([k])=>/^[\w:\-]{1,40}$/.test(k)&&k!='__proto__').map(([k,x])=>[k,cleanVal(x,d+1)])):null;
+// 온라인 상대에게 보내는 내 업적 요약과, 받은 요약을 믿을 수 있는 숫자로만 바꾸기
+const myCard=()=>({s:Object.fromEntries(Object.keys(STATS).map(k=>[k,statN(k)])),a:Object.keys(SAVE.ach).filter(k=>ACHS[k]).length});
+const cleanCard=c=>{if(!c||typeof c!='object')return null;const s={};for(const k in STATS)s[k]=clamp(Math.floor(+(c.s&&c.s[k])||0),0,999999);return{s,a:clamp(Math.floor(+c.a||0),0,Object.keys(ACHS).length)}};
+// 다른 컴퓨터로 옮길 전체 기록
+const saveCode=()=>packCode('BSGSAVE',SAVE);
+function loadCode(t){const d=openCode('BSGSAVE',t);if(!d||typeof d!='object'||typeof d.coin!='number'||typeof d.eq!='object')return false;const c=cleanVal(d);c.coin=clamp(Math.floor(c.coin),0,99999999);try{localStorage.setItem(KEY+'-bak',JSON.stringify(SAVE));localStorage.setItem(KEY,JSON.stringify(c))}catch(e){return false}return true}
 let M=null;

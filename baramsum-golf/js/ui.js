@@ -49,7 +49,7 @@ function drawShop(){const L=CATS[shopCat][1],S={hat:'모자',glass:'안경',back
 const statBars=o=>`<dl class="st">${[['비거리',(o.far-.95)/.13],['정확도',(o.zone-.7)/.85],['회전',(o.spin-.8)/.85],['바람 대응',.25+(o.wind||0)*4.5],['퍼팅',.3+(o.cup||0)*3.6]].map(([n,v])=>`<dt>${n}</dt><dd><i style="width:${Math.round(clamp(v,.08,1)*100)}%"></i></dd>`).join('')}</dl>`;
 const LOOK=['char','outfit','club','caddy','pethat','acc'];
 function tryOn(k){if(LOOK.includes(shopCat)){lob.try={[eqKey(shopCat,k)]:k};dressLobby();if(['caddy','pethat'].includes(shopCat))W.cad.react('happy')}
-  else if(shopCat=='emote'){W.actor.t=0;W.actor.pose=EMOTES[k].pose;W.em={t:2.5,pose:EMOTES[k].pose,back:'idle'}}
+  else if(shopCat=='emote'){W.actor.t=0;W.actor.pose=EMOTES[k].pose;W.em={t:2.5,pose:EMOTES[k].pose,back:'idle'};voice(SAVE.eq.char,k)}
   else if(shopCat=='celeb')celebrate(k,0,W.H.tee.y+.3,-.6);
   else if(shopCat=='trail')lob.trail={k,t:0,d:TRAILS[k]}}
 $('#goods').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.try){sfx('click');tryOn(d.try);drawShop();return}
@@ -57,6 +57,23 @@ $('#goods').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=
   if(d.buy){const k=d.buy,bag=shopCat=='item'?SAVE.items:shopCat=='food'?SAVE.food:null,id=shopCat+':'+k,L=CATS[shopCat][1],pr=bag?L[k].price:PRICE[shopCat][k];if(SAVE.coin<pr){toast(`조개가 ${(pr-SAVE.coin).toLocaleString('ko-KR')}개 모자라요`);return}
     if(armed!=id){armed=id;tryOn(k);drawShop();return}armed='';SAVE.coin-=pr;const q=eqKey(shopCat,k);if(bag)bag[k]=(bag[k]||0)+1;else{SAVE.own[id]=1;if(q in SAVE.eq)SAVE.eq[q]=k}lob.try={};save();coins();sfx('buy');toast(L[k].name+' 구입 완료');dressLobby();drawShop()}};
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){sfx('click');shop(b.dataset.k)}};
+// 업적: 내 횟수, 목표, 친구와 비교
+const statTx=(k,v)=>k=='far'?(v?v+'야드':'–'):v+(k=='holes'?'홀':'번');
+function achUI(){show('ach');$('#acN').innerHTML=Object.entries(STATS).map(([k,n])=>`<div><dt>${n}</dt><dd>${statTx(k,statN(k))}</dd></div>`).join('');
+  const ks=Object.keys(ACHS);$('#acC').textContent=`업적 ${ks.filter(k=>SAVE.ach[k]).length} / ${ks.length}`;
+  $('#acL').innerHTML=ks.map(k=>[k,ACHS[k],!!SAVE.ach[k]]).map(([k,a,on])=>`<li class="${on?'on':''}"><div><b>${a[0]}</b><i><span style="width:${Math.min(1,statN(a[1])/a[2])*100}%"></span></i><small>${on?SAVE.ach[k]+' 달성':statTx(a[1],Math.min(statN(a[1]),a[2])).replace('–','0야드')+' / '+statTx(a[1],a[2])}</small></div><em>${on?'달성':SHELL+a[3]}</em></li>`).join('')}
+// 온라인 대기 화면의 프로필: 얼굴, 이름, 업적 횟수
+const profile=(n,ch,c,who)=>`<article>${icon('char',ch)}<div><b>${esc(n)}</b><small>${who}${c?` · 업적 ${c.a}/${Object.keys(ACHS).length}`:''}</small></div>${c?`<dl>${['hio','alb','eagle','birdie','pf','win'].map(k=>`<div><dt>${STATS[k]}</dt><dd>${c.s[k]}</dd></div>`).join('')}<div class="w"><dt>최장 드라이브</dt><dd>${statTx('far',c.s.far)}</dd></div></dl>`:'<small>업적 정보가 없어요</small>'}</article>`;
+async function copyTx(t,msg){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}toast(ok?msg:'복사하지 못했어요. 아래 칸의 글자를 직접 복사해 주세요');return ok}
+// 기록 저장과 불러오기
+const bakOf=()=>{try{return localStorage.getItem(KEY+'-bak')}catch(e){return null}},bkMsg=t=>{$('#bkMsg').textContent=t};
+$('#bkFile').onclick=()=>{sfx('click');const a=document.createElement('a'),u=URL.createObjectURL(new Blob([saveCode()],{type:'text/plain'}));a.href=u;a.download='바람섬골프_기록_'+today()+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);bkMsg('기록 파일을 내려받았어요. 다른 컴퓨터에서 이 파일을 불러오세요.')};
+$('#bkCopy').onclick=async()=>{sfx('click');const c=saveCode();if(!await copyTx(c,'기록 코드를 복사했어요'))$('#bkIn').value=c};
+let bkT='';function bkAsk(t){const d=openCode('BSGSAVE',t);if(!d||typeof d.coin!='number'){bkT='';$('#bkYes').hidden=true;return bkMsg('기록이 맞지 않아요. 빠진 글자가 없는지 확인해 주세요.')}bkT=t;const n=k=>Math.max(0,Math.floor(+(d.stat&&d.stat[k])||0));bkMsg(`불러올 기록: 조개 ${Math.floor(d.coin).toLocaleString('ko-KR')}개, 홀인원 ${n('hio')}번, 이글 ${n('eagle')}번, 버디 ${n('birdie')}번. 이 컴퓨터의 지금 기록은 이 기록으로 바뀌어요.`);$('#bkYes').hidden=false}
+$('#bkOpen').onclick=()=>{sfx('click');$('#bkF').click()};$('#bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>5e5)return bkMsg('기록 파일이 아니에요.');bkAsk(await f.text())};
+$('#bkPut').onclick=()=>{sfx('click');const t=$('#bkIn').value.trim();if(!t)return bkMsg('기록 코드를 붙여 넣어 주세요.');bkAsk(t)};
+$('#bkYes').onclick=()=>{if(bkT&&loadCode(bkT)){location.reload()}else bkMsg('불러오지 못했어요. 이 컴퓨터의 기록은 그대로예요.')};
+$('#bkUndo').onclick=()=>{const b=bakOf();if(!b)return;try{const now=JSON.stringify(SAVE);localStorage.setItem(KEY,b);localStorage.setItem(KEY+'-bak',now);location.reload()}catch(e){}};
 function mis(){show('mission');$('#misL').innerHTML=missions().map(k=>{const m=MISSIONS[k],v=Math.min(m[1],SAVE.prog[k]||0);return`<li><div><b>${m[0]}</b><i><span style="width:${v/m[1]*100}%"></span></i><small>${v} / ${m[1]}</small></div><button data-k="${k}" ${v<m[1]||SAVE.got[k]?'disabled':''}>${SAVE.got[k]?'받았어요':SHELL+m[2]}</button></li>`}).join('')}
 $('#misL').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k;if(SAVE.got[k])return;SAVE.got[k]=1;earn(MISSIONS[k][2],'미션 보상');sfx('buy');mis()};
 
@@ -85,7 +102,7 @@ function hidePlay(){fxStop();$('#deck').classList.add('off');$('#spin').classLis
 function closePops(){$('#pop').hidden=true}
 let banT;function banner(a,b,ms){const e=$('#ban');e.innerHTML=`<b>${a}</b><span>${esc(b)}</span>`;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(banT);banT=setTimeout(()=>e.hidden=true,ms)}
 let sayT;function say(t,c){const e=$('#say');e.textContent=t;e.className=c;e.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>e.hidden=true,1300)}
-function cards(){$('#cards').innerHTML=M.pl.map((p,i)=>{const d=p.tot.reduce((a,b,j)=>a+b-COURSES[M.course].holes[M.holes[j]].par,0);return`<div class="card ${i==M.cur&&M.state!='intro'?'cur':''}">${icon('char',p.eq.char)}<div><b>${esc(p.name)}</b><span>${p.done?'홀 완료':p.n+1+'번째 샷'} · ${d>0?'+'+d:d==0?'이븐':d}</span></div></div>`}).join('');
+function cards(){$('#cards').innerHTML=M.pl.map((p,i)=>{const d=p.tot.reduce((a,b,j)=>a+b-COURSES[M.course].holes[M.holes[j]].par,0);return`<div class="card ${i==M.cur&&M.state!='intro'?'cur':''}">${icon('char',p.eq.char)}<div><b>${esc(p.name)}</b><span>${p.done?'홀 완료':p.n+1+'번째 샷'} · ${d>0?'+'+d:d==0?'이븐':d}</span>${p.card?`<small class="pfl">홀인원 ${p.card.s.hio} · 이글 ${p.card.s.eagle} · 버디 ${p.card.s.birdie}</small>`:''}</div></div>`}).join('');
   $('#info').textContent=`${COURSES[M.course].name} ${M.holes[M.h]+1}번 홀 · 파 ${W.H.par}`}
 function deck(lite){if(!M||!M.pl[M.cur])return;const p=cur(),on=M.state=='aim'&&human(p);$('#deck').classList.toggle('off',!on);$('#spin').classList.toggle('off',!on||M.putt||M.club==7);const pd=distPin(p.pos),dh=W.H.pin.y-W.H.H(p.pos.x,p.pos.z);
   $('#dist').innerHTML=`<b>${pd<20?pd.toFixed(1):Math.round(pd)}</b>야드 <span>${Math.abs(dh)<.15?'평지':(dh>0?'오르막 ':'내리막 ')+Math.abs(dh).toFixed(1)}</span>`;
@@ -102,8 +119,8 @@ function setClub(n){if(!M||M.state!='aim'||!human(cur())||M.g.s)return;
   if(M.putt){if(n<=PUTR.length&&PUTR[n-1]!==M.pr){M.pr=PUTR[n-1];sfx('click');place();deck();sendAim()}return}
   if(n==8)return togglePutter();
   if(n-1==M.club)return;M.club=M.iron=n-1;sfx('click');place();deck();sendAim()}
-// 멀리 보기 중 방향키 한 번 누름
-function topTap(a,sh){if(!M||M.state!='aim'||!human(cur())||M.g.s)return;topStep(a,sh?1.5:(a=='left'||a=='right')?4:2.5,sh)}
+// 멀리 보기 중 Shift+위아래: 내려다보는 각도
+function topTap(a){if(!M||M.state!='aim'||!human(cur())||M.g.s)return;topStep(a,2.5)}
 function gauge(){if($('#topv').getAttribute('aria-pressed')!=String(!!M.top)){$('#topv').setAttribute('aria-pressed',!!M.top);$('#cv').style.cursor=M.top?'grab':''}const g=M.g,b=$('#go');$('#ptr').style.left=(g.u+.12)/1.12*100+'%';$('#fill').style.width=clamp((g.s=='down'||g.s=='done'?g.p:g.u)/1.12*100,0,90)+'%';const t=!g.s?'샷!':g.s=='up'?'세기 정하기':'임팩트!';$('#mk2').hidden=g.s!='down';$('#mk2').style.left=((g.p||0)+.12)/1.12*100+'%';if(b.textContent!=t)b.textContent=t;b.className='big '+g.s}
 function pickClub(d){if(!M||M.state!='aim'||!human(cur())||M.g.s)return;if(M.putt){const i=PUTR.indexOf(M.pr)+d;if(i>=0&&i<PUTR.length)M.pr=PUTR[i];else return}else{let c=M.club+d;if(c>6&&nearPin(cur()))return togglePutter();c=clamp(c,0,6);if(c==M.club)return;M.club=M.iron=c}sfx('click');place();deck();sendAim()}
 function useItem(k){if(!M||M.state!='aim'||M.fair||!isMe(cur())||M.g.s||!(SAVE.items[k]>0))return;M.use[k]=!M.use[k];sfx('click');deck()}
@@ -115,7 +132,7 @@ function talk(){const p=cur(),el=$('#tip'),nm=CADDIES[p.eq.caddy].name;let t='';
   if(M.putt){const pd=distPin(p.pos),a0=aimTo(p.pos,W.H.pin),off=a=>Math.tan(clamp(a-a0,-1.4,1.4))*pd,now=cupWord(off(M.aim));
     if(M.rec&&M.rec.putt){const o=off(M.rec.shot.a),w=cupWord(o),y=M.rec.d;t=`<b>${nm}</b> ${w?`<em>${w}</em> 보세요. ${o<0?'오른쪽':'왼쪽'}으로 휘어요.`:'<em>홀 가운데</em>로 똑바로 보세요.'} 세기는 ${y<10?y.toFixed(1):Math.round(y)}야드`}else t=`<b>${nm}</b> 경사를 읽고 있어요…`;
     t+=`<small>지금 조준: ${now||'홀 가운데'}</small>`}
-  else if(M.top)t='끌면 지도가 움직이고, 휠을 굴리면 커지거나 작아져요. 방향키로 둘러볼 수 있어요';
+  else if(M.top)t='끌면 지도가 움직이고, 휠을 굴리면 커지거나 작아져요. W·A·S·D로 옮겨 보고, 방향키로 칠 방향을 정해요';
   else if(M.rec)t=`<b>${nm}</b> 분홍 기둥 쪽으로 ${M.rec.club.id}, 세기 ${Math.round(M.rec.p*100)}%`;
   else if(SURF[p.lie].pw<1)t=`${SURF[p.lie].n}라서 비거리가 ${Math.round(lieP(p)*100)}%로 줄어요`;
   if(el.innerHTML!=t){el.innerHTML=t;el.className=M.putt?'putt':''}}
@@ -135,7 +152,7 @@ $('#bar').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
 $('#cu').onclick=()=>pickClub(-1);$('#cd').onclick=()=>pickClub(1);
 $('#items').onclick=e=>{const b=e.target.closest('button');if(b)useItem(b.dataset.k)};
 $('#topv').onclick=()=>{if(M&&!M.g.s){M.top=!M.top;M.pan=[0,0];M.zoom=1;M.yaw=0;M.pitch=TOPP0;deck(1);gauge()}};
-$('#emo').onclick=()=>{const p=$('#pop');if(!p.hidden)return closePops();p.innerHTML=Object.entries(EMOTES).filter(([k])=>owned('emote',k)).map(([k,e],i)=>`<button data-k="${k}">${i<10?`<kbd>${(i+1)%10}</kbd> `:''}${esc(e.say)}</button>`).join('');p.hidden=false};
+$('#emo').onclick=()=>{const p=$('#pop');if(!p.hidden)return closePops();p.innerHTML=Object.entries(EMOTES).filter(([k])=>owned('emote',k)).map(([k,e],i)=>`<button data-k="${k}">${i<10?`<kbd>${(i+1)%10}</kbd> `:''}${esc(e.name)}</button>`).join('');p.classList.toggle('two',p.children.length>8);p.hidden=false};
 $('#pop').onclick=e=>{const b=e.target.closest('button');if(!b||!M)return;closePops();emote(b.dataset.k);if(M.mode=='net'){NET.em={k:b.dataset.k,n:Date.now()};pub({em:NET.em})}};
 {const s=$('#spin');let on=false;const set=e=>{const r=s.getBoundingClientRect();let x=((e.clientX-r.left)/r.width-.5)/.36,y=-((e.clientY-r.top)/r.height-.5)/.36;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}if(Math.hypot(x,y)<.14)x=y=0;if(M&&!M.g.s){M.spin=[x,y];deck()}};
  s.addEventListener('pointerdown',e=>{on=true;s.setPointerCapture(e.pointerId);set(e)});s.addEventListener('pointermove',e=>on&&set(e));s.addEventListener('pointerup',()=>on=false);
@@ -164,10 +181,10 @@ addEventListener('keydown',e=>{if(!$('#keys').hidden)return grabKey(e);
   const hk=holdOf(a,c);if(hk&&!keys[hk])keys[hk]=performance.now();
   if(k=='Escape'){if(!$('#pop').hidden)closePops();else cancelGauge()}
   else if(a=='shot')tap();
-  else if(a=='left'||a=='right'||a=='up'||a=='down'){if(M.top&&(a=='left'||a=='right'||/^Arrow/.test(c)))topTap(a,e.shiftKey);else if(a=='left'||a=='right')nudge((a=='right'?1:-1)*(e.shiftKey?.02:.1));else pickClub(a=='up'?-1:1)}
+  else if(a=='left'||a=='right'||a=='up'||a=='down'){if(M.top&&e.shiftKey&&/^Arrow(Up|Down)$/.test(c))topTap(a);else if(a=='left'||a=='right')nudge((a=='right'?1:-1)*(e.shiftKey?.02:.1));else pickClub(a=='up'?-1:1)}
   else if(a=='putt')togglePutter();else if(a=='top')$('#topv').click();else if(a=='emo')$('#emo').click();else if(a=='mute')$('.mute').click();else if(a=='quit')$('#quit').click();else if(ITEMS[a])useItem(a)});
 addEventListener('keyup',e=>{const c=codeOf(e),a=actK(c),hk=holdOf(a,c);if(hk)keys[hk]=false;if(/^Key[WASD]$/.test(c))keys[c]=false;if(e.key=='Shift')keys.Shift=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-document.addEventListener('click',e=>{const q=e.target.closest('[data-shop]');if(q){sfx('click');return shop(q.dataset.shop)}const b=e.target.closest('[data-go]');if(!b)return;sfx('click');const g=b.dataset.go;({home:()=>{lob.try={};home();dressLobby()},cpu:()=>setup('cpu'),local:()=>setup('local'),solo:()=>setup('solo'),shop:()=>shop(),pet:petRoom,resume:resumeRound,mission:mis,help:()=>show('help'),net:()=>{setup('net');show('netP');netUI()},begin,make:()=>netJoin(true),join:()=>netJoin(false),leave:async()=>{await netLeave();netMsg('');netUI()},start:hostStart}[g]||(()=>{}))()});
+document.addEventListener('click',e=>{const q=e.target.closest('[data-shop]');if(q){sfx('click');return shop(q.dataset.shop)}const b=e.target.closest('[data-go]');if(!b)return;sfx('click');const g=b.dataset.go;({home:()=>{lob.try={};home();dressLobby()},cpu:()=>setup('cpu'),local:()=>setup('local'),solo:()=>setup('solo'),shop:()=>shop(),pet:petRoom,resume:resumeRound,mission:mis,ach:achUI,backup:()=>{show('backup');$('#bkMsg').textContent='';$('#bkIn').value='';$('#bkUndo').hidden=!bakOf()},help:()=>show('help'),net:()=>{setup('net');show('netP');netUI()},begin,make:()=>netJoin(true),join:()=>netJoin(false),leave:async()=>{await netLeave();netMsg('');netUI()},start:hostStart}[g]||(()=>{}))()});
 $('#quit').onclick=()=>{const q=$('#ask');q.hidden=false;$('#yes').focus()};$('#yes').onclick=()=>{$('#ask').hidden=true;if(M&&M.mode=='net')netLeave();lobby()};$('#no').onclick=()=>$('#ask').hidden=true;
 const speedUI=()=>['#spd','#spd2'].forEach(i=>seg(i,Object.entries(SPEEDS).map(([k,v])=>[k,v[0]]),SAVE.speed,k=>{SAVE.speed=k;save();speedUI()}));speedUI();
 // 단축키 바꾸기
