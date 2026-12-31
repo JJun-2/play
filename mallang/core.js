@@ -58,11 +58,15 @@
     charge(n) {
       if (this.o.noItems) return 0; this.uv = Math.min(this.un, this.uv + n);
       this.gauge += n * HALF * (this.hero === 'kong' ? this.choose ? 1.15 : 1.05 : 1) * this.rate * (this.choose ? 1 : SLOW); let got = 0;
-      if (!this.choose) { while (this.gauge >= this.need) { this.gauge -= this.need; if (this.shots.length < 2) this.shots.push(this.r.pick(ATK)); if (this.offers.length < 2) this.offers.push([this.r.pick(AID)]); got = 1; } return got; }
+      if (!this.choose) { while (this.gauge >= this.need) { this.gauge -= this.need; if (this.shots.length < 4) this.shots.push(this.r.pick(this.foe === 'pong' ? ATK.filter(k => k !== 'ice') : ATK)); if (this.offers.length < 3) this.offers.push([this.r.pick(AID)]); got = 1; } return got; }
       while (this.gauge >= this.need && this.offers.length < 2) { this.gauge -= this.need; this.offers.push(this.o.coop ? this.r.mix(AID.slice()).slice(0, 2) : this.o.solo ? this.r.mix(AID.filter(k => k !== 'shield')).slice(0, 2) : []); got = 1; }
       if (this.offers.length >= 2) this.gauge = Math.min(this.gauge, this.need);
       return got;
     }
+    // 지금 써도 아무 일도 안 일어나는 도움인지 (쓰면 아까우니 남겨 둔다)
+    idle(k, now) { const f = this.fx; return k === 'shield' ? f.shield >= 2 : k === 'clean' && this.kind === 'train' ? !this.wait.length && !(f.ice > now || f.cloud > now || f.lock > now) : false; }
+    // 셋째 도움이 생기면 버리지 않고 먼저 얻은 쓸모 있는 것부터 저절로 쓴다. 돌려주는 값: 쓸 칸(-1이면 없음)
+    spill(now) { if (this.choose || this.offers.length < 3) return -1; const j = this.offers.findIndex(([k]) => !this.idle(k, now)); return j < 0 ? 0 : j; }
     // 모아 둔 방해를 쏠 때가 됐으면 돌려준다. 상대가 방금 당해 안 통하는 동안은 기다린다
     fire(now, safe) {
       if (!this.shots.length) return ''; if (!this.fireAt) this.fireAt = now + 900; if (now < this.fireAt || safe) return ''; this.fireAt = 0;
@@ -85,7 +89,7 @@
       const f = this.fx; if (k === 'junk' && (f.jsafe > now || this.junks >= JUNK[this.kind])) return [{ t: 'miss', k }]; if (f.shield > 0) { f.shield--; return [{ t: 'block', k }]; }
       if (k === 'junk') { const ev = this.junk(rngOf(seed), Math.max(1, Math.min(3, long | 0))); if (!ev.length) return [{ t: 'miss', k }]; f.jsafe = now + (this.kind === 'train' ? 9000 : 5000); this.junks++; return ev; } if (f.safe > now) return [{ t: 'miss', k }];
       if (k === 'ice' && this.hero === 'pong') return [{ t: 'immune', k }];
-      const r = rngOf(seed), ms = ITEMS[k].ms * (long || 1) * (this.hero === 'ikki' ? .7 : 1); f.safe = now + Math.max(4000, ITEMS[k].ms * (long || 1) + 1500);
+      const r = rngOf(seed), ms = ITEMS[k].ms * (long || 1) * (this.hero === 'ikki' ? .7 : 1); f.safe = now + Math.max(3500, ms + 300);
       if (k === 'ice') { f.iceAt = r.mix(this.live()).slice(0, this.kind === 'train' ? 5 : 6); f.ice = now + ms; return [{ t: 'ice', at: f.iceAt }]; }
       if (k === 'cloud') { const c = [], cw = Math.ceil(this.w * (wide ? .7 : .55)), ch = Math.ceil(this.h * (wide ? .52 : .42)); const x = r.int(this.w - cw + 1), y = r.int(this.h - ch + 1); for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) c.push((y + j) * this.w + x + i); f.cloudAt = c; f.cloud = now + ms; return [{ t: 'cloud' }]; }
       if (k === 'mix') return this.mix(r);
