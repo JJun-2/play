@@ -31,29 +31,46 @@
     { id: 'cloudking', name: '먹구름 대왕', kind: '구름', p: '먹구름이 더 넓게 퍼져요', col: '#5a5488', lock: 1 }
   ];
 
+  // 필살기: 퍼즐을 풀어 천천히 채우는 캐릭터 고유 기술 (f: 상대가 있을 때 거는 방해)
+  const ULT = {
+    danpung: { name: '불꽃 응원', d: '바로 피버! 크게 풀려요', z: 2, c: 1.35 }, pong: { name: '얼음 파도', d: '내 방해를 녹이고 상대를 얼려요', f: 'ice', z: 2, c: 1.5 }, kong: { name: '볼주머니', d: '아이템을 바로 꺼내요', z: 0, c: .7 }, bori: { name: '가시 갑옷', d: '방패를 얻고 크게 풀어요', z: 2, c: 1.15 },
+    ikki: { name: '단비', d: '방해를 씻고 5초 막고 크게 풀어요', z: 2, c: .95 }, mochi: { name: '번뜩임', d: '돋보기를 켜고 크게 풀어요', z: 2, c: 1.5 }, cloudking: { name: '먹구름 폭풍', d: '상대를 가리고 크게 풀어요', f: 'cloud', z: 2, c: 1.3 }
+  };
+  const FEVER = 8; // 이만큼 이어 풀면 피버
+
   class Board {
     constructor(kind, o) {
       this.kind = kind; this.o = o; this.r = rngOf(o.seed || 1); this.hero = o.hero || ''; this.w = o.w; this.h = o.h; this.id = 0;
-      this.fx = { ice: 0, iceAt: [], cloud: 0, cloudAt: [], look: 0, lock: 0, safe: 0, shield: this.hero === 'bori' ? 1 : 0 };
-      this.gauge = 0; this.offers = []; this.combo = 0; this.comboAt = -1e9; this.moves = 0; this.best = 0; this.rate = 1;
+      this.fx = { ice: 0, iceAt: [], cloud: 0, cloudAt: [], look: 0, lock: 0, safe: 0, fever: 0, gold: 0, goldT: 0, shield: this.hero === 'bori' ? 1 : 0 };
+      this.gauge = 0; this.offers = []; this.combo = 0; this.comboAt = -1e9; this.moves = 0; this.best = 0; this.rate = 1; this.uv = 0; this.fevers = 0; this.qn = 0;
     }
     in(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h; }
     iced(i, now) { return this.fx.ice > now && this.fx.iceAt.includes(i); }
     done() { return this.progress() >= 1; }
+    get un() { return this.need * 3.2 * ((ULT[this.hero] || {}).c || 1); }
     // 게이지가 차면 방해 하나와 도움 하나를 보여 주고 하나만 고르게 한다. 최대 2번까지 쌓인다
     charge(n) {
-      if (this.o.noItems) return 0;
+      if (this.o.noItems) return 0; this.uv = Math.min(this.un, this.uv + n);
       this.gauge += n * (this.hero === 'kong' ? 1.15 : 1) * this.rate; let got = 0;
-      while (this.gauge >= this.need && this.offers.length < 2) { this.gauge -= this.need; this.offers.push(this.o.solo ? this.r.mix(AID.filter(k => k !== 'shield')).slice(0, 2) : [this.r.pick(ATK), this.r.pick(AID)]); got = 1; }
+      while (this.gauge >= this.need && this.offers.length < 2) { this.gauge -= this.need; this.offers.push(this.o.coop ? this.r.mix(AID.slice()).slice(0, 2) : this.o.solo ? this.r.mix(AID.filter(k => k !== 'shield')).slice(0, 2) : [this.r.pick(ATK), this.r.pick(AID)]); got = 1; }
       if (this.offers.length >= 2) this.gauge = Math.min(this.gauge, this.need);
       return got;
     }
-    chain(now, gap) { this.combo = now - this.comboAt < gap ? this.combo + 1 : 1; this.comboAt = now; this.best = Math.max(this.best, this.combo); return this.combo; }
+    chain(now, gap) { this.combo = now - this.comboAt < gap ? this.combo + 1 : 1; this.comboAt = now; this.best = Math.max(this.best, this.combo); this.qn++; if (this.combo % FEVER === 0 && this.fx.fever < now) this.heat(now, 6000); return this.combo; }
+    heat(now, ms) { this.fx.fever = Math.max(now, this.fx.fever) + ms; this.fevers++; }
+    // 황금 친구: 9초 안에 판에서 없애면 아이템 게이지가 가득 찬다
+    gild(now, r) { const L = this.live().filter(i => !this.g[i].s); if (!L.length) return 0; this.fx.gold = this.g[(r || this.r).pick(L)].id; this.fx.goldT = now + 9000; return 1; }
+    took(now) { const f = this.fx; if (!f.gold) return 0; if (f.goldT < now) { f.gold = 0; return 0; } if (this.g.some(p => p && p.id === f.gold)) return 0; f.gold = 0; this.charge(this.need / this.rate); return 1; }
+    ult(now, foe) { // 돌려주는 값: 내 판에 일어난 일과 상대에게 걸 방해
+      if (this.uv < this.un) return null; this.uv = 0; const f = this.fx, h = this.hero, atk = foe && ULT[h].f, z = ULT[h].f && !foe ? 2 : ULT[h].z, ev = [{ t: 'ult' }];
+      if (h === 'danpung') this.heat(now, 8000); else if (h === 'pong') f.ice = f.cloud = f.lock = 0; else if (h === 'kong') { if (this.offers.length < 2) this.charge(this.need / this.rate); } else if (h === 'bori') f.shield = Math.min(2, f.shield + 1); else if (h === 'ikki') { f.ice = f.cloud = f.lock = 0; f.safe = Math.max(f.safe, now + 5000); } else if (h === 'mochi') f.look = Math.max(now, f.look) + 9000;
+      return { ev: ev.concat(z > 1 ? this.smash(now) : z ? this.tidy(now) : []), atk: atk || '' };
+    }
     // 방해를 받음. 방패가 있거나 방금 당했으면 막힌다 (연달아 걸려 아무것도 못 하는 일을 막음)
     hit(k, seed, now, long, wide) {
       const f = this.fx; if (f.shield > 0) { f.shield--; return [{ t: 'block', k }]; } if (f.safe > now) return [{ t: 'miss', k }];
       if (k === 'ice' && this.hero === 'pong') return [{ t: 'immune', k }];
-      const r = rngOf(seed), ms = ITEMS[k].ms * (long || 1) * (this.hero === 'ikki' ? .7 : 1); f.safe = now + Math.max(4000, ms + 1500);
+      const r = rngOf(seed), ms = ITEMS[k].ms * (long || 1) * (this.hero === 'ikki' ? .7 : 1); f.safe = now + Math.max(4000, ITEMS[k].ms * (long || 1) + 1500);
       if (k === 'ice') { f.iceAt = r.mix(this.live()).slice(0, this.kind === 'train' ? 5 : 6); f.ice = now + ms; return [{ t: 'ice', at: f.iceAt }]; }
       if (k === 'cloud') { const c = [], cw = Math.ceil(this.w * (wide ? .7 : .55)), ch = Math.ceil(this.h * (wide ? .52 : .42)); const x = r.int(this.w - cw + 1), y = r.int(this.h - ch + 1); for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) c.push((y + j) * this.w + x + i); f.cloudAt = c; f.cloud = now + ms; return [{ t: 'cloud' }]; }
       if (k === 'mix') return this.mix(r);
@@ -216,6 +233,26 @@
     snap() { return this.g.map((p, i) => this.hole[i] ? '#' : p ? String.fromCharCode(48 + p.k) : '.').join('') + '|' + this.wait.map(p => p.k).join('') + '|' + this.line.slice(0, 3).join('') + '|' + this.seat.length; }
   }
 
+  // 점수(기록 도전)와 공격력(협동전)을 같은 식으로 센다
+  const points = (ev, x2) => { const up = c => 1 + Math.min(10, Math.max(0, (c || 1) - 1)) * .1; let n = 0; ev.forEach(e => { if (e.t === 'pop') n += (e.gone.length * 10 + e.wiped.length * 20) * up(e.combo); else if (e.t === 'link') n += 100 * up(e.combo); else if (e.t === 'ride') n += 60; else if (e.t === 'leave') n += 150; else if (e.t === 'end') n += 10 * Math.min(10, e.combo); }); return Math.round(n * (x2 ? 2 : 1)); };
+
+  // 돌발 이벤트: 두 사람에게 똑같이 일어난다. 순서는 문제 번호(seed)로 정해져 온라인에서도 같다
+  const EVT = { rush: { name: '게이지 두 배!', d: '10초 동안 아이템이 두 배 빨라요', ms: 10000 }, star: { name: '별똥별!', d: '하늘이 판을 조금 풀어 줬어요', ms: 0 }, heat: { name: '모두 피버!', d: '6초 동안 게이지 두 배, 점수 두 배', ms: 6000 }, quest: { name: '깜짝 미션!', d: '15초 안에 5번 풀면 필살기가 가득', ms: 15000 } }, QUEST = 5;
+  const plan = seed => { const r = rngOf((seed ^ 0x77a1) >>> 0), out = []; let t = 14000, i = 0, bag = []; while (t < 6e5) { if (i % 2) { if (!bag.length) bag = r.mix(Object.keys(EVT)); out.push({ t, k: bag.pop() }); } else out.push({ t, k: 'gold', s: r.int(1e9) }); t += 13000 + r.int(5000); i++; } return out; };
+
+  // 협동전의 먹구름 대왕: 공격을 준비할 때 힘을 모아 때리면 끊을 수 있다. 화가 나면 더 자주 공격한다
+  const BOSS = { pang: [14000, 26000, 54000], pair: [22000, 42000, 68000], train: [22000, 36000, 62000] };
+  class Boss {
+    constructor(kind, lv, seed) { this.max = BOSS[kind][lv]; this.lv = lv; this.r = rngOf(seed); this.hp = this.max; this.gap = [19000, 16000, 13000][lv]; this.at = 0; this.c = null; this.n = 0; }
+    get rage() { return this.hp < this.max * .4; }
+    step(now, dmg) { // dmg: 두 사람이 지금까지 준 공격의 합. 돌려주는 값: 일어난 일
+      this.hp = Math.max(0, this.max - dmg); if (!this.hp) return this.over ? [] : (this.over = 1, [{ t: 'down' }]); if (!this.at) this.at = now + 9000; const out = []; if (this.rage && !this.mad) { this.mad = 1; out.push({ t: 'rage' }); }
+      if (this.c) { const c = this.c; c.got = dmg - c.from; if (c.got >= c.need) { this.c = null; this.at = now + this.gap * (this.mad ? .75 : 1) + 3000; out.push({ t: 'cut' }); } else if (now >= c.end) { this.c = null; this.at = now + this.gap * (this.mad ? .75 : 1); out.push({ t: 'cast', k: c.k, to: c.to, sd: this.r.int(1e9) }); } }
+      else if (now >= this.at) { this.n++; this.c = { id: this.n, k: this.r.pick(ATK), to: this.mad || this.r() < .35 ? 2 : this.r.int(2), from: dmg, need: Math.round(this.max * .05), end: now + 7000, got: 0 }; out.push({ t: 'ready' }); }
+      return out;
+    }
+  }
+
   const make = o => new ({ pang: Pang, pair: Pair, train: Train })[o.kind](o);
   // 대전용 기본 판. 두 사람이 같은 씨앗(seed)을 쓰므로 문제가 똑같다
   const VS = { pang: { w: 8, h: 8, colors: 6, dust: 44, thick: 10 }, pair: { w: 8, h: 8, kinds: 16 }, train: { w: 7, h: 7, colors: 6, twist: 14 } };
@@ -224,14 +261,15 @@
 
   // AI 상대: 사람처럼 생각 시간을 두고, 상황에 맞게 아이템을 고른다
   class Bot {
-    constructor(board, lv, seed) { this.b = board; this.lv = lv; this.r = rngOf(seed); this.at = 0; this.useAt = 0; }
+    constructor(board, lv, seed) { this.b = board; this.lv = lv; this.r = rngOf(seed); this.at = 0; this.useAt = 0; this.ua = 0; }
     step(now, foe, use) { // use(아이템, 방해인지)
       const b = this.b; if (b.done()) return null; if (!this.at) { this.at = now + 1500 + this.r() * 900; return null; }
       if (b.offers.length && now > this.useAt) { if (!this.useAt) this.useAt = now + 1500 + this.r() * 2500; else { this.useAt = 0; const [x, y] = b.offers.shift(); const bad = b.fx.ice > now || b.fx.cloud > now || b.fx.lock > now; let k = ITEMS[x].atk ? ((foe && foe.fx && foe.fx.safe > now) || (y === 'clean' && bad) || (y === 'hammer' && this.r() < .55) || (y === 'shield' && !b.fx.shield && this.r() < .5) || (y === 'look' && this.r() < .1) ? y : x) : x; b.charge(0); use(k); if (b.done()) return null; } }
+      if (b.uv >= b.un) { if (!this.ua) this.ua = now + 1500 + this.r() * 3500; else if (now > this.ua) { this.ua = 0; use('ult'); if (b.done()) return null; } }
       if (now < this.at) return null; const T = THINK[b.kind][this.lv] * (b.fx.cloud > now ? 1.35 : 1) * (b.fx.look > now ? .75 : 1); this.at = now + T * (.65 + this.r() * .7); const m = b.ai(this.r, this.lv, now); return m ? b.act(m, now) : null;
     }
   }
 
-  const api = { rngOf, KINDS, KNAME, ITEMS, ATK, AID, HEROES, make, VS, Bot, THINK };
+  const api = { rngOf, KINDS, KNAME, ITEMS, ATK, AID, ULT, FEVER, EVT, QUEST, plan, points, Boss, BOSS, HEROES, make, VS, Bot, THINK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MC = api;
 })(typeof self !== 'undefined' ? self : this);
