@@ -14,45 +14,40 @@ const THEMES={
  cherry:{name:'벚꽃 계곡',desc:'분홍 꽃과 맑은 물',hill:1.2,trees:170,pal:{sky:['#7fb4e6','#fbe3e6'],fog:'#f0e1e2',rough:'#789a45',rough2:'#9fb854',fair:'#b6cd72',fair2:'#a5be63',green:'#bfd67c',green2:'#afc86d',sand:'#eedbb3',bunk:'#f8ecd0',sea:'#4b93b8',shallow:'#9ad8da',rock:'#9b8c7e'}},
  desert:{name:'사막 협곡',desc:'붉은 바위와 오아시스',hill:1.7,trees:90,pal:{sky:['#3fa9c9','#f8e3b4'],fog:'#f1ddb9',rough:'#c9975c',rough2:'#e0b676',fair:'#a7bf5d',fair2:'#96ae50',green:'#b3ca68',green2:'#a2ba59',sand:'#e9c188',bunk:'#f7e0b2',sea:'#3a8fa4',shallow:'#7cc8c4',rock:'#b5613d'}},
  volcano:{name:'화산섬',desc:'검은 바위와 노을',hill:2.1,trees:130,pal:{sky:['#5a5f9c','#f6a26a'],fog:'#e0a988',rough:'#74863a',rough2:'#98a042',fair:'#b4b84c',fair2:'#a2a744',green:'#bdc254',green2:'#acb24a',sand:'#a98d74',bunk:'#efcfa0',sea:'#3a6284',shallow:'#8fb0ac',rock:'#554547'}}};
-const COURSE_LIST=[
- ['easy','beach','햇살 해변'],['easy','forest','도토리 언덕'],['easy','snow','첫눈 들판'],['easy','cherry','꽃길 산책'],
- ['easy','desert','오아시스 쉼터'],['easy','volcano','노을 바닷가'],['easy','beach','조개껍데기 만'],['easy','forest','이슬 버섯길'],
- ['easy','snow','눈사람 마당'],['easy','cherry','벚나무 정원'],['easy','desert','모래 언덕길'],['easy','volcano','온천 마을'],
- ['easy','beach','갈매기 언덕'],['easy','forest','반딧불 숲'],['easy','snow','썰매 언덕'],['easy','cherry','봄바람 들'],
- ['easy','desert','야자수 산책로'],['normal','beach','바람개비 곶'],['normal','forest','보랏빛 연못'],['normal','snow','얼음 호수'],
- ['normal','cherry','꽃잎 여울'],['normal','desert','선인장 계곡'],['normal','volcano','검은 모래 해변'],['normal','beach','산호초 만'],
- ['normal','forest','등불 숲길'],['normal','snow','고드름 능선'],['normal','cherry','분홍 구름 고개'],['normal','desert','붉은 아치'],
- ['normal','volcano','용암 강가'],['normal','beach','돛단배 항구'],['normal','forest','이끼 골짜기'],['normal','snow','순록 고개'],
- ['normal','cherry','나무다리 계곡'],['normal','desert','신기루 사구'],['normal','volcano','재의 언덕'],['hard','beach','폭풍의 곶'],
- ['hard','forest','안개 버섯 미궁'],['hard','snow','칼바람 빙벽'],['hard','cherry','벚꽃 절벽'],['hard','desert','전갈의 협곡'],
- ['hard','volcano','불의 심장'],['hard','beach','난파선 여울'],['hard','forest','거대 버섯 늪'],['hard','snow','오로라 정상'],
- ['hard','cherry','천 개의 꽃계단'],['hard','desert','사막의 눈'],['hard','volcano','분화구 가장자리'],['hard','beach','등대지기의 시련'],
- ['hard','forest','달그림자 숲'],['hard','beach','바람섬 챔피언십']];
-
-const TIERS={easy:{n:'쉬움',par3:[105,145],par4:[285,345],par5:[430,475],fw:[20,23],gr:[16,18],sl:.013,bunk:[1,2],pond:.25,land:64,bend:[25,48],wind:[.5,3]},
- normal:{n:'보통',par3:[130,172],par4:[325,395],par5:[465,515],fw:[16,18],gr:[14,15.5],sl:.02,bunk:[3,4],pond:.6,land:56,bend:[45,78],wind:[1.5,5]},
- hard:{n:'어려움',par3:[150,200],par4:[365,430],par5:[495,550],fw:[12.5,14.5],gr:[11.5,13],sl:.027,bunk:[4,7],pond:.85,land:47,bend:[65,112],wind:[3,8]}};
 const SHAPES={straight:'직선',left:'왼쪽 커브',right:'오른쪽 커브',s:'S자 커브',island:'섬 그린'};
-const FIX={'28-12':1,'40-4':1}; // 시험에서 다시 뽑은 홀: '코스-홀': 새 번호
+const FIX={'40-11':1}; // 시험에서 다시 뽑은 홀: '코스-홀': 새 번호
 // 코스 번호와 홀 번호로 언제나 같은 홀을 설계
-function design(ci,hi){const[tier,theme]=COURSE_LIST[ci],D=TIERS[tier],R=rng(ci*7919+hi*104729+17+(FIX[ci+'-'+hi]||0)*31337),pick=(a)=>lerp(a[0],a[1],R()),T=THEMES[theme];
+function design(ci,hi){const C=COURSE_LIST[ci],st=C.s,D=STARS[st],LK=C.L,LD=LANDS[LK],R=rng(ci*7919+hi*104729+17+(FIX[ci+'-'+hi]||0)*31337),pick=(a)=>lerp(a[0],a[1],R());
   const pars=(()=>{const r=rng(ci*331+5),a=[3,3,5,5,4,4,4,4,4],f=()=>{const b=[...a];for(let i=8;i>0;i--){const j=r()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}if(b[0]==3){const j=b.findIndex(x=>x==4);[b[0],b[j]]=[b[j],b[0]]}return b};return[...f(),...f()]})(),par=pars[hi],L=pick(D['par'+par]);
-  let shape;if(par==3)shape=R()<(tier=='hard'?.5:tier=='normal'?.3:.12)?'island':'straight';else{const q=R(),st=tier=='easy'?.42:tier=='normal'?.28:.18,sp=par==5?.32:tier=='hard'?.2:.1;shape=q<st?'straight':q<st+sp?'s':R()<.5?'left':'right'}
-  const dir=shape=='left'?-1:shape=='right'?1:R()<.5?-1:1,B=pick(D.bend)*(par==5?1.25:1),h0=4+R()*3,hz=T.hill*(tier=='easy'?1.4:tier=='normal'?2.2:3),hs=[h0+R()*hz*2,h0+(R()-.3)*hz,h0+(R()-.3)*hz,h0+R()*hz].map(v=>Math.max(3.4,v)),n=par==3?3:9,path=[];
+  let shape;if(par==3)shape=R()<(LK=='bay'||LK=='isles'||LK=='marsh'?.2+st*.1:LK=='canyon'||LK=='valley'||LK=='ridge'||LK=='terrace'?0:st*.07)?'island':'straight';else{const q=R(),sr=C.ave=='palm'?.7:[.5,.42,.3,.22,.16][st-1],sp=par==5?.32:.06+st*.03;shape=q<sr?'straight':q<sr+sp?'s':R()<.5?'left':'right'}
+  const dir=shape=='left'?-1:shape=='right'?1:R()<.5?-1:1,B=pick(D.bend)*(par==5?1.25:1),h0=LD[2]+R()*2.6,hz=LD[1]*(1.1+st*.36),hs=[h0+R()*hz*2,h0+(R()-.3)*hz,h0+(R()-.3)*hz,h0+R()*hz].map(v=>Math.max(LD[2]-.6,v)),n=par==3?3:9,path=[];
   const X=t=>shape=='straight'?Math.sin(t*3)*(par==3?3:7)*dir:shape=='island'?dir*t*6:shape=='s'?Math.sin(t*6.283)*B*.52*dir:dir*B*Math.pow(clamp((t-.28)/.72,0,1),1.7);
   // 휜 만큼 앞뒤 길이를 줄여 표시 거리와 실제 길이를 맞춤
   let zl=L;for(let k=0;k<4;k++){let s=0,px=0,pz=0;for(let i=1;i<=24;i++){const x=X(i/24),z=zl*i/24;s+=Math.hypot(x-px,z-pz);px=x;pz=z}zl*=L/s}
   const x0=X(0);for(let i=0;i<=n;i++){const t=i/n,q=t*3,j=Math.min(2,q|0);path.push([+(X(t)-x0).toFixed(1),+(-zl*t).toFixed(1),+lerp(hs[j],hs[j+1],smooth(q-j)).toFixed(2)])}
   const gr=pick(D.gr),fw=par==3?0:pick(D.fw),e=path[n],p=path[n-1],pin=[e[0],e[1]],a=R()*6.28,sl=D.sl*(.65+R()*.5),o={par,shape,path,fw,gr,pin,land:D.land+R()*8,slope:[Math.cos(a)*sl,Math.sin(a)*sl],bunk:[],pond:[],seed:ci*18+hi+3,L:Math.round(L)};
   const at=t=>{const q=clamp(t,0,.9999)*n,j=q|0;return[lerp(path[j][0],path[j+1][0],q-j),lerp(path[j][1],path[j+1][1],q-j)]};
-  if(shape=='island'){const g=Math.min(zl-44,40+R()*(tier=='hard'?70:45)),z1=-(zl-gr-g-16);o.isl=[[[0,8,path[0][2]],[0,Math.min(-14,z1),path[0][2]]],[[e[0]-1,e[1]+gr*.35,e[2]],[e[0]+1,e[1]-gr*.35,e[2]]]];o.land=Math.min(o.land,gr+20);o.sea=1}
-  else if(R()<D.pond){const t=par==3?.55:.5+R()*.22,[x,z]=at(t);if(tier=='easy'||R()<.45){const s=R()<.5?-1:1,rx=12+R()*9;o.pond.push([x+s*(Math.max(fw,8)+rx*.75),z,rx,14+R()*12])}else o.pond.push([x,z,30+R()*10,tier=='hard'?12+R()*5:9+R()*4])}
-  if(tier=='hard'&&par==5&&R()<.5){const[x,z]=at(.34);const s=R()<.5?-1:1;o.pond.push([x+s*(fw+13),z,16,20])}
-  o.pond=o.pond.filter(q=>Math.hypot(q[0]-pin[0],q[1]-pin[1])>gr+Math.max(q[2]*.5,q[3])+7&&q[1]<-46);
+  if(shape=='island'){const g=Math.min(zl-44,36+R()*(25+st*10)),z1=-(zl-gr-g-16);o.isl=[[[0,8,path[0][2]],[0,Math.min(-14,z1),path[0][2]]],[[e[0]-1,e[1]+gr*.35,e[2]],[e[0]+1,e[1]-gr*.35,e[2]]]];o.land=Math.min(o.land,gr+20);o.sea=1}
+  else if(R()<D.pond){const t=par==3?.55:.5+R()*.22,[x,z]=at(t);if(st<3||R()<.45){const s=R()<.5?-1:1,rx=12+R()*9;o.pond.push([x+s*(Math.max(fw,8)+rx*.75),z,rx,14+R()*12])}else o.pond.push([x,z,30+R()*10,7+st+R()*4])}
+  if(st>3&&par==5&&R()<.5){const[x,z]=at(.34);const s=R()<.5?-1:1;o.pond.push([x+s*(fw+13),z,16,20])}
+  // 땅 모양마다 다른 물길과 섬
+  const far=Math.max(fw,8),hAt=t=>{const q=clamp(t,0,.9999)*n,j=q|0;return lerp(path[j][2],path[j+1][2],q-j)},sd=R()<.5?-1:1;o.side=sd;
+  if(LK=='lake'){const t=.45+R()*.25,[x,z]=at(t),rx=26+R()*10;o.pond.push([x+sd*(far+rx*.82),z,rx,34+R()*18])}
+  if(LK=='marsh'){const m=9+st*2;for(let i=0;i<m;i++){const[x,z]=at(.16+.72*(i+R()*.6)/m),s=i%2?1:-1,q=4.5+R()*3.5;o.pond.push([x+s*(far+q*.35+R()*16),z,q,q*(.8+R()*.6)])}}
+  if(LK=='crater'&&C.high){const[x,z]=at(.5);o.pond.push([x+sd*(far+30),z,31,Math.min(62,zl*.2)])}
+  if(LK=='rings'){const w=R()*6.28,d=gr+17;o.pond.push([pin[0]+Math.cos(w)*d,pin[1]+Math.sin(w)*d,8.5,7])}
+  // 강: 페어웨이를 비스듬히 건너고 옆을 따라 흐름
+  if((LK=='river'||C.riv)&&!o.isl){const c=par==3?.55:.44+R()*.1,w=LK=='river'?6+st*.8:4.6+st*.4,rv=[];for(let i=0;i<=22;i++){const u=i/22,t=lerp(-.05,1.05,u),[x,z]=at(clamp(t,0,1)),k=Math.tanh((t-c)*(par==3?5:9));rv.push([x+sd*k*(far+17+4*Math.sin(u*9+hi)),z-(t<0?t:t>1?t-1:0)*zl,0])}o.riv={l:rv,w}}
+  if(LK=='isles'&&!o.isl){const seg=(a,b)=>{const l=[],m=Math.max(2,Math.round((b-a)*n)+1);for(let i=0;i<=m;i++){const t=lerp(a,b,i/m),[x,z]=at(t);l.push([+x.toFixed(1),+z.toFixed(1),+hAt(t).toFixed(2)])}return l},g=20+st*4,cut=[];
+    if(par==3)cut.push([.3,.3+Math.min(.34,(g+12)/L)]);else{cut.push([62/L,(62+g)/L]);if(par==5)cut.push([.56,.56+g/L]);if(st>3)cut.push([1-(gr+20+g)/L,1-(gr+20)/L])}
+    let a=0;o.isl=[];for(const[p,q]of cut){o.isl.push(seg(a,p));a=q}o.isl.push(seg(a,1));o.isl[0].unshift([0,9,path[0][2]]);o.land=Math.max(far+17,gr+16);o.gap=cut;o.sea=1}
+  // 바다 위의 작은 바위섬들(경치)
+  if(LK=='isles'||LK=='bay'||shape=='island'){o.islet=[];for(let i=0;i<14;i++){const[x,z]=at(R()),s=LK=='bay'?sd:R()<.5?-1:1,d=far+42+R()*40;o.islet.push([x+s*d,z-R()*30,8+R()*11,1.8+R()*5])}}
+  o.pond=o.pond.filter(q=>Math.hypot(q[0]-pin[0],q[1]-pin[1])>gr+(LK=='rings'?q[3]+1:Math.max(q[2]*.5,q[3])+7)&&q[1]+q[3]*.6<-38);
   const nb=Math.round(pick(D.bunk));for(let i=0,g=0;i<nb&&g<40;g++){let b;if(i%2==0||par==3){const w=R()*6.28,r=4.5+R()*3.5;b=[pin[0]+Math.cos(w)*(gr+3.5+r),pin[1]+Math.sin(w)*(gr+3.5+r),r,r*(.8+R()*.6)]}else{const[x,z]=at(clamp((190+R()*50)/L+(i>3?.33:0),.2,.8)),s=R()<.5?-1:1,r=6+R()*4;b=[x+s*(fw+r*.45),z,r,r*(.9+R()*.5)]}
     if(o.sea&&Math.hypot(b[0]-pin[0],b[1]-pin[1])>gr+11)b[2]=b[3]=4;if(o.bunk.some(q=>Math.hypot(q[0]-b[0],q[1]-b[1])<q[2]+b[2]+2)||o.pond.some(q=>Math.hypot(q[0]-b[0],q[1]-b[1])<Math.max(q[2],q[3])+b[2]))continue;o.bunk.push(b.map(v=>+v.toFixed(1)));i++}
   return o}
-const COURSES={};COURSE_LIST.forEach(([tier,theme,name],i)=>{let H=null;COURSES['c'+(i+1)]={name,tier,theme,no:i+1,wind:TIERS[tier].wind,pal:THEMES[theme].pal,desc:THEMES[theme].name+' · '+TIERS[tier].n,get holes(){return H||(H=Array.from({length:18},(_,h)=>design(i,h)))}}});
+const COURSES={};COURSE_LIST.forEach((C,i)=>{let H=null;C.id='c'+(i+1);C.no=i+1;COURSES['c'+(i+1)]={name:C.n,star:C.s,theme:C.th,no:i+1,wind:STARS[C.s].wind,pal:C.p,cfg:C,land:LANDS[C.L][0],get holes(){return H||(H=Array.from({length:18},(_,h)=>design(i,h)))}}});
 
 // r: 무풍 평지 페어웨이에서 굴러간 거리까지 합한 비거리. 남자 아마추어 평균 측정값 기준, a: 발사각, s: 백스핀(분당 회전). 투어 측정값의 경향을 따름
 const CLUBS=[{id:'1W',n:'드라이버',r:225,a:13.2,s:2600,k:'w'},{id:'3W',n:'3번 우드',r:200,a:13.5,s:3500,k:'f'},{id:'5I',n:'5번 아이언',r:165,a:16,s:5200,k:'i5'},{id:'7I',n:'7번 아이언',r:145,a:20,s:6600,k:'i7'},{id:'9I',n:'9번 아이언',r:125,a:25,s:7700,k:'i9'},{id:'PW',n:'피칭 웨지',r:108,a:29,s:8300,k:'pw'},{id:'SW',n:'샌드 웨지',r:85,a:34,s:8700,k:'sw'},{id:'PT',n:'퍼터',r:10,a:0,s:0,k:'p'}];
@@ -68,7 +63,7 @@ function segNear(line,x,z){let D=1e18,h=0,I=0,T=0;
 
 class Hole{
   constructor(ck,idx){
-    const c=this.c=COURSES[ck],o=this.o=c.holes[idx];this.ck=ck;this.idx=idx;this.th=c.theme;this.par=o.par;
+    const c=this.c=COURSES[ck],o=this.o=c.holes[idx];this.ck=ck;this.idx=idx;this.th=c.theme;this.L=c.cfg.L;this.C=c.cfg;this.par=o.par;
     this.isl=o.isl||[[[0,10,o.path[0][2]],...o.path]];
     this.teeH=this.isl[0][0][2]+.4;
     this.pin={x:o.pin[0],z:o.pin[1]};this.ph=o.path[o.path.length-1][2]+.5;
@@ -82,14 +77,33 @@ class Hole{
     this.tee={x:0,z:0,y:this.H(0,0)};
     this.len=o.L;
     this.trees=[];this.plant()}
-  raw(x,z){const o=this.o;let b={d:1e9};for(const l of this.isl){const r=segNear(l,x,z);if(r.d<b.d)b=r}
-    const edge=o.land+noise(x/38+o.seed,z/38)*13,k=smooth((edge-b.d)/24),away=clamp(b.d/30,.25,1.3);
-    let y=-5+(b.h+5)*k+k*(noise(x/26+o.seed*7,z/26)*1.5+noise(x/60,z/60+o.seed)*1.6)*away;
+  raw(x,z){const o=this.o,L=this.L,sd=o.seed;let b={d:1e9},bl;for(const l of this.isl){const r=segNear(l,x,z);if(r.d<b.d){b=r;bl=l}}
+    const gx=x-o.pin[0],gz=z-o.pin[1],gd=Math.hypot(gx,gz),td=Math.hypot(x,z),fw=o.fw||9,
+      q=Math.min((o.isl?segNear(o.path,x,z).d:b.d)-fw,gd-o.gr-2,td-9),out=(a,w)=>smooth((q-a)/w); // q: 치는 자리에서 벗어난 거리
+    let edge=o.land+noise(x/38+sd,z/38)*13,fall=24;
+    if(L=='canyon')edge+=16;if(L=='cliff'){fall=8;edge-=6}if(L=='ridge')edge+=6;
+    if(L=='bay'){const p=bl[b.i],e=bl[b.i+1],s=(e[0]-p[0])*(z-p[1])-(e[1]-p[1])*(x-p[0]);if((s>0?1:-1)==o.side){const m=fw+13+noise(x/30,z/30+sd)*5;edge=lerp(edge,m,.92);fall=17}}
+    const k=smooth((edge-b.d)/fall),away=clamp(b.d/30,.25,1.3);
+    let h=b.h,add=noise(x/26+sd*7,z/26)*1.5+noise(x/60,z/60+sd)*1.6;
+    if(L=='plain'||L=='marsh')add*=.4;
+    if(L=='mounds')add+=7.5*Math.pow(Math.max(0,noise(x/15+sd,z/15)+.12),1.2)*out(0,13)+1.2*noise(x/21,z/21+sd);
+    if(L=='dunes'){const u=x*.86+z*.5,v=z*.86-x*.5,w=Math.pow(Math.max(0,1-Math.abs(noise(u/21+sd,v/62))*1.9),1.6);add=add*.3+w*(1+8*out(0,16))}
+    if(L=='canyon'){const H=(this.C.deep?30:19)+noise(x/34,z/34+sd)*5;add+=H*(.45*out(9,6)+.35*out(18,5)+.2*out(29,6))}
+    if(L=='valley')add+=15*out(6,36)+4*noise(x/18,z/18+sd)*out(14,16);
+    if(L=='ridge'||this.C.high)add-=(h-5.5)*.85*out(3,this.C.high?30:24);
+    if(L=='plateau'){const m=noise(x/25+sd,z/25);add+=(8*smooth((m-.02)*8)+7*smooth((m-.34)*8))*out(9,6)}
+    if(L=='cliff'){const m=noise(x/30+sd*3,z/30);add+=5*smooth((m-.1)*5)*out(8,8)}
+    if(L=='crater'&&!this.C.high)add+=15*Math.exp(-Math.pow((gd-o.gr-33)/10,2))*out(6,8)+5*Math.pow(Math.max(0,noise(x/19+sd,z/19)),1.2)*out(4,14);
+    if(L=='rings')add+=3.4*(Math.sin(gd/5.6)+.6)*out(4,9)*smooth((165-gd)/40);
+    let y=-5+(h+5)*k+k*add*(L=='plain'||L=='mounds'||L=='dunes'||L=='marsh'||L=='bay'||L=='isles'||L=='river'||L=='lake'?away:Math.max(away,.25+.75*out(0,10)));
+    if(L=='terrace'&&y>1){const s=3.3,f=y/s,i=Math.floor(f);y=lerp(y,s*(i+smooth((f-i-.3)/.4)),.92)}
+    if(o.islet)for(const p of o.islet){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]+4){const e=smooth((p[2]-d+noise(x/6,z/6)*3)/7);y=Math.max(y,-5+(p[3]+5)*e)}}
     for(const p of o.pond){const q=1-Math.hypot((x-p[0])/p[2],(z-p[1])/p[3]);if(q>-.25)y=lerp(y,-2.6,smooth((q+.25)*2.2))}
+    if(o.riv){const d=segNear(o.riv.l,x,z).d;if(d<o.riv.w+7)y=lerp(y,-2.3,smooth((o.riv.w+5-d)/7))}
     for(const p of o.bunk){const q=1-Math.hypot((x-p[0])/p[2],(z-p[1])/p[3]);if(q>0)y-=1*smooth(q*2.4)}
-    const gx=x-o.pin[0],gz=z-o.pin[1],gd=Math.hypot(gx,gz),gt=smooth((o.gr+11-gd)/10);
-    if(gt>0)y=lerp(y,this.ph+gx*o.slope[0]+gz*o.slope[1]+.13*Math.sin(gx*.23+o.seed)*Math.cos(gz*.2),gt);
-    const tt=smooth((10-Math.hypot(x,z))/5);if(tt>0)y=lerp(y,this.teeH,tt);
+    const gt=smooth((o.gr+11-gd)/10);
+    if(gt>0)y=lerp(y,this.ph+gx*o.slope[0]+gz*o.slope[1]+.13*Math.sin(gx*.23+sd)*Math.cos(gz*.2),L=='rings'&&y<0?gt*smooth((o.gr+4-gd)/3):gt);
+    const tt=smooth((10-td)/5);if(tt>0)y=lerp(y,this.teeH,tt);
     return y}
   H(x,z){let u=(x-this.x0)/this.s,v=(z-this.z0)/this.s;if(u<0||v<0||u>=this.nx-1||v>=this.nz-1)return -5;
     const i=u|0,j=v|0,g=this.g,n=this.nx;u-=i;v-=j;const a=g[j*n+i],b=g[j*n+i+1],c=g[j*n+n+i],d=g[j*n+n+i+1];
@@ -102,12 +116,14 @@ class Hole{
     if(Math.abs(x)<4&&Math.abs(z)<4)return'tee';
     if(this.fairD(x,z)<o.fw&&z<-22)return'fair';
     return h<1.3?'sand':'rough'}
-  plant(){const r=rng(this.o.seed*991),n=THEMES[this.th].trees;
-    for(let i=0;i<n*6&&this.trees.length<n;i++){const x=this.x0+r()*this.w,z=this.z0+r()*this.l,h=this.H(x,z);
-      if(h<1.5||segNear(this.o.path,x,z).d<(this.o.fw||10)+9||Math.hypot(x-this.pin.x,z-this.pin.z)<this.o.gr+9)continue;
-      if(Math.abs(x)<10&&z<14&&z>-60||z>-6&&Math.abs(x)<9)continue;
-      if(this.o.bunk.some(p=>Math.hypot(x-p[0],z-p[1])<Math.max(p[2],p[3])+4)||this.trees.some(t=>Math.hypot(t.x-x,t.z-z)<4))continue;
-      const s=.75+r()*.7;this.trees.push({x,z,y:h,s,k:r(),a:r()*6.3,r:1.9*s,b:({snow:1,desert:.2,cherry:2.4,volcano:2.6}[this.th]||3.5)*s,t:({snow:8,desert:4.6,cherry:6.8,volcano:6.4}[this.th]||7.6)*s})}}
+  plant(){const r=rng(this.o.seed*991),C=this.C,n=C.d,o=this.o,add=(x,z,h,i,s)=>{const q=KIND[C.tr[i].split(':')[0]];this.trees.push({x,z,y:h,s,k:r(),a:r()*6.3,v:i,r:q[2]*s,b:q[0]*s,t:q[1]*s})};
+    // 가로수
+    if(C.ave=='palm'&&o.fw)for(let d=42;d<o.L-o.gr-24;d+=21)for(const s of[-1,1]){const t=d/o.L*9,j=Math.min(8,t|0),p=o.path[j],e=o.path[j+1],x=lerp(p[0],e[0],t-j),z=lerp(p[1],e[1],t-j),l=Math.hypot(e[0]-p[0],e[1]-p[1])||1,X=x-s*(e[1]-p[1])/l*(o.fw+7),Z=z+s*(e[0]-p[0])/l*(o.fw+7),h=this.H(X,Z);if(h>1.6)add(X,Z,h,0,1.25)}
+    for(let i=0;i<n*7&&this.trees.length<n;i++){const x=this.x0+r()*this.w,z=this.z0+r()*this.l,h=this.H(x,z);
+      if(h<1.5||segNear(o.path,x,z).d<(o.fw||10)+9||Math.hypot(x-this.pin.x,z-this.pin.z)<o.gr+9)continue;
+      if(Math.abs(x)<10&&z<14&&z>-60||z>-6&&Math.abs(x)<9)continue;const g=this.grad(x,z,2);if(Math.hypot(g[0],g[1])>.8)continue;
+      if(o.bunk.some(p=>Math.hypot(x-p[0],z-p[1])<Math.max(p[2],p[3])+4)||this.trees.some(t=>Math.hypot(t.x-x,t.z-z)<4))continue;
+      const v=r()*C.tr.length|0;add(x,z,h,v,(.75+r()*.7)*(C.tr[v].startsWith('bigmush')?1.15:1))}}
 }
 
 // 샷: {a:방향, v:속도, th:발사각(rad), side, top, putt, calm, mag}

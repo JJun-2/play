@@ -7,7 +7,7 @@ const cleanEq=e=>{const o={};for(const c in EQD)o[c]=e&&typeof e[c]=='string'&&o
 const cleanNick=s=>String(s||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,10);
 const myNick=()=>cleanNick(SAVE.nick)||'나';
 const netMsg=t=>{$('#netMsg').textContent=t};
-const me=()=>({v:1,host:NET.host,nick:cleanNick(SAVE.nick)||(NET.host?'방장':'친구'),eq:{...SAVE.eq},start:NET.start,shots:NET.shots,em:NET.em||null,aim:null,card:myCard()});
+const me=()=>({v:2,host:NET.host,nick:cleanNick(SAVE.nick)||(NET.host?'방장':'친구'),eq:{...SAVE.eq},start:NET.start,shots:NET.shots,em:NET.em||null,aim:null,card:myCard()});
 const pub=p=>{if(NET.r)NET.r.presence(p).catch(()=>{})};
 async function netJoin(host){
   if(!NET.room)return netUI();const nd=NET.p2p?6:4,code=host?String(10**(nd-1)+Math.random()*9*10**(nd-1)|0):$('#code').value.trim();if(!/^\d+$/.test(code)||code.length!=nd)return netMsg('방 번호 '+(nd==6?'여섯':'네')+' 자리를 입력해 주세요.');if(NET.busy)return;NET.busy=true;
@@ -15,7 +15,7 @@ async function netJoin(host){
     r.onPeers(c=>netPeers(c.peers),()=>{NET.r=null;netMsg('연결이 끊겼어요. 다시 들어와 주세요.');netUI()});await r.presence(me());netMsg('')}
   catch(e){NET.r=null;const P={none:'그 번호의 방이 없어요. 친구가 방을 만들었는지, 번호가 맞는지 확인해 주세요.',full:'이미 두 사람이 있는 방이에요.',taken:'방 번호가 겹쳤어요. 방 만들기를 다시 눌러 주세요.',timeout:'연결이 너무 오래 걸려요. 와이파이나 데이터 연결을 바꿔서 다시 해 주세요.'}[e&&e.code];netMsg(P||(e&&e.code=='not_permitted'||e&&e.code=='not_granted'?'이 계정으로는 온라인 대전을 할 수 없어요. 초대받은 계정으로 로그인했는지 확인해 주세요.':'연결하지 못했어요. 잠시 뒤 다시 해 주세요.'))}NET.busy=false;netUI()}
 async function netLeave(){const r=NET.r;NET.r=null;NET.other=null;NET.start=null;if(r)try{await r.leave()}catch(e){}}
-function netPeers(ps){const mine=ps.find(p=>p.sameTab),oth=ps.filter(p=>!p.sameTab&&p.presence&&p.presence.v===1);NET.me=mine&&mine.peer;
+function netPeers(ps){const mine=ps.find(p=>p.sameTab),oth=ps.filter(p=>!p.sameTab&&p.presence&&p.presence.v===2);NET.me=mine&&mine.peer;
   let o=NET.other&&oth.find(p=>p.peer==NET.other.peer);if(!o)o=oth.find(p=>!!p.presence.host!=NET.host);
   const inGame=M&&M.mode=='net'&&!M.over;
   if(!o){if(NET.other){NET.other=null;if(inGame){M.gone=setTimeout(()=>{if(M&&M.mode=='net'&&!NET.other){toast('친구가 나갔어요. 로비로 돌아갑니다');lobby()}},12000);toast('친구의 연결이 끊겼어요. 12초 기다릴게요')}netUI()}return}
