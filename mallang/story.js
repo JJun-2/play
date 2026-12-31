@@ -84,6 +84,6 @@
   };
   for (const k in TALE) TALE[k].CH.forEach((c, i) => c.st.push({ boss: 1, kinds: i === 5 ? [k, k, k] : [k] }));
   const LIM = { pang: 4.1, pair: 5.4, train: 3.6 }; // 문제 크기 1칸당 주는 시간(초)
-  const limit = s => { const n = s.kind === 'pang' ? s.dust + s.thick : s.kind === 'pair' ? (s.w * s.h - (s.holes || []).length) / 2 : s.w * s.h - (s.holes || []).length; return Math.round((n * LIM[s.kind] * (s.cap === 4 ? 1.15 : 1) + 40) / 10) * 10; };
+  const limit = s => { const n = s.kind === 'pang' ? s.dust + s.thick : s.kind === 'pair' ? (s.w * s.h - (s.holes || []).length) / 2 : s.w * s.h - (s.holes || []).length; return Math.round((n * LIM[s.kind] * (s.cap === 4 ? 1.15 : 1) + (s.kind === 'pang' ? 60 : 50)) / 10) * 10; };
   const api = { S: TALE, limit, M8, M7 }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MS = api;
 })(typeof self !== 'undefined' ? self : this);

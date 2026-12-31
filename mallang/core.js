@@ -34,7 +34,7 @@
 
   // 필살기: 퍼즐을 풀어 천천히 채우는 캐릭터 고유 기술 (f: 상대가 있을 때 거는 방해)
   const ULT = {
-    danpung: { name: '불꽃 응원', d: '바로 피버! 크게 풀려요', z: 2, c: 1.35 }, pong: { name: '얼음 파도', d: '내 방해를 녹이고 상대를 얼려요', f: 'ice', z: 2, c: 1.25 }, kong: { name: '볼주머니', d: '아이템을 바로 꺼내요', z: 0, c: .85 }, bori: { name: '가시 갑옷', d: '방패를 얻고 크게 풀어요', z: 2, c: 1.25 },
+    danpung: { name: '불꽃 응원', d: '바로 피버! 크게 풀려요', z: 2, c: 1.35 }, pong: { name: '얼음 파도', d: '내 방해를 녹이고 상대를 얼려요', f: 'ice', z: 2, c: 1.25 }, kong: { name: '볼주머니', d: '아이템을 바로 꺼내요', z: 0, c: .62 }, bori: { name: '가시 갑옷', d: '방패를 얻고 크게 풀어요', z: 2, c: 1.25 },
     ikki: { name: '단비', d: '방해를 씻고 5초 막고 크게 풀어요', z: 2, c: 1.15 }, mochi: { name: '번뜩임', d: '돋보기를 켜고 크게 풀어요', z: 2, c: 1.5 }, cloudking: { name: '먹구름 폭풍', d: '상대를 가리고 크게 풀어요', f: 'cloud', z: 2, c: 1.1 }
   };
   const JUNK = { pang: 6, pair: 5, train: 3 }; // 한 판에 받을 수 있는 콤보 공격 횟수
@@ -42,7 +42,7 @@
   const FEVER = 8; // 이만큼 이어 풀면 피버
 
   // 대전은 게이지 한 번에 방해와 도움을 모두 얻으므로 조금 천천히 찬다
-  const SLOW = .74;
+  const SLOW = .74, HALF = .5; // HALF: 아이템이 생기는 빈도(모든 방식 공통)
   class Board {
     constructor(kind, o) {
       this.kind = kind; this.o = o; this.r = rngOf(o.seed || 1); this.hero = o.hero || ''; this.w = o.w; this.h = o.h; this.id = 0;
@@ -57,7 +57,7 @@
     get choose() { return !!(this.o.coop || this.o.solo); }
     charge(n) {
       if (this.o.noItems) return 0; this.uv = Math.min(this.un, this.uv + n);
-      this.gauge += n * (this.hero === 'kong' ? this.choose ? 1.15 : 1.05 : 1) * this.rate * (this.choose ? 1 : SLOW); let got = 0;
+      this.gauge += n * HALF * (this.hero === 'kong' ? this.choose ? 1.15 : 1.05 : 1) * this.rate * (this.choose ? 1 : SLOW); let got = 0;
       if (!this.choose) { while (this.gauge >= this.need) { this.gauge -= this.need; if (this.shots.length < 2) this.shots.push(this.r.pick(ATK)); if (this.offers.length < 2) this.offers.push([this.r.pick(AID)]); got = 1; } return got; }
       while (this.gauge >= this.need && this.offers.length < 2) { this.gauge -= this.need; this.offers.push(this.o.coop ? this.r.mix(AID.slice()).slice(0, 2) : this.o.solo ? this.r.mix(AID.filter(k => k !== 'shield')).slice(0, 2) : []); got = 1; }
       if (this.offers.length >= 2) this.gauge = Math.min(this.gauge, this.need);
@@ -77,7 +77,7 @@
     took(now) { const f = this.fx; if (!f.gold) return 0; if (f.goldT < now) { f.gold = 0; return 0; } if (this.g.some(p => p && p.id === f.gold)) return 0; f.gold = 0; this.charge(this.need / this.rate / (this.choose ? 1 : SLOW)); return 1; }
     ult(now, foe) { // 돌려주는 값: 내 판에 일어난 일과 상대에게 걸 방해
       if (this.uv < this.un) return null; this.uv = 0; const f = this.fx, h = this.hero, atk = foe && ULT[h].f, z = ULT[h].f && !foe ? 2 : ULT[h].z, ev = [{ t: 'ult' }];
-      if (h === 'danpung') this.heat(now, 8000); else if (h === 'pong') f.ice = f.cloud = f.lock = 0; else if (h === 'kong') { if (!this.choose || this.offers.length < 2) this.charge(this.need / this.rate / (this.choose ? 1 : SLOW)); } else if (h === 'bori') f.shield = Math.min(2, f.shield + 1); else if (h === 'ikki') { f.ice = f.cloud = f.lock = 0; f.safe = Math.max(f.safe, now + 5000); } else if (h === 'mochi') f.look = Math.max(now, f.look) + 9000;
+      if (h === 'danpung') this.heat(now, 8000); else if (h === 'pong') f.ice = f.cloud = f.lock = 0; else if (h === 'kong') { if (!this.choose || this.offers.length < 2) { this.gauge += this.need; this.charge(0); } } else if (h === 'bori') f.shield = Math.min(2, f.shield + 1); else if (h === 'ikki') { f.ice = f.cloud = f.lock = 0; f.safe = Math.max(f.safe, now + 5000); } else if (h === 'mochi') f.look = Math.max(now, f.look) + 9000;
       return { ev: ev.concat(z > 1 ? this.smash(now) : z ? this.tidy(now) : []), atk: atk || '' };
     }
     // 방해를 받음. 방패가 있거나 방금 당했으면 막힌다 (연달아 걸려 아무것도 못 하는 일을 막음)
@@ -268,7 +268,7 @@
   const plan = seed => { const r = rngOf((seed ^ 0x77a1) >>> 0), out = []; let t = 14000, i = 0, bag = []; while (t < 6e5) { if (i % 2) { if (!bag.length) bag = r.mix(Object.keys(EVT)); out.push({ t, k: bag.pop() }); } else out.push({ t, k: 'gold', s: r.int(1e9) }); t += 13000 + r.int(5000); i++; } return out; };
 
   // 협동전의 먹구름 대왕: 공격을 준비할 때 힘을 모아 때리면 끊을 수 있다. 화가 나면 더 자주 공격한다
-  const BOSS = { pang: [14000, 26000, 54000], pair: [22000, 42000, 68000], train: [22000, 36000, 62000] };
+  const BOSS = { pang: [12000, 20500, 46000], pair: [18500, 30500, 58000], train: [21000, 34000, 59000] };
   class Boss {
     constructor(kind, lv, seed) { this.max = BOSS[kind][lv]; this.lv = lv; this.r = rngOf(seed); this.hp = this.max; this.gap = [19000, 16000, 13000][lv]; this.at = 0; this.c = null; this.n = 0; }
     get rage() { return this.hp < this.max * .4; }
