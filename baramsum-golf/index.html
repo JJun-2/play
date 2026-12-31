@@ -112,7 +112,8 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px}label.ck input
   </section>
   <section class="panel" id="netP" hidden>
     <div class="hd"><h2>친구와 온라인</h2><button data-go="home">뒤로</button></div>
-    <p class="note" id="netX" hidden>여기서는 온라인 연결을 쓸 수 없어요. Claude에 로그인한 상태로 이 게임의 링크를 열어 주세요.</p>
+    <p class="note" id="netX" hidden>이 브라우저에서는 온라인 연결을 쓸 수 없어요. 크롬이나 엣지, 사파리 최신 버전으로 열어 주세요.</p>
+    <p class="note" id="netN" hidden>연결을 이어 주는 데 PeerJS 공개 서버를 써요. 상대에게 이름, 업적, 꾸민 모습과 네트워크 주소(IP)가 전달될 수 있으니 아는 사람에게만 방 번호를 알려 주세요.</p>
     <div><p class="lab" style="margin-bottom:6px">내 이름</p><input type="text" id="nick" maxlength="10" placeholder="10자까지" autocomplete="off"></div>
     <div id="netIn"><button class="big" data-go="make">방 만들기</button><p class="lab">친구가 만든 방에 들어가기</p><div class="row"><input type="text" id="code" inputmode="numeric" maxlength="4" placeholder="방 번호 4자리" autocomplete="off"><button data-go="join">들어가기</button></div></div>
     <div id="netOn" hidden><div><p class="lab" style="margin:0">방 번호</p><div id="rc"></div><b id="who"></b></div><div id="pfs"></div>
@@ -193,7 +194,7 @@ body.playing #toasts{left:14px;transform:none;top:182px;justify-items:start}
 <div id="splash" hidden></div>
 <div id="toasts" role="status"></div>
 <div id="boot">바람섬으로 가는 중…</div>
-<script src="js/three.min.js?v=4"></script>
-<script src="js/art.js?v=4"></script><script>document.getElementById("boot").style.backgroundImage="url("+ART.beach+")"</script><script src="js/course.js?v=4"></script><script src="js/shape.js?v=4"></script><script src="js/models.js?v=4"></script><script src="js/clubs.js?v=4"></script><script src="js/rig.js?v=4"></script><script src="js/hair.js?v=4"></script><script src="js/hair_haneul.js?v=4"></script><script src="js/head3ddata.js?v=4"></script><script src="js/head3d.js?v=4"></script><script src="js/body.js?v=4"></script><script src="js/flora.js?v=4"></script><script src="js/lines.js?v=4"></script><script src="js/save.js?v=4"></script><script src="js/world.js?v=4"></script><script src="js/net.js?v=4"></script><script src="js/bgm.js?v=4"></script><script src="js/game.js?v=4"></script><script src="js/ui.js?v=4"></script>
+<script src="js/three.min.js?v=5"></script>
+<script src="js/art.js?v=5"></script><script>document.getElementById("boot").style.backgroundImage="url("+ART.beach+")"</script><script src="js/course.js?v=5"></script><script src="js/shape.js?v=5"></script><script src="js/models.js?v=5"></script><script src="js/clubs.js?v=5"></script><script src="js/rig.js?v=5"></script><script src="js/hair.js?v=5"></script><script src="js/hair_haneul.js?v=5"></script><script src="js/head3ddata.js?v=5"></script><script src="js/head3d.js?v=5"></script><script src="js/body.js?v=5"></script><script src="js/flora.js?v=5"></script><script src="js/lines.js?v=5"></script><script src="js/save.js?v=5"></script><script src="js/world.js?v=5"></script><script src="js/p2p.js?v=5"></script><script src="js/net.js?v=5"></script><script src="js/bgm.js?v=5"></script><script src="js/game.js?v=5"></script><script src="js/ui.js?v=5"></script>
 </body>
 </html>
