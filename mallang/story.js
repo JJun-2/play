@@ -1,4 +1,4 @@
-/* 말랑숲 대소동 - 이야기 모드: 6장 × 4단계 (앞 3단계는 시간 안에 풀기, 4단계는 홀린 친구와 대결) */
+/* 말랑숲 대소동 - 이야기 모드 3편 (게임마다 따로, 각 6장 × 4단계) */
 (root => {
   'use strict';
   const at = rows => { const a = []; rows.forEach((r, y) => [...r].forEach((c, x) => c === '#' && a.push(y * r.length + x))); return a; };
@@ -17,31 +17,73 @@
   };
   const P = (dust, thick, holes, colors) => ({ kind: 'pang', w: 8, h: 8, colors: colors || 6, dust, thick, holes });
   const J = (w, h, kinds, holes) => ({ kind: 'pair', w, h, kinds, holes });
-  const T = (colors, twist, holes) => ({ kind: 'train', w: 7, h: 7, colors, twist, holes });
-  const B = kinds => ({ boss: 1, kinds });
-  // t: 제한 시간(초), haze: 대왕이 몇 초마다 심술을 부리는지
-  const CH = [
-    { name: '꺼져 버린 별나무', boss: 'pong', lv: 0, bg: 0,
-      intro: [['', '말랑숲 한가운데에는 밤마다 숲을 비추는 커다란 별나무가 있었어요.'], ['cloudking', '흥! 나만 빼고 반짝반짝 즐겁다니. 별조각은 내가 다 가져가겠다!'], ['danpung', '안 돼! 친구들까지 먹구름에 휩쓸려 갔어…'], ['danpung', '흩어진 별먼지를 따라가면 찾을 수 있을 거야. 가자!']],
-      pre: [['pong', '…모두 얼어 버려. 아무도 웃지 마.'], ['danpung', '퐁이야! 먹구름에 홀렸구나. 내가 깨워 줄게!']], win: [['pong', '어…? 나 지금까지 뭐 했지? 으슬으슬해.'], ['danpung', '돌아왔구나! 같이 다른 친구들을 찾자.'], ['pong', '좋아! 얼음이라면 나한테 맡겨. 난 절대 안 얼거든.']], st: [P(20, 0, null, 5), J(6, 6, 9), T(4, 6), B(['pang'])] },
-    { name: '랜턴 장터의 도토리 도둑', boss: 'kong', lv: 0, bg: 1,
-      intro: [['pong', '밤 장터가 텅 비었어. 물건이 죄다 뒤섞여 있네.'], ['danpung', '저기 볼이 빵빵한 그림자… 설마 콩이?']],
-      pre: [['kong', '다 내 거야! 별조각도, 도토리도, 전부 볼에 넣을 거야!'], ['pong', '콩이야, 그러다 볼 터져!']], win: [['kong', '푸하! 숨 막혀 죽는 줄 알았네. 미안해, 얘들아.'], ['kong', '대신 아이템 모으는 건 내가 제일 빨라!']], st: [J(8, 6, 12), P(26, 0, M8.corner), T(5, 9), B(['pair'])] },
-    { name: '떠나지 않는 별빛 열차', boss: 'bori', lv: 1, bg: 2,
-      intro: [['kong', '별빛 열차가 멈췄대. 승객들이 뒤엉켜서 못 타고 있어!'], ['danpung', '같은 색 열차에 차근차근 태워 주자.']],
-      pre: [['bori', '가까이 오지 마. 가시를 세울 거야. …아무도 못 떠나.'], ['danpung', '보리야, 우리야. 혼자 두지 않을게.']], win: [['bori', '무서워서 가시만 세우고 있었어. 고마워.'], ['bori', '이제 이 별 방패로 너희를 지켜 줄게.']], st: [T(6, 12), J(8, 7, 14, null), P(32, 4, M8.hole), B(['train'])] },
-    { name: '비가 멈추지 않는 늪', boss: 'ikki', lv: 1, bg: 0, haze: 26,
-      intro: [['bori', '먹구름이 우리를 따라오며 심술을 부리고 있어.'], ['cloudking', '낄낄! 어디 한번 풀어 보시지!']],
-      pre: [['ikki', '개굴… 비가 좋아. 영원히 비만 와라…'], ['bori', '이끼 눈이 빙글빙글 돌고 있어!']], win: [['ikki', '개굴! 비는 좋아하지만, 해님도 좋아해.'], ['ikki', '난 뭐든 훌훌 털어 버리지. 방해도 금방 풀려!']], st: [P(36, 6, M8.glass), T(6, 14, M7.pillar), J(8, 8, 16, M8.corner), B(['pang'])] },
-    { name: '거꾸로 도는 달 시장', boss: 'mochi', lv: 2, bg: 1, haze: 22,
-      intro: [['ikki', '돋보기를 든 토끼가 길을 전부 뒤섞어 놨어.'], ['danpung', '남은 건 모찌뿐이야. 힘내자!']],
-      pre: [['mochi', '아무것도 안 보여… 온통 안개야. 너희도 헤매 봐!'], ['danpung', '모찌야, 우리 목소리를 따라와!']], win: [['mochi', '보인다! 너희 얼굴이 제일 반짝거려.'], ['mochi', '별조각은 구름 성에 있어. 돋보기로 똑똑히 봤어!']], st: [J(8, 8, 16, M8.hole), T(6, 16, M7.cross), P(42, 10, M8.dots), B(['pair'])] },
-    { name: '먹구름 대왕의 성', boss: 'cloudking', lv: 2, bg: 3, haze: 18,
-      intro: [['mochi', '저 위가 구름 성이야. 별조각이 전부 저기 갇혀 있어.'], ['danpung', '여섯이 함께라면 무섭지 않아!']],
-      pre: [['cloudking', '여기까지 오다니! 좋다, 세 판으로 결판을 내자!'], ['danpung', '이기면 별조각을 돌려줘. 그리고… 너도 같이 내려가자.'], ['cloudking', '뭐, 뭐라고? 시끄럽다! 덤벼라!']],
-      win: [['cloudking', '으앙… 사실은 나도 별나무 아래에서 같이 놀고 싶었어.'], ['danpung', '그럼 처음부터 말하지! 케이크 남겨 뒀어.'], ['', '별나무는 다시 환하게 빛났고, 말랑숲에는 친구가 하나 더 늘었답니다.']], st: [T(6, 18, M7.side), P(46, 14, M8.ring), J(8, 8, 16), B(['pang', 'pair', 'train'])] }
-  ];
+  const T = (colors, twist, holes, cap) => ({ kind: 'train', w: 7, h: 7, colors, twist, holes, cap: cap || 5 });
+  // 게임마다 따로 즐기는 이야기 3편. 각 6장 × (시간 안에 풀기 3 + 대결 1), 마지막 장 대결은 3판 2선승
+  // lead: 주인공, lv: 대결 실력, haze: 대왕이 몇 초마다 심술을 부리는지
+  const TALE = {
+    pang: { name: '꺼져 버린 별나무', lead: 'danpung', open: 'open', end: 'end', CH: [
+      { name: '꺼져 버린 별나무', boss: 'pong', lv: 0, bg: 0, st: [P(18, 0, null, 5), P(24, 0, null, 5), P(24, 0, M8.corner, 5)],
+        intro: [['', '말랑숲 한가운데에는 밤마다 숲을 비추는 커다란 별나무가 있었어요.'], ['cloudking', '흥! 나만 빼고 반짝반짝 즐겁다니. 별조각은 내가 다 가져가겠다!'], ['danpung', '안 돼! 친구들까지 먹구름에 휩쓸려 갔어…'], ['danpung', '흩어진 별먼지를 따라가면 찾을 수 있을 거야. 가자!']],
+        pre: [['pong', '…모두 얼어 버려. 아무도 웃지 마.'], ['danpung', '퐁이야! 먹구름에 홀렸구나. 내가 깨워 줄게!']], win: [['pong', '어…? 나 지금까지 뭐 했지? 으슬으슬해.'], ['danpung', '돌아왔구나! 같이 다른 친구들을 찾자.'], ['pong', '좋아! 얼음이라면 나한테 맡겨. 난 절대 안 얼거든.']] },
+      { name: '도토리 창고의 별먼지', boss: 'kong', lv: 0, bg: 1, st: [P(26, 0), P(28, 2, M8.hole), P(30, 4, M8.corner)],
+        intro: [['pong', '도토리 창고가 온통 별먼지투성이야.'], ['danpung', '저기 볼이 빵빵한 그림자… 설마 콩이?']],
+        pre: [['kong', '다 내 거야! 별조각도, 도토리도, 전부 볼에 넣을 거야!'], ['pong', '콩이야, 그러다 볼 터져!']], win: [['kong', '푸하! 숨 막혀 죽는 줄 알았네. 미안해, 얘들아.'], ['kong', '대신 아이템 모으는 건 내가 제일 빨라!']] },
+      { name: '가시덤불 골짜기', boss: 'bori', lv: 1, bg: 0, st: [P(32, 4), P(32, 6, M8.glass), P(34, 6, M8.hole)],
+        intro: [['kong', '덤불이 너무 뾰족해. 별먼지가 가시마다 걸려 있어.'], ['danpung', '천천히 하나씩 닦아 내면 돼.']],
+        pre: [['bori', '가까이 오지 마. 가시를 세울 거야.'], ['danpung', '보리야, 우리야. 혼자 두지 않을게.']], win: [['bori', '무서워서 가시만 세우고 있었어. 고마워.'], ['bori', '이제 이 별 방패로 너희를 지켜 줄게.']] },
+      { name: '비가 멈추지 않는 늪', boss: 'ikki', lv: 1, bg: 2, haze: 26, st: [P(34, 6), P(36, 8, M8.dots), P(36, 8, M8.glass)],
+        intro: [['bori', '먹구름이 우리를 따라오며 심술을 부리고 있어.'], ['cloudking', '낄낄! 어디 한번 풀어 보시지!']],
+        pre: [['ikki', '개굴… 비가 좋아. 영원히 비만 와라…'], ['bori', '이끼 눈이 빙글빙글 돌고 있어!']], win: [['ikki', '개굴! 비는 좋아하지만, 해님도 좋아해.'], ['ikki', '난 뭐든 훌훌 털어 버리지. 방해도 금방 풀려!']] },
+      { name: '안개 낀 달 언덕', boss: 'mochi', lv: 2, bg: 1, haze: 22, st: [P(38, 8), P(40, 10, M8.ring), P(40, 10, M8.dots)],
+        intro: [['ikki', '안개 때문에 앞이 안 보여. 누가 돋보기를 떨어뜨렸네?'], ['danpung', '모찌 거야. 근처에 있을 거야!']],
+        pre: [['mochi', '아무것도 안 보여… 온통 안개야. 너희도 헤매 봐!'], ['danpung', '모찌야, 우리 목소리를 따라와!']], win: [['mochi', '보인다! 너희 얼굴이 제일 반짝거려.'], ['mochi', '별조각은 구름 성에 있어. 돋보기로 똑똑히 봤어!']] },
+      { name: '먹구름 대왕의 성', boss: 'cloudking', lv: 2, bg: 3, haze: 18, st: [P(42, 10, M8.corner), P(44, 12), P(46, 14, M8.ring)],
+        intro: [['mochi', '저 위가 구름 성이야. 별조각이 전부 저기 갇혀 있어.'], ['danpung', '여섯이 함께라면 무섭지 않아!']],
+        pre: [['cloudking', '여기까지 오다니! 좋다, 세 판으로 결판을 내자!'], ['danpung', '이기면 별조각을 돌려줘. 그리고… 너도 같이 내려가자.'], ['cloudking', '뭐, 뭐라고? 시끄럽다! 덤벼라!']],
+        win: [['cloudking', '으앙… 사실은 나도 별나무 아래에서 같이 놀고 싶었어.'], ['danpung', '그럼 처음부터 말하지! 케이크 남겨 뒀어.'], ['', '별나무는 다시 환하게 빛났고, 말랑숲에는 친구가 하나 더 늘었답니다.']] }] },
+    pair: { name: '짝 잃은 랜턴 장터', lead: 'mochi', open: 'open2', end: 'end2', CH: [
+      { name: '날아가 버린 짝꿍들', boss: 'kong', lv: 0, bg: 1, st: [J(6, 4, 6), J(6, 6, 9), J(8, 5, 10)],
+        intro: [['', '랜턴 장터의 물건들은 언제나 둘씩 사이좋게 놓여 있었어요.'], ['cloudking', '둘씩, 둘씩! 꼴 보기 싫다! 몽땅 흩어져 버려라!'], ['mochi', '아앗, 장터 물건이 전부 날아가 버렸어!'], ['mochi', '내 돋보기로 짝을 하나하나 찾아 줄 거야.']],
+        pre: [['kong', '짝은 무슨 짝! 혼자서 두 개 다 가질 거야!'], ['mochi', '콩이야, 나눠 먹을 때가 더 맛있다며!']], win: [['kong', '맞다… 도토리는 둘이 먹어야 제맛인데.'], ['kong', '짐꾼은 나한테 맡겨. 배낭이 크거든!']] },
+      { name: '단풍 우체국', boss: 'danpung', lv: 0, bg: 0, st: [J(8, 6, 12), J(7, 6, 12), J(8, 6, 10, M8.corner.filter(i => i < 48))],
+        intro: [['kong', '우체국 편지가 전부 엉뚱한 집으로 갔대.'], ['mochi', '우체부 단풍이는 어디 갔지?']],
+        pre: [['danpung', '답장이 안 와… 이제 아무 편지도 안 돌릴 거야!'], ['mochi', '여기 있어, 네 답장! 짝을 못 찾았던 것뿐이야.']], win: [['danpung', '정말이네! 날 기다린 편지가 이렇게 많았어.'], ['danpung', '이제 끝까지 배달할게. 난 끈기가 있거든!']] },
+      { name: '한 짝만 남은 장갑', boss: 'pong', lv: 1, bg: 2, st: [J(8, 6, 14), J(8, 7, 14), J(8, 8, 14, M8.hole)],
+        intro: [['danpung', '으, 추워. 장갑 가게에 전부 한 짝씩만 남았어.'], ['kong', '눈밭에 발자국이 찍혀 있어. 뒤뚱뒤뚱…']],
+        pre: [['pong', '한 짝뿐인 장갑은 필요 없어. 다 얼려 버릴래.'], ['mochi', '나머지 한 짝은 내가 찾았어!']], win: [['pong', '따뜻해… 두 짝이 모이니까 정말 따뜻하다.'], ['pong', '나도 갈래. 얼음길은 내가 앞장설게!']] },
+      { name: '빗방울 연못 극장', boss: 'ikki', lv: 1, bg: 0, haze: 26, st: [J(8, 7, 14), J(8, 8, 16, M8.corner), J(8, 8, 16, M8.glass)],
+        intro: [['pong', '연못 극장에서 노래가 들려. 그런데 화음이 안 맞아.'], ['cloudking', '낄낄, 짝 없는 노래가 제일 듣기 좋지!']],
+        pre: [['ikki', '개… 굴… 개… 혼자 부르니까 박자가 안 맞아!'], ['mochi', '우리가 같이 불러 줄게, 이끼야!']], win: [['ikki', '개굴개굴! 역시 노래는 같이 불러야지.'], ['ikki', '비가 와도 걱정 마. 금방 털어 내면 돼!']] },
+      { name: '거울 미로', boss: 'bori', lv: 2, bg: 2, haze: 22, st: [J(8, 8, 16, M8.dots), J(8, 8, 16, M8.hole), J(8, 8, 16, M8.ring)],
+        intro: [['ikki', '거울 속 내가 나를 안 따라 해! 이상한 미로야.'], ['mochi', '돋보기로 보면 진짜 짝이 보일 거야.']],
+        pre: [['bori', '난 거울 속 친구만 있으면 돼. 찔릴까 봐 걱정 안 해도 되니까.'], ['pong', '보리야, 네 가시는 하나도 안 무서워.']], win: [['bori', '안아 줘도… 안 아파? 정말?'], ['bori', '그럼 이 방패로 너희 뒤를 지킬게.']] },
+      { name: '짝 없는 구름 성', boss: 'cloudking', lv: 2, bg: 3, haze: 18, st: [J(8, 8, 16, M8.glass), J(8, 8, 16, M8.dots), J(8, 8, 16)],
+        intro: [['bori', '성 안에 의자도 하나, 찻잔도 하나뿐이야.'], ['mochi', '대왕은 짝이 없어서 화가 난 걸까?']],
+        pre: [['cloudking', '짝 같은 건 필요 없다! 세 판으로 증명해 주마!'], ['mochi', '우리가 이기면 찻잔을 하나 더 놓는 거야!']],
+        win: [['cloudking', '둘이 마시는 차가… 이렇게 따뜻한 거였나.'], ['mochi', '이제 네 짝꿍은 우리 모두야.'], ['', '랜턴 장터에는 다시 불이 켜졌고, 대왕의 식탁에는 찻잔이 일곱 개 놓였답니다.']] }] },
+    train: { name: '멈춰 선 별빛 열차', lead: 'pong', open: 'open3', end: 'end3', CH: [
+      { name: '안개 낀 첫 역', boss: 'ikki', lv: 0, bg: 2, st: [T(3, 4), T(4, 6), T(4, 9)],
+        intro: [['', '별빛 열차는 밤마다 잠든 친구들을 집으로 데려다주었어요.'], ['cloudking', '아무도 못 간다! 신호등도 선로도 안개로 덮어 주마!'], ['pong', '승객들이 승강장에 꽉 찼어! 오늘은 내가 역장이야.'], ['pong', '같은 색 열차에 차근차근 태워 보내자!']],
+        pre: [['ikki', '개굴! 새치기할 거야. 줄 같은 건 몰라!'], ['pong', '이끼야, 뛰지 말고 차례차례!']], win: [['ikki', '헤헤, 내가 좀 급했지? 이제 줄 설게.'], ['ikki', '안내 방송은 나한테 맡겨. 개굴!']] },
+      { name: '단풍 고개 간이역', boss: 'danpung', lv: 0, bg: 0, st: [T(5, 8), T(5, 9, M7.wall), T(5, 10, M7.pillar)],
+        intro: [['ikki', '다음 역은 단풍 고개! 그런데 석탄이 다 떨어졌대.'], ['pong', '화부 단풍이를 찾아야 해.']],
+        pre: [['danpung', '불을 꺼 버릴 거야. 달려도 달려도 끝이 없잖아!'], ['pong', '이번엔 우리가 같이 달릴게.']], win: [['danpung', '같이라면 얼마든지! 불을 활활 피워 볼까?'], ['danpung', '내 불꽃은 남들보다 오래가거든.']] },
+      { name: '도토리 화물역', boss: 'kong', lv: 1, bg: 1, st: [T(5, 12), T(6, 12), T(6, 12, M7.cross)],
+        intro: [['danpung', '화물칸이 도토리로 꽉 차서 탈 자리가 없어!'], ['pong', '이건 콩이 짓이 분명해.']],
+        pre: [['kong', '이 열차는 내 도토리 전용이야! 승객은 다음 거 타!'], ['ikki', '다음 열차도 네가 다 채웠잖아, 개굴!']], win: [['kong', '알았어, 알았어. 도토리는 도시락으로 나눠 줄게.'], ['kong', '짐 싣는 속도는 내가 최고지!']] },
+      { name: '토끼굴 터널', boss: 'mochi', lv: 1, bg: 2, haze: 26, st: [T(6, 14, M7.pillar), T(6, 14, M7.side), T(6, 14, M7.wall)],
+        intro: [['kong', '터널이 캄캄해. 갈림길이 백 개는 되겠어!'], ['cloudking', '낄낄, 영원히 헤매거라!']],
+        pre: [['mochi', '길을 잃었어… 그러니까 너희도 같이 잃어버려!'], ['pong', '모찌야, 돋보기를 들어 봐. 출구가 보일 거야!']], win: [['mochi', '저기 빛이 보여! 내가 길을 알려 줄게.'], ['mochi', '오른쪽, 왼쪽, 그리고 쭉!']] },
+      { name: '구름 위 철교', boss: 'bori', lv: 2, bg: 3, haze: 22, st: [T(6, 14, null, 4), T(6, 16, M7.cross), T(6, 14, M7.pillar, 4)],
+        intro: [['mochi', '철교 앞이 가시 울타리로 막혀 있어.'], ['danpung', '보리가 혼자 지키고 있나 봐.']],
+        pre: [['bori', '여긴 위험해. 아무도 못 지나가. 다치면 안 되니까!'], ['pong', '걱정해 줘서 고마워. 그럼 같이 건너자.']], win: [['bori', '같이 건너니까 하나도 안 무섭네.'], ['bori', '맨 뒤 칸은 내가 지킬게!']] },
+      { name: '종착역, 구름 성', boss: 'cloudking', lv: 2, bg: 3, haze: 18, st: [T(6, 18), T(6, 16, M7.side, 4), T(6, 18, M7.cross, 4)],
+        intro: [['bori', '여기가 종착역이야. 그런데 승강장에 대왕 혼자 서 있어.'], ['pong', '혹시… 열차를 기다린 걸까?']],
+        pre: [['cloudking', '기, 기다린 거 아니다! 세 판 이기면 보내 주마!'], ['pong', '좋아. 이기면 너도 표 한 장 끊는 거야!']],
+        win: [['cloudking', '늘 떠나는 열차만 봤다. 아무도 나를 태워 주지 않았거든.'], ['pong', '자, 네 자리야. 창가 쪽!'], ['', '별빛 열차는 다시 하늘을 달렸고, 굴뚝에서는 대왕이 신나게 연기를 뿜었답니다.']] }] }
+  };
+  for (const k in TALE) TALE[k].CH.forEach((c, i) => c.st.push({ boss: 1, kinds: i === 5 ? [k, k, k] : [k] }));
   const LIM = { pang: 4.1, pair: 5.4, train: 3.6 }; // 문제 크기 1칸당 주는 시간(초)
-  const limit = s => { const n = s.kind === 'pang' ? s.dust + s.thick : s.kind === 'pair' ? (s.w * s.h - (s.holes || []).length) / 2 : s.w * s.h - (s.holes || []).length; return Math.round((n * LIM[s.kind] + 40) / 10) * 10; };
-  const api = { CH, limit, M8, M7 }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MS = api;
+  const limit = s => { const n = s.kind === 'pang' ? s.dust + s.thick : s.kind === 'pair' ? (s.w * s.h - (s.holes || []).length) / 2 : s.w * s.h - (s.holes || []).length; return Math.round((n * LIM[s.kind] * (s.cap === 4 ? 1.15 : 1) + 40) / 10) * 10; };
+  const api = { S: TALE, limit, M8, M7 }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MS = api;
 })(typeof self !== 'undefined' ? self : this);
