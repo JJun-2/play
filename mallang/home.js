@@ -8,7 +8,7 @@
   const html = () => `<div class="hs"><div class="sc"><img class="bgd" src="img/stage.webp?v=${V}" alt=""><div class="trw"><div class="tr"><img src="img/train.webp?v=${V}" alt=""><i></i><i></i><i></i><i></i></div></div></div>${Array.from({ length: 16 }, () => `<b class="ff" style="left:${R() * 100 | 0}%;top:${20 + R() * 60 | 0}%;animation-delay:${-R() * 9}s;animation-duration:${6 + R() * 6}s"></b>`).join('')}<div class="fl"></div></div>
     <button class="ck" aria-label="먹구름 대왕"><span><img src="${MD.look('cloudking', 0, '')}" alt=""></span></button><div class="logo"><h1 aria-label="${TITLE}">${[...TITLE].map((c, i) => c === ' ' ? ' ' : `<span class="${i < 3 ? 'y' : ''}" aria-hidden="true">${c}</span>`).join('')}</h1><p>어떻게 놀까요?</p></div>
     <div class="cast">${W.map(([h], i) => `<button class="ca c${i}" data-h="${h}" aria-label="숲 친구"><span class="mv"><span class="br"><img src="${face(h, 0)}" alt=""></span></span></button>`).join('')}</div>`;
-  const face = (h, p) => MD.look(h, p, me && me.hero === h ? me.hat || '' : ''), at = (ms, f) => tm.push(setTimeout(f, ms));
+  const face = (h, p) => MD.look(h, p, me && me.wear ? me.wear(h) : ''), at = (ms, f) => tm.push(setTimeout(f, ms));
   const pose = (e, p) => { const i = e.querySelector('img'), h = e.dataset.h; i.src = p === 'run' ? run(h) : face(h, p); };
   const go = (e, k, o) => { const a = e.animate(k, Object.assign({ fill: 'both', easing: 'ease-out' }, o)); an.push(a); return a; };
   // 통통 뛰기: 웅크렸다 뛰고 눌렸다 돌아온다
@@ -54,7 +54,7 @@
     q('.ck').onclick = () => { if (busy) return; cloud(1); sfx('boom'); q('.fl').animate([{ opacity: .7 }, { opacity: 0 }], 260); qa('.ca').forEach((c, i) => setTimeout(() => cheer(c, 2, 700), i * 35)); };
     let hv = ''; el.onpointerover = e => { const b = e.target.closest('nav button'), k = b ? b.dataset.a.replace('mode:', '') : ''; if (k && k !== hv && e.pointerType === 'mouse') react(k); hv = k; };
     el.onpointermove = e => { if (e.pointerType !== 'mouse') return; el.style.setProperty('--px', (e.clientX / innerWidth - .5).toFixed(3)); el.style.setProperty('--py', (e.clientY / innerHeight - .5).toFixed(3)); };
-    el.addEventListener('pointerdown', () => skip()); if (who && who.hat) MD.prep(who.hero, who.hat).then(() => mine.isConnected && mine === root && !busy && qa('.ca').forEach(c => pose(c, 0)));
+    el.addEventListener('pointerdown', () => skip()); if (who && who.wear) Promise.all(MC.HEROES.map(h => who.wear(h.id) && MD.prep(h.id, who.wear(h.id)))).then(() => mine.isConnected && mine === root && !busy && qa('.ca').forEach(c => pose(c, 0)));
     if (calm()) return rest(); if (seen) return quick(); seen = 1; el.classList.add('hold');
     const U = ['img/stage.webp?v=' + V, 'img/train.webp?v=' + V, ...W.flatMap(([h]) => [run(h), face(h, 0), face(h, 1), face(h, 2)]), ...[0, 1, 2].map(p => MD.look('cloudking', p, ''))].map(s => new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = s; }));
     await Promise.race([Promise.all([...U, document.fonts ? document.fonts.load('40px Jua') : 0].map(p => Promise.resolve(p).catch(() => 0))), new Promise(r => setTimeout(r, 5000))]); if (!mine.isConnected || !mine.querySelector('.hs')) return; el.classList.remove('hold'); intro();
