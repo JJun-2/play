@@ -1354,7 +1354,7 @@ function draw(){const cz=Math.max(1,G.camZ||1),s=DPR*ZOOM*cz,sh=G.shake&&META.op
  // 적
  const ord=G.en.filter(e=>!e.dead&&onScreen(e));for(const e of ord)e._ft=eFoot(e);ord.sort((a,b)=>a._ft-b._ft);
  if(G.corpses){for(const q of G.corpses){q.t+=DT;cx.globalAlpha=Math.max(0,Math.min(1,(1.5-q.t)/.5))*(q.al||1);const cy0=q.y-49*(q.scl||1);up(cy0);if(q.k&&S3[q.k]&&S3[q.k].i3){const w=i3View(q.ang),k=q.vf||w;i3Draw(cx,q.k,i3Cell(q.k,'die',q.t/.62),k[0],k[1],q.x,q.y,q.scl,q.t<.07,q.tint)}else s3Draw(cx,q.k||'oni','die',q.t/.9,q.ang,q.x,q.y,q.scl,0,q.tint);dn(cy0)}cx.globalAlpha=1;G.corpses=G.corpses.filter(q=>q.t<1.5)}
- const drawE=e=>{up(e.y);const E3=S3E[e.type];if(E3&&s3Ready(E3.k)){drawInkE(e,E3,T);dn(e.y);return}
+ const drawE=e=>{up(e.y);if(e.type==='bat'&&ready('bt_')){batDraw(e,T);dn(e.y);return}const E3=S3E[e.type];if(E3&&s3Ready(E3.k)){drawInkE(e,E3,T);dn(e.y);return}
   const fr=Math.floor(T*e.sp/7+e.ph*1.27)%8,sp=enemyFrame(e.type,e.elite,fr,e.fl>0)||enemyImgSpr(e.type,e.elite,e.fl>0)||enemySpr(e.type,e.c,e.elite,e.fl>0),hz=e.fl>0?1.1:1;cx.save();cx.translate(e.x,e.y);cx.scale(e.dir*hz,hz);
   let sp2=sp;if(e.s.frz)sp2=tintSpr(sp,'saturate(.2) brightness(1.4)');else if(G.look&&G.look.f)sp2=tintSpr(sp,G.look.f);cx.drawImage(sp2,-sp.width/2,-sp.height/2);cx.restore();lookDeco(e,1,false,e.dir>0?0:Math.PI);
   const s2=e.s;if(s2.frz){cx.globalAlpha=.55;cx.drawImage(glowSpr('rgba(170,230,255,.7)',64),e.x-e.r*1.4,e.y-e.r*1.4,e.r*2.8,e.r*2.8);cx.globalAlpha=1}
@@ -3173,6 +3173,22 @@ dropBoss=function(b){if(!G||G.tut)return;const sl=bossSlot(G.st);for(let i=0;i<2
 // 결과 정산: 이미 가진 전용은 별로 합친다
 function gearTake(g){const M=META,o=CAT[g.c].own&&M.inv.find(x=>x.c===g.c);if(o){if((o.st||0)<XST)o.st=(o.st||0)+1;else M.ore+=gOre(o);o.lk=1;nwAdd(o);return{...o,up:1}}nwAdd(g);M.inv.push(g);return g}
 {const c0=$('hpane');c0.addEventListener('click',e=>{const t=HT==='arms'&&e.target.closest('[data-lk]');if(!t)return;const g=META.inv.find(x=>x.u===+t.dataset.lk);if(!g)return;g.lk=g.lk?0:1;if(g.lk)SYN=SYN.filter(u=>u!==g.u);toast(g.lk?'잠금 · 분해와 합성에서 보호':'잠금 해제');saveM();paneArms()})}
+/* ================= v11.0: 작은 적 키우기 · 박쥐 새 그림 ================= */
+// 작은 적일수록 더 많이 (이미 큰 혈귀·무사·거구귀는 그대로). 맞는 범위도 그림과 함께 커진다
+{const Z={lesser:1.13,wisp:1.02,crawler:1.38,fox:1.52,spider:1.56,caster:1.18,ghost:1.14,snow:1.17,charger:1.26,splitter:1.22};for(const k in Z)if(S3E[k])S3E[k].sc=Math.max(S3E[k].sc,Z[k])}
+const BATW=142,BATH=[46,29];// 그림 너비(월드), 맞는 범위 반지름
+{const s0=spawnE;spawnE=function(t,x,y,el){const n=G.en.length;s0(t,x,y,el);if(t==='bat')for(let i=n;i<G.en.length;i++){const e=G.en[i];if(e.type!=='bat')continue;const k=e.elite?1.7:1;e.bz=k;e.hw=BATH[0]*k;e.hh=BATH[1]*k}}}
+{const p0=preV9;preV9=function(st,hk){return[...p0(st,hk),'bt_']}}
+// 날갯짓 6장. 그림은 오른쪽을 보고 있다
+function batDraw(e,T){const im=img('bt_'),k=e.bz||1,C=im.naturalWidth/6,W=BATW*k,fz=e.s.frz||G.frozenT>0,u=fz?2:Math.floor((T*2.6+e.ph*.9)*6)%6,f=G.px<e.x-6?-1:G.px>e.x+6?1:(e.bf||1);e.bf=f;let ox=0,oy=fz?0:Math.sin((T*2.6+e.ph*.9)*TAU)*-5*k-8*k,rot=f*.07;
+ if(e.rc>0){const q=e.rc/.16;ox+=Math.cos(e.ra||0)*9*q;oy+=Math.sin(e.ra||0)*4*q;rot+=(Math.cos(e.ra||0)>0?1:-1)*.25*q}
+ if(e.elite&&!META.opt.lowfx){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=.32;cx.drawImage(glowSpr('rgba(255,120,30,.8)',96),e.x-W*.6,e.y-W*.6,W*1.2,W*1.2);cx.restore()}
+ const D=(fr)=>{const s=fz?batFz(im):im;cx.drawImage(s,fr*C,0,C,C,-W/2,-W/2,W,W)};
+ cx.save();cx.translate(e.x+ox,e.y+oy);cx.rotate(rot);cx.scale(f,1);D(u);if(e.fl>0){cx.globalCompositeOperation='lighter';cx.globalAlpha=.6;D(u)}cx.restore();
+ const s=e.s;if(s.burn&&R()<.35)addP('ember',e.x+rr(-e.r,e.r),e.y,rr(-10,10),-40,.6,3,'#ff7a2a');if(s.shock&&R()<.25)addP('spark',e.x+rr(-16,16),e.y+rr(-16,16),rr(-80,80),rr(-80,80),.15,3,'#fff27a');if(s.bleed&&R()<.1)addP('drop',e.x,e.y,rr(-20,20),-20,.5,2,'#c8102a');
+ if(s.mark){cx.save();cx.translate(e.x,e.y-30*k);cx.rotate(T*2);cx.strokeStyle='#ff3a3a';cx.lineWidth=1.5;cx.strokeRect(-6,-6,12,12);cx.restore()}
+ if(e.elite){cx.fillStyle='#000a';cx.fillRect(e.x-26,e.y-44*k,52,5);cx.fillStyle='#ffcc33';cx.fillRect(e.x-26,e.y-44*k,52*e.hp/e.mhp,5)}}
+let BTF=null;function batFz(im){if(BTF)return BTF;const c=mk(im.naturalWidth,im.naturalHeight),x=c.getContext('2d');x.filter='saturate(.2) brightness(1.6)';x.drawImage(im,0,0);return BTF=c}
 
 /* ================= 저장 ================= */
 let META;
