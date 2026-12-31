@@ -39,6 +39,7 @@ a.g{position:relative}.g .un{margin:0;font-size:12.5px;color:#f0dca8;line-height
 <a class="g" href="legion-td/?v=20261223d"><div class="ico">🛡️</div><h2>열 개의 군단</h2><p>병사를 세우고 용병을 보내 왕을 지키는 군단 디펜스. 혼자 또는 친구와 최대 4명.</p><div class="tag"><span>군단 디펜스</span><span>혼자·온라인</span></div></a>
 <a class="g" href="dalgeumeum/"><div class="ico">👹</div><h2>달그믐 마을</h2><p>낮엔 탐험하고 밤엔 도깨비를 막는 카드 디펜스.</p><div class="tag"><span>타워 디펜스</span><span>카드</span></div></a>
 <a class="g" href="mallang/"><div class="ico">🍄</div><h2>말랑숲 대소동</h2><p>터뜨리기·짝꿍 잇기·열차 태우기, 세 가지 퍼즐. 이야기와 아이템 대전, 둘이 힘 합치는 협동전, 점수 랭킹.</p><div class="tag"><span>퍼즐 대전</span><span>혼자·온라인</span><span>PC·모바일</span></div></a>
+<a class="g" href="baramsum-golf/"><div class="ico">⛳</div><h2>바람섬 골프</h2><p>바람을 읽고 임팩트를 맞추는 3D 골프. 50코스 18홀, 캐릭터 13명과 의상, 상점과 펫.</p><div class="tag"><span>3D 골프</span><span>혼자·컴퓨터·둘이</span><span>PC·모바일</span></div></a>
 </main></section>
 </div>
 <script>
@@ -55,7 +56,7 @@ const UPDATES=[
  {g:'dalgeumeum',date:'2026-12-10',text:'화면 배율 + 최대화 개선'}
 ];
 (function(){
- const NAMES={'yahwa':'야화','blackmoon-keep':'흑월 성채','sky-arena':'스카이 아레나','legion-td':'열 개의 군단','dalgeumeum':'달그믐 마을','mallang':'말랑숲 대소동','road-korea':'로드 코리아'};
+ const NAMES={'yahwa':'야화','blackmoon-keep':'흑월 성채','sky-arena':'스카이 아레나','legion-td':'열 개의 군단','dalgeumeum':'달그믐 마을','mallang':'말랑숲 대소동','road-korea':'로드 코리아','baramsum-golf':'바람섬 골프'};
  const days=d=>{const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());const[y,m,dd]=d.split('-').map(Number);return Math.round((today-new Date(y,m-1,dd))/864e5)};
  const label=d=>{const n=days(d);return n<=0?'오늘':n===1?'어제':n<=7?n+'일 전':d.slice(5).replace('-','/')};
  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');

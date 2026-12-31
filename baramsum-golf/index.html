@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="바람을 읽고 임팩트를 맞추는 3D 골프. 캐릭터 13명과 의상, 컴퓨터 대전, 한 컴퓨터로 둘이.">
+<title>바람섬 골프</title>
+<meta name="claude:search" content="바람섬 골프는 브라우저에서 하는 한국어 3D 캐주얼 판타지 골프 게임입니다. 세 번 눌러 세기와 임팩트를 맞추고, 컴퓨터나 친구와 1~18홀을 겨룹니다. 손으로 그린 듯한 배경의 쉬움부터 어려움까지 50코스 18홀, 캐릭터·의상·클럽 상점과 키우는 펫이 있습니다. Casual anime-style golf game, Korean, online versus.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d4748;--sun:#f6c550;--coral:#d8573d;--sea:#17807f;--pale:#edf3df;--paper:#fffbf0;--jua:Jua,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#9cc9d6;color:var(--ink);font:16px/1.5 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:var(--pale);font-weight:600;touch-action:manipulation}
+button:hover:not(:disabled){filter:brightness(1.05)}button:disabled{cursor:default;opacity:.6}:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.big{font:400 22px/1.1 var(--jua);background:var(--sun);box-shadow:0 5px 0 #c08a22,inset 0 2px 0 #ffe39a;min-height:54px;border-radius:18px}.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c08a22}
+h1,h2,h3{font-family:var(--jua);font-weight:400;line-height:1.1;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#art{position:fixed;inset:0;background:center 100%/cover}body.playing #art{display:none}
+#splash{position:fixed;inset:0;background:center/cover;display:grid;place-content:center;justify-items:center;gap:6px;z-index:4;text-align:center;color:#fffbf0;font-family:var(--jua);animation:sp 1.9s ease-in forwards;pointer-events:none}#splash b{font-weight:400;font-size:30px;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}#splash strong{font-weight:400;font-size:clamp(64px,12vw,130px);line-height:1;-webkit-text-stroke:13px var(--ink);paint-order:stroke fill}#splash span{background:var(--ink);border-radius:99px;padding:6px 24px;font-size:22px}@keyframes sp{0%,68%{opacity:1}100%{opacity:0}}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#boot{position:fixed;inset:0;display:grid;place-content:end center;padding-bottom:12vh;text-align:center;background:#9cc9d6 center/cover;font:34px var(--jua);color:#fffbf0;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;z-index:9;padding:24px}
+.shell{width:22px;height:22px;vertical-align:-5px;margin-right:4px}
+</style>
+</head>
+<body>
+<div id="art" aria-hidden="true"></div>
+<canvas id="cv" aria-label="골프 코스 화면"></canvas>
+<style>
+#menu{position:fixed;inset:0;pointer-events:none}#menu>*{pointer-events:auto}
+#topbar{position:absolute;top:14px;right:16px;display:flex;gap:8px;align-items:center;z-index:2}
+.coin{background:#fff;border-radius:99px;padding:8px 16px 8px 12px;font-size:18px;display:flex;align-items:center}
+.panel{position:absolute;left:0;top:0;bottom:0;width:min(54%,660px);background:var(--paper);border-right:5px solid #e6cf9b;border-radius:0 34px 34px 0;padding:26px clamp(18px,2.6vw,36px);display:flex;flex-direction:column;gap:14px;overflow:auto}
+#home{background:none;border:0;justify-content:center;gap:12px;padding-left:clamp(18px,5vw,70px)}
+#home h1{font-size:clamp(46px,7.4vw,92px);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;letter-spacing:-.01em;margin-bottom:8px}
+#home .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#home .big{min-height:74px;font-size:clamp(19px,2vw,25px)}
+#home .c{background:var(--coral);color:#fff;box-shadow:0 5px 0 #97341f,inset 0 2px 0 #f0846c}#home .s{background:var(--paper);box-shadow:0 4px 0 #d9c391;font-weight:700}
+.hd{display:flex;align-items:center;gap:12px}.hd h2{font-size:32px;flex:1}
+.lab{font-weight:700;margin:4px 0 -6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{flex:1 1 90px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:15px;padding:8px}.seg img{width:78px;height:78px}.seg img.art,.pic img.art{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px}.seg button:has(.art){flex-basis:140px}.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+#tabs{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:4px;scrollbar-width:thin}#tabs button{flex:none}#tabs [aria-selected=true]{background:var(--ink);color:#fff}
+#goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+#goods article{background:var(--pale);border-radius:22px;padding:8px 12px 12px;display:flex;flex-direction:column;gap:4px}#goods article.try{background:#ffedb5}#goods article.sel{background:#cfe8cf}
+.crs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:max-content;gap:10px;max-height:330px;overflow-y:auto;padding:2px 6px 2px 2px;flex:none}.crs button{padding:0 0 8px;display:grid;text-align:left;overflow:hidden;gap:1px;align-content:start}.crs i{display:block;height:74px;background-size:cover;background-position:center}.crs b{padding:4px 10px 0;font:18px/1.2 var(--jua)}.crs small{padding:0 10px;font-weight:400;font-size:13px}.crs [aria-pressed=true]{background:var(--ink);color:#fff}
+.sel{display:grid;gap:6px;font-weight:700}select{font:inherit;font-weight:600;min-height:48px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);padding:6px 12px;width:100%}
+#home .s2{background:var(--ink);color:#fff;box-shadow:0 5px 0 #0f2b2c;min-height:62px}#home .s2 small{display:block;font:15px 'IBM Plex Sans KR',sans-serif;margin-top:3px}.face{border-radius:18px;object-fit:cover}.pic img.face{border-radius:22px}
+#petList{display:flex;gap:8px;overflow-x:auto;flex:none;padding-bottom:4px}#petList button{flex:none;padding:2px;width:76px;height:76px}#petList img{width:72px;height:72px}#petList .more{width:auto;padding:0 16px}#petList [aria-pressed=true]{background:#ffedb5;outline:3px solid var(--sun);outline-offset:-3px}#petI{display:grid;gap:8px}#petI h3{font-size:30px}#petI small{font:600 15px 'IBM Plex Sans KR',sans-serif;color:#4a6a62}.bar{position:relative;height:30px;border-radius:99px;background:var(--pale);overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:#8cc7a8}.bar.love i{background:#f2a89a}.bar span{position:absolute;inset:0;padding:0 14px;font-weight:700;font-size:14px;line-height:30px}#feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#feed button{display:grid;justify-items:center;font-size:15px;padding:6px}#feed img{width:64px;height:64px}#trip button small,#trip .sm{display:block;font-weight:400;font-size:14px}#trip{display:grid;gap:8px}
+#mk2{top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#f6c550;border-radius:3px}.sheet.wide{width:min(760px,calc(100% - 24px))}.sheet.wide td{font-size:17px;padding:6px 1px}.sheet.wide th{font-size:14px;padding:6px 1px}.sheet.wide td:first-child{max-width:90px;overflow-wrap:anywhere;font-size:14px}
+#poster{position:absolute;right:16px;top:74px;margin:0;width:min(17vw,230px);background:var(--paper);border:5px solid #e6cf9b;border-radius:24px;padding:8px;box-shadow:0 8px 0 #1d474833}#poster img{display:block;width:100%;border-radius:14px}#poster figcaption{text-align:center;padding:6px 0 2px;font-weight:600}#poster b{font:400 22px var(--jua)}
+@media(max-width:760px){#poster{width:112px;top:70px;right:10px;padding:5px;border-width:4px}#poster figcaption{display:none}}
+.st{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;margin:0 0 8px;font-size:13px;align-items:center}.st dd{margin:0;height:9px;border-radius:9px;background:#fff;overflow:hidden}.st i{display:block;height:100%;background:#3f8f8d;border-radius:9px}
+.pic{background:none;padding:0;display:grid;place-items:center}.pic img{width:118px;height:118px}#goods h3{font-size:20px}#goods small{font:600 14px 'IBM Plex Sans KR',sans-serif;color:#4a6a62}#goods p{margin:0 0 6px;font-size:14px;line-height:1.4;flex:1}
+#goods .buy{background:var(--sun)}#goods .use{background:#fff}#goods .on{background:none;opacity:1;color:#0b6d66}
+#misL{list-style:none;margin:0;padding:0;display:grid;gap:12px}#misL li{display:flex;gap:14px;align-items:center;background:var(--pale);border-radius:20px;padding:16px}#misL div{flex:1}#misL i{display:block;height:12px;border-radius:9px;background:#fff;margin:8px 0 4px;overflow:hidden}#misL i span{display:block;height:100%;background:#2f9a86}#misL button{background:var(--sun)}#misL button:disabled{background:#fff}
+.panel p,.panel ul,.panel ol{margin:0}.panel ol{padding-left:22px;display:grid;gap:8px}
+kbd{font:600 14px 'IBM Plex Sans KR',sans-serif;background:var(--ink);color:#fff;border-radius:7px;padding:2px 8px}
+input[type=text]{border:2px solid var(--ink);border-radius:14px;min-height:48px;padding:6px 14px;width:100%;font-size:18px;background:#fff;user-select:text;-webkit-user-select:text}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px}label.ck input{width:24px;height:24px;accent-color:#0c8f85;flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}#rc{font:64px/1 var(--jua);letter-spacing:.08em}
+#netIn,#netOn,#hostBox{display:grid;gap:14px}.note{background:#ffedb5;border-radius:16px;padding:12px 16px;font-size:15px}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline;margin:0}.dl dt{white-space:nowrap}.dl dd{margin:0}
+@media(max-width:760px){.panel{width:100%;top:auto;height:58%;border-radius:28px 28px 0 0;border-right:0;border-top:5px solid #e6cf9b;padding:18px 16px 24px}#art{bottom:46%!important;background-position:64% 100%!important}#home{height:auto;padding:20px 16px;background:var(--paper);border-top:5px solid #e6cf9b;border-radius:28px 28px 0 0}#home h1{font-size:54px;text-align:center}#home .big{min-height:60px}.pic img{width:92px;height:92px}#goods{grid-template-columns:repeat(2,minmax(0,1fr))}.seg img{width:56px;height:56px}.hd h2{font-size:26px}}
+</style>
+<main id="menu" hidden>
+  <figure id="poster" hidden><img alt=""><figcaption><b></b> <span></span></figcaption></figure>
+  <div id="topbar"><span class="coin" title="가진 조개"><svg class="shell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-2 0-3-1-3.5-2C5 17 2 14 2 10a10 8 0 0 1 20 0c0 4-3 7-6.5 9-.5 1-1.5 2-3.5 2z" fill="#ffd23f" stroke="#b9791a" stroke-width="1.5"/><path d="M12 19V4M9 18 6 5M15 18l3-13" stroke="#b9791a" fill="none"/></svg><b>0</b></span><button class="mute" style="background:#fff">소리 끄기</button></div>
+  <section class="panel" id="home" hidden>
+    <h1>바람섬 골프</h1>
+    <button class="big s2" id="resume" data-go="resume" hidden></button>
+    <div class="g"><button class="big" data-go="cpu">컴퓨터와 대전</button><button class="big c" data-go="net">친구와 온라인</button><button class="big" data-go="local">한 컴퓨터로 둘이</button><button class="big" data-go="solo">혼자 연습</button></div>
+    <div class="g"><button class="s" data-go="shop">상점</button><button class="s" data-go="pet">펫 방</button><button class="s mis" data-go="mission">오늘의 미션</button><button class="s" data-go="help">조작과 설정</button></div>
+    
+  </section>
+  <section class="panel" id="setup" hidden>
+    <div class="hd"><h2 id="setT"></h2><button data-go="home">뒤로</button></div>
+    <div class="seg" id="tier"></div><div class="crs" id="crs"></div><p style="font-size:14px;margin-top:-6px">코스를 두 번 누르면 바로 시작해요.</p><p class="lab">몇 홀을 칠까요?</p><div class="seg" id="len"></div><label id="hb" class="sel">시작 홀<select id="hole"></select></label>
+    <div id="lvBox" style="display:grid;gap:14px"><p class="lab">컴퓨터 실력</p><div class="seg" id="lv"></div></div>
+    <div id="p2Box" style="display:grid;gap:14px"><p class="lab">친구 캐릭터</p><div class="seg" id="p2"></div><label class="ck"><input type="checkbox" id="fair1" checked>공정 모드: 캐릭터·클럽·캐디 능력과 소모품 끄기</label></div>
+    <label class="ck" id="contL"><input type="checkbox" id="cont1">퍼팅 이어하기: 퍼팅을 놓쳐도 넣을 때까지 이어서 치기</label>
+    <button class="big" data-go="begin">경기 시작</button>
+  </section>
+  <section class="panel" id="shop" hidden>
+    <div class="hd"><h2>상점</h2><button data-go="home">뒤로</button></div>
+    <div id="tabs" role="tablist"></div><div id="goods"></div>
+    <p style="font-size:14px">조개는 게임에서만 모으고 쓰는 게임 머니예요. 진짜 돈은 들지 않아요.</p>
+  </section>
+  <section class="panel" id="mission" hidden>
+    <div class="hd"><h2>오늘의 미션</h2><button data-go="home">뒤로</button></div><ul id="misL"></ul><p>미션은 날마다 바뀌어요.</p>
+  </section>
+  <section class="panel" id="petP" hidden>
+    <div class="hd"><h2>펫 방</h2><button data-go="home">뒤로</button></div>
+    <div id="petList"></div><div id="petI"></div><button id="pat"></button>
+    <p class="lab">먹이 주기</p><div id="feed"></div><p class="lab">탐험 보내기</p><div id="trip"></div>
+    <div class="row"><button data-shop="food">먹이 사기</button><button data-shop="pethat">펫 모자 고르기</button></div>
+  </section>
+  <section class="panel" id="netP" hidden>
+    <div class="hd"><h2>친구와 온라인</h2><button data-go="home">뒤로</button></div>
+    <p class="note" id="netX" hidden>여기서는 온라인 연결을 쓸 수 없어요. Claude에 로그인한 상태로 이 게임의 링크를 열어 주세요.</p>
+    <div><p class="lab" style="margin-bottom:6px">내 이름</p><input type="text" id="nick" maxlength="10" placeholder="10자까지" autocomplete="off"></div>
+    <div id="netIn"><button class="big" data-go="make">방 만들기</button><p class="lab">친구가 만든 방에 들어가기</p><div class="row"><input type="text" id="code" inputmode="numeric" maxlength="4" placeholder="방 번호 4자리" autocomplete="off"><button data-go="join">들어가기</button></div></div>
+    <div id="netOn" hidden><div><p class="lab" style="margin:0">방 번호</p><div id="rc"></div><b id="who"></b></div>
+      <div id="hostBox"><div class="seg" id="tier2"></div><div class="crs" id="crs2"></div><p style="font-size:14px;margin-top:-6px">코스를 두 번 누르면 바로 시작해요.</p><p class="lab">몇 홀을 칠까요?</p><div class="seg" id="len2"></div><label id="hb2" class="sel">시작 홀<select id="hole2"></select></label><label class="ck"><input type="checkbox" id="fair2" checked>공정 모드: 능력과 소모품 끄기</label><label class="ck"><input type="checkbox" id="cont2">퍼팅 이어하기: 넣을 때까지 이어서 치기</label><button class="big" id="hs" data-go="start">경기 시작</button></div>
+      <p id="guestBox">방장이 코스를 고르고 있어요. 시작하면 바로 경기로 넘어가요.</p><button data-go="leave">방 나가기</button></div>
+    <p id="netMsg" role="status" style="font-weight:600"></p>
+    <p style="font-size:15px">친구도 이 게임 링크를 열 수 있어야 해요. 아래 공유 버튼으로 먼저 초대해 주세요.</p><claude-share></claude-share>
+  </section>
+  <section class="panel" id="help" hidden>
+    <div class="hd"><h2>조작과 설정</h2><button data-go="home">뒤로</button></div>
+    <p class="lab">게이지 속도</p><div class="seg" id="spd"></div><p class="lab">배경음악</p><div class="seg" id="bgmv"></div>
+    <ol><li><b>세기:</b> 스페이스를 누르면 막대가 왔다 갔다 해요. 원하는 세기에서 한 번 더 눌러요. 깃발 표시가 핀까지의 거리예요. 클럽 옆 거리는 바람 없는 평지에서 굴러간 거리까지 합한 값이에요.</li><li><b>임팩트:</b> 이어서 표시가 왼쪽 분홍 구간을 계속 오가요. 구간 안에서 세 번째로 누르면 공을 쳐요. 연한 분홍 구간에 맞아도 거의 똑바로 가요. 누르기 전에는 치지 않아요. 구간 오른쪽에서 누르면 오른쪽, 왼쪽에서 누르면 왼쪽으로 휘어요.</li><li><b>바람:</b> 공이 떠 있는 동안 화살표 쪽으로 밀려요. 맞바람은 뒷바람보다 거리에 더 크게 영향을 줘요. 바람 표시 아래에 지금 샷이 몇 야드 달라지는지 나와요.</li><li><b>퍼팅:</b> 주황은 홀보다 높은 곳, 파랑은 낮은 곳이에요. 점은 내리막으로 흘러요. 캐디가 ‘왼쪽으로 한 컵’처럼 겨눌 곳을 알려줘요.</li></ol>
+    <button class="kopen" style="width:100%">단축키 바꾸기</button>
+    <dl class="dl"><dt><kbd data-key="shot">스페이스</kbd></dt><dd>샷 버튼. 공이 날아갈 때는 빨리 감기</dd><dt><kbd data-key="left">←</kbd> <kbd data-key="right">→</kbd></dt><dd>방향. 화면을 끌거나 지도를 눌러도 돼요. 톡 누르면 0.1도, 꾹 누르면 점점 빨라져요. <kbd>Shift</kbd>와 함께 누르면 더 미세하게</dd><dt><kbd data-key="up">,</kbd> <kbd data-key="down">.</kbd> 또는 <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>클럽 바꾸기. <kbd>1</kbd>~<kbd>7</kbd>은 그 클럽, <kbd>8</kbd>은 퍼터</dd><dt><kbd data-key="top">M</kbd></dt><dd>멀리 보기. 화면을 끌면 지도가 움직이고, 휠로 확대해요. 방향키로 좌우로 돌리고 위아래로 각도를 바꿔요. <kbd>Shift</kbd>와 함께 누르면 지도를 옮겨요</dd><dt><kbd data-key="putt">P</kbd></dt><dd>핀에서 45야드 안이면 그린 밖에서도 퍼터로 바꾸기</dd><dt><kbd data-key="calm">Z</kbd> <kbd data-key="power">X</kbd> <kbd data-key="wide">C</kbd> <kbd data-key="magnet">V</kbd></dt><dd>소모품</dd><dt><kbd data-key="emo">E</kbd></dt><dd>감정표현. 이어서 숫자를 누르면 골라요</dd><dt><kbd data-key="mute">S</kbd></dt><dd>소리 끄기와 켜기</dd><dt><kbd data-key="quit">Q</kbd></dt><dd>나가기. 한 번 더 누르면 계속하기</dd><dt><kbd>Enter</kbd></dt><dd>결과 창에서 다음 홀로 가요. 마지막 홀이면 로비로 가요</dd><dt><kbd>Esc</kbd></dt><dd>샷 취소, 창 닫기</dd></dl>
+    <p><b>회전:</b> 왼쪽 아래 공 그림을 누르면 맞히는 자리가 바뀌어요. 위는 더 구르고, 아래는 빨리 서고, 옆은 휘어요.</p>
+    <p style="font-size:14px">조개와 산 물건은 이 브라우저에만 저장돼요. 브라우저 기록을 지우면 함께 사라져요.</p>
+  </section>
+</main>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}#hud button,#map,#spin,#bar{pointer-events:auto}
+#tl{position:absolute;left:14px;top:12px;display:grid;gap:8px;justify-items:start}#info{background:var(--ink);color:#fff;border-radius:99px;padding:4px 14px;font-size:14px;font-weight:600}
+#cards{display:grid;gap:6px}.card{position:relative;background:#ffffffd9;border-radius:18px;padding:2px 16px 2px 4px;display:flex;align-items:center;gap:6px;width:max-content;opacity:.85}.card.cur{background:var(--sun);opacity:1}.card img{width:48px;height:48px}.card b{display:block;font:18px/1.1 var(--jua)}.card span{font-size:14px}
+.card .bub{position:absolute;left:calc(100% + 10px);top:4px;background:#fff;border-radius:16px;padding:8px 14px;font:18px var(--jua);white-space:nowrap}
+#tc{position:absolute;top:12px;left:50%;transform:translateX(-50%);text-align:center}#dist{background:#fff;border-radius:99px;padding:4px 20px;white-space:nowrap}#dist b{font:30px/1.1 var(--jua)}#dist span{color:#4a6a62;font-size:14px;margin-left:4px}#flyD{font:46px/1.2 var(--jua);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+#tr{position:absolute;right:14px;top:12px;display:grid;gap:8px;justify-items:end}#tr .row{flex-wrap:nowrap;gap:6px}#tr .row button{flex:none;background:#fff;font-size:14px;padding:6px 12px}
+#map{width:118px;height:206px;border-radius:20px;border:4px solid #fff;cursor:crosshair;touch-action:none}#wind{background:#fff;border-radius:99px;padding:4px 14px 4px 6px;display:flex;align-items:center;gap:6px;font-weight:700}#warr{width:36px;height:36px}
+#deck{position:absolute;left:14px;right:14px;bottom:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:end;transition:transform .25s,opacity .2s}#deck.off{transform:translateY(130%);opacity:0;visibility:hidden}
+#club{background:#fff;border-radius:22px;padding:8px;display:grid;grid-template-columns:44px 104px 44px;align-items:center;text-align:center}#club button{padding:0;font-size:20px}#cid{font:30px/1 var(--jua);display:block}#cn,#cr{font-size:14px;line-height:1.3;display:block}
+#gb{max-width:680px;width:100%;margin:auto}#tip{display:block;width:fit-content;margin:0 auto 6px;background:#ffffffe6;border-radius:99px;padding:3px 14px;font-size:14px;font-weight:600}#tip:empty{display:none}#tip.putt{font-size:17px;border-radius:20px;padding:8px 18px;text-align:center;background:#fff}#tip b{font:400 1.1em var(--jua);background:var(--sun);border-radius:99px;padding:1px 10px;margin-right:4px}#tip em{font-style:normal;color:#c42a30;font-weight:700}#tip small{display:block;font-size:14px;color:#4a6a62}
+#ptb{width:150px;background:#fff;padding:4px 8px}#talk{position:absolute;left:0;right:0;top:66px;margin:auto;width:fit-content;max-width:calc(100% - 420px)}#deck.off~#talk{display:none}#leg{display:flex;width:fit-content;margin:0 auto 6px;gap:6px;align-items:center;background:var(--ink);color:#fff;border-radius:99px;padding:3px 14px;font-size:14px;font-weight:600}#leg i{width:16px;height:16px;border-radius:5px;border:2px solid #fff}#leg i+i,#leg i:nth-of-type(2){margin-left:8px}
+#bar{position:relative;height:42px;border-radius:14px;background:var(--ink);border:4px solid #fff;cursor:pointer;touch-action:none;margin-top:30px}#bar>*{position:absolute}#fill{left:10.71%;top:0;bottom:0;background:linear-gradient(90deg,#35c9e8,#ffe14d 60%,#ff7a4f)}#zone2{top:0;bottom:0;background:#ffd3ec88}#zone{top:0;bottom:0;background:#ff8fd0;border:solid #fff;border-width:0 2px}
+#ptr{top:-7px;bottom:-7px;width:6px;margin-left:-3px;background:#fff;border:1.5px solid var(--ink);border-radius:4px;left:10.71%}.tk{top:0;bottom:0;border-left:2px dashed #ffffff88}.tk span{position:absolute;top:7px;right:7px;color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+#mk,#mr{top:-28px;width:22px;height:26px;margin-left:-3px}#mr{margin-left:-11px;top:-24px;width:0;height:0;border:11px solid transparent;border-top:15px solid #ff8fd0;filter:drop-shadow(0 0 1px var(--ink))}
+#ctl{display:grid;gap:8px;justify-items:end}#go{width:150px;height:72px;padding:4px}#go.up{background:#35c9e8;box-shadow:0 5px 0 #1a8aa3}#go.down{background:#ff8fd0;box-shadow:0 5px 0 #c25795}
+#items{display:grid;grid-template-columns:repeat(4,48px);gap:6px}#items button{position:relative;padding:0;width:48px;height:48px;background:#fff}#items img{width:44px;height:44px}#items i{position:absolute;right:-3px;bottom:-3px;background:var(--ink);color:#fff;border-radius:99px;font:700 13px/20px 'IBM Plex Sans KR',sans-serif;min-width:20px;text-align:center}#items [aria-pressed=true]{background:var(--sun);outline:3px solid var(--ink)}
+#spin{position:absolute;left:14px;bottom:112px;width:84px;height:84px;min-height:0;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 40%,#cfdbe6);border:4px solid #fff;touch-action:none}#spin.off{display:none}#spin i{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--coral);left:50%;top:50%}#spin::before,#spin::after{content:'';position:absolute;background:#1d474830}#spin::before{left:50%;top:10%;bottom:10%;width:1px}#spin::after{top:50%;left:10%;right:10%;height:1px}
+#pop{position:absolute;right:14px;top:62px;background:#fff;border-radius:20px;padding:10px;display:grid;gap:6px;z-index:3}
+#ban{position:absolute;left:0;right:0;top:25%;text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}#ban b{display:block;font:400 clamp(44px,8vw,84px)/1.1 var(--jua);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}#ban span{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:5px 20px;font-weight:600;margin-top:4px}@keyframes pop{from{transform:scale(.6);opacity:0}}
+#wfx{background:var(--ink);color:#fff;border-radius:16px;padding:6px 14px;font-size:14px;display:grid;text-align:right;line-height:1.45}
+#say{position:absolute;left:0;right:0;top:46%;text-align:center;font:38px var(--jua);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}#say.p{color:#ffe14d;font-size:60px}#say.m{color:#ffb3b5}
+.sheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--paper);border:5px solid #e6cf9b;border-radius:32px;padding:28px;width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;display:grid;gap:14px;z-index:5;text-align:center}.sheet h2{font-size:38px}.sheet p{margin:0;font-weight:600}.sheet p:empty{display:none}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 4px;border-bottom:2px solid var(--pale)}th small{display:block;font-weight:400;font-size:13px}td{font-size:20px}td:first-child,th:first-child{text-align:left;font-size:16px}.u{color:#d1343a;font-weight:700}.o{color:#28618f}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:76px;display:grid;gap:6px;justify-items:center;z-index:8;pointer-events:none;width:max-content;max-width:92vw}.toast{background:var(--ink);color:#fff;border-radius:99px;padding:6px 18px;font-weight:600;font-size:15px}.toast.coin{background:var(--sun);color:var(--ink)}
+#keys{z-index:7;width:min(720px,calc(100% - 24px));padding:22px}#klist{display:grid;grid-template-columns:1fr 1fr;gap:8px}#klist button{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;padding:8px 14px;text-align:left}#klist [aria-pressed=true]{background:var(--sun)}#klist em{font-style:normal;font-weight:700}#items button kbd{position:absolute;left:-3px;top:-6px;margin:0;font-size:12px;padding:0 5px}
+#fx{position:absolute;inset:0;overflow:hidden;--x:50%;--y:60%;transition:opacity .35s}#fx.out>i{opacity:0;animation:none}#fx>i{position:absolute;pointer-events:none}
+#fx .fl{inset:0;background:radial-gradient(circle at var(--x) var(--y),#fff 0,#fff9c9 18%,#fff0 60%);animation:fxf .42s ease-out both}@keyframes fxf{from{opacity:.95}to{opacity:0}}
+#fx .ln{inset:0;background:repeating-conic-gradient(from 0deg at var(--x) var(--y),#fff0 0 5deg,#ffffffd0 5.4deg 6deg,#fff0 6.6deg 11deg,#ffe14db0 11.3deg 11.7deg,#fff0 12deg 17deg);-webkit-mask:radial-gradient(circle at var(--x) var(--y),#0000 16%,#000 62%);mask:radial-gradient(circle at var(--x) var(--y),#0000 16%,#000 62%);animation:fxl 1.5s ease-out both}@keyframes fxl{0%{opacity:0}8%{opacity:1}65%{opacity:.6}to{opacity:0}}
+#fx .rg{left:var(--x);top:var(--y);width:60vmax;height:60vmax;margin:-30vmax;border:10px solid #ffe14d;border-radius:50%;animation:fxr .6s cubic-bezier(.1,.7,.3,1) both}#fx .r2{border-color:#fff;border-width:5px;animation-delay:.1s}@keyframes fxr{from{transform:scale(.02);opacity:1}to{transform:scale(1);opacity:0}}
+#fx b{position:absolute;left:0;right:0;top:17%;text-align:center;font:400 clamp(56px,11vw,128px)/1.05 var(--jua);color:#ffe14d;-webkit-text-stroke:14px var(--ink);paint-order:stroke fill;animation:fxb 1.7s .4s both}@keyframes fxb{0%{transform:scale(2.6);opacity:0}9%{transform:scale(1);opacity:1}80%{transform:scale(1.04);opacity:1}to{transform:scale(1.04);opacity:0}}
+#fxd{position:absolute;left:0;bottom:7%;margin:0;display:flex;background:var(--ink);color:#fff;border-radius:0 24px 24px 0;padding:12px 26px 12px 18px;gap:26px;animation:fxp 3.6s .42s both}#fxd dt{font-size:14px;font-weight:600}#fxd dd{margin:0;font:38px/1.1 var(--jua);color:#ffe14d;white-space:nowrap}#fxd small{font-size:16px;color:#fff;margin-left:4px}@keyframes fxp{0%{transform:translateX(-105%)}8%,80%{transform:none}88%,to{transform:translateX(-105%)}}
+@media(max-width:760px){#fxd{right:0;border-radius:0;justify-content:space-between;gap:8px;padding:10px 14px}#fxd dd{font-size:24px}#fxd small{font-size:13px}#fxd dt{font-size:13px}}@media(prefers-reduced-motion:reduce){#fx>i{display:none}}
+#hud kbd{font-size:13px;padding:1px 6px;margin-left:2px}#pop button{text-align:left}
+@media(min-width:761px) and (max-width:1120px){#tc{top:66px}#talk{top:120px}}
+@media(max-width:760px),(pointer:coarse){#hud kbd{display:none}}@media(max-width:560px){#klist{grid-template-columns:1fr}}
+#sheet:not([hidden])~#toasts{top:auto!important;bottom:12px}
+body.playing #toasts{left:14px;transform:none;top:182px;justify-items:start}
+@media(max-width:760px){#talk{top:auto;bottom:204px;max-width:calc(100% - 20px)}#tip.putt{font-size:15px;padding:6px 14px}#ptb{width:148px}#deck:has(#ptb:not([hidden]))~#talk{bottom:256px}#hud:has(#ptb:not([hidden])) #spin{bottom:298px}#club{grid-template-columns:44px minmax(0,1fr) 44px;width:100%;max-width:230px}body.playing #toasts{left:10px;top:232px}#deck{grid-template-columns:minmax(0,1fr) auto;gap:8px;left:10px;right:10px;bottom:10px}#gb{grid-column:1/-1;grid-row:1}#go{width:148px}#items{grid-template-columns:repeat(4,44px)}#items button{width:44px}#spin{bottom:246px;width:76px;height:76px}#map{width:84px;height:146px}#tc{top:62px;left:auto;right:108px;transform:none}#dist{padding:3px 12px}#dist b{font-size:22px}#dist span{display:none}#info{font-size:13px}.card img{width:36px;height:36px}.card b{font-size:16px}#tr .row button{padding:6px 9px}#tl{top:62px}#tr{left:10px;right:10px}#pop{top:62px}#flyD{font-size:34px}}
+@media(max-height:520px){#map{height:120px;width:70px}#spin{bottom:100px;width:64px;height:64px}}
+</style>
+<div id="hud" hidden>
+  <div id="fx" hidden aria-hidden="true"><i class="ln"></i><i class="rg"></i><i class="rg r2"></i><i class="fl"></i><b>바람샷!</b><dl id="fxd"></dl></div>
+  <div id="tl"><span id="info"></span><div id="cards"></div></div>
+  <div id="tc"><div id="dist"></div><div id="flyD"></div></div>
+  <div id="tr"><div class="row"><button id="topv" aria-pressed="false">멀리 보기 <kbd>M</kbd></button><button id="emo">감정표현 <kbd>E</kbd></button><button class="mute">소리 끄기</button><button id="quit">나가기 <kbd>Q</kbd></button></div><canvas id="map" width="236" height="412" aria-label="홀 지도. 누르면 그쪽을 겨눠요"></canvas><div id="wind"><svg id="warr" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#edf3df"/><path d="M18 4l9 13h-5.500v14h-7V17H9z" fill="#d8573d"/></svg><span id="wsp"></span></div><div id="wfx" hidden></div></div>
+  <button id="spin" class="off" aria-label="공 회전: W A S D 키로 조절"><i></i></button>
+  <div id="deck" class="off">
+    <div id="club"><button id="cu" aria-label="더 긴 클럽">◀</button><div><span id="cid"></span><span id="cn"></span><span id="cr"></span></div><button id="cd" aria-label="더 짧은 클럽">▶</button></div>
+    <div id="gb"><div id="bar"><div id="fill"></div><div id="zone2"></div><div id="zone"></div><div class="tk" style="left:55.36%"><span id="m50"></span></div><div class="tk" style="left:100%;border:0"><span id="m100"></span></div><svg id="mk" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 26V2" stroke="#1d4748" stroke-width="3"/><path d="M4 2l15 6-15 7z" fill="#ff4d55" stroke="#1d4748" stroke-width="1.5"/></svg><div id="mr"></div><div id="mk2" hidden></div><div id="ptr"></div></div></div>
+    <div id="ctl"><div id="itemsBox"><div id="items"></div></div><button id="ptb" hidden></button><button id="go" class="big">샷!</button></div>
+  </div>
+  <div id="talk"><span id="tip"></span><span id="leg" hidden><i style="background:#ff6a00"></i>홀보다 높음<i style="background:#0a5cff"></i>낮음</span></div>
+  <div id="pop" hidden></div><div id="ban" hidden role="status"></div><div id="say" hidden></div>
+</div>
+<div class="sheet" id="sheet" hidden></div>
+<div class="sheet" id="keys" hidden role="dialog" aria-label="단축키 바꾸기"><h2>단축키 바꾸기</h2><p id="kmsg" role="status"></p><div id="klist"></div><div class="row"><button id="kreset">처음 키로 되돌리기</button><button class="big" id="kok">다 했어요</button></div></div>
+<div class="sheet" id="ask" hidden role="dialog"><h2>잠깐 멈춤</h2><p>그만두면 지금 홀 전까지 저장돼요. 온라인 경기는 저장되지 않아요.</p><div class="seg" id="spd2"></div><div class="seg" id="bgmv2" aria-label="배경음악 크기"></div><button class="kopen">단축키 바꾸기</button><div class="row"><button id="no">계속하기</button><button class="big" id="yes">그만두기</button></div></div>
+<div id="splash" hidden></div>
+<div id="toasts" role="status"></div>
+<div id="boot">바람섬으로 가는 중…</div>
+<script src="js/three.min.js?v=1"></script>
+<script src="js/art.js?v=1"></script><script>document.getElementById("boot").style.backgroundImage="url("+ART.beach+")"</script><script src="js/course.js?v=1"></script><script src="js/shape.js?v=1"></script><script src="js/models.js?v=1"></script><script src="js/clubs.js?v=1"></script><script src="js/rig.js?v=1"></script><script src="js/body.js?v=1"></script><script src="js/flora.js?v=1"></script><script src="js/save.js?v=1"></script><script src="js/world.js?v=1"></script><script src="js/net.js?v=1"></script><script src="js/bgm.js?v=1"></script><script src="js/game.js?v=1"></script><script src="js/ui.js?v=1"></script>
+</body>
+</html>
