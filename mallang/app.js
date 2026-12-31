@@ -179,10 +179,12 @@
     on(hud, { pause, swap, ult: v => useUlt(+v), it: v => useItem(+v[0], +v[1]), emo: v => { NET.send({ k: 'emo', e: +v }); bubble(0, EMO[v]); } });
     MV.sleep(false); const seed = (m.seed + m.round * 7919) >>> 0, o = Object.assign({ kind: k, seed }, m.lvl || VS[k]); S.calm = ST.calm; drop(); m.ev = MC.plan(seed);
     m.sides.forEach((s, i) => { s.bn = 0; s.fv = 0; s.el = $(i ? '.who.r' : '.who.l', hud); s.v = new MV.View(S, { max: 1e9 }); s.lock = 0; s.key = 0; s.s = ''; s.p = 0; s.fx = {}; s.mute = 0; s.bot = null; if (m.mode === 'net' && i) { s.b = null; s.mk = [o.w, o.h, k]; return; } s.b = MC.make(Object.assign({}, o, { hero: s.hero, solo: m.solo, coop: m.co ? 1 : 0 })); if (i && !duo) { s.bot = new MC.Bot(s.b, m.lv, seed ^ 0x5bd1); s.mk = [o.w, o.h, k]; } });
-    m.views = live = m.sides.map(s => s.v); S.app = { down, move, up, tick: draw }; ptr.clear(); fit(); m.sides.forEach(s => s.mk || s.v.bind(s.b)); items(); prog(); intro(k);
+    m.views = live = m.sides.map(s => s.v); S.app = { down, move, up, tick: draw }; ptr.clear(); fit(); if (ro) { ro.disconnect(); $$('.slot', hud).forEach(e => ro.observe(e)); } m.sides.forEach(s => s.mk || s.v.bind(s.b)); items(); prog(); intro(k);
   }
   function fit() { if (!M || !M.views) return; const d = MV.fit(), R = $$('.slot', hud); M.sides.forEach((s, i) => { const r = R[i] && R[i].getBoundingClientRect(); if (!r) return; s.v.rect(r.left * d, r.top * d, r.width * d, r.height * d); s.v.relayout(); }); }
   let ft; const refit = () => { clearTimeout(ft); ft = setTimeout(() => { if (M && M.views && !hud.hidden) fit(); }, 120); }; addEventListener('resize', refit); addEventListener('orientationchange', refit);
+  // 단추 줄 높이가 바뀌어 판 자리가 달라지면 판 크기도 다시 맞춘다
+  const ro = window.ResizeObserver && new ResizeObserver(refit);
 
   function intro(k) {
     const m = M, first = !ST.seen[k] && m.mode !== 'net'; const count = () => { m.phase = 'count'; m.cd = 3; m.cAt = clk; ann(`<div class="cnt"><h2>${m.kinds.length > 1 ? `${m.round + 1}번째 판 · ` : ''}${KNAME[k]}</h2><p>${m.lvl && m.lvl.cap === 4 ? '이번에는 대기 자리가 4칸뿐이에요!' : m.co ? KD[k] + ' 풀 때마다 대왕에게 공격이 돼요!' : KD[k]}</p><b>3</b></div>`); SFX('count'); };

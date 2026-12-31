@@ -109,3 +109,23 @@ u{text-decoration:none;display:inline-block;background:#7a55c4;color:#fff;font-s
 @media (max-height:520px) and (min-aspect-ratio:1/1){.home nav{gap:7px!important}.home .big{display:grid;grid-template:none;justify-items:center;text-align:center;padding:5px 4px;font-size:15px}.home .big .ti,.home .big small{display:none}.home .row{margin-top:8px;gap:6px;flex-wrap:nowrap}.home .row button,.home .row .btn{font-size:12.5px;padding:6px 9px;white-space:nowrap}.home .logo{margin-top:0}.home .logo p{display:none}.cast{min-height:120px}.home .pu{position:absolute;top:8px}.home .ck{width:90px}}
 @media (max-width:375px){.home .big{font-size:17px;column-gap:5px;padding:6px}.home .big small{font-size:11.5px}.home .big .ti{width:36px;height:36px}}
 @media (max-aspect-ratio:1/1) and (max-height:700px){.home .ck{width:19%;top:calc(64px + var(--st));right:1%}}
+/* 세로 화면(휴대폰): 상대 판은 위쪽 구석에 작게, 아래 단추는 한 줄로 모아 내 판이 화면 폭을 꽉 채우게 한다 */
+@media (max-aspect-ratio:1/1){
+#hud{padding:calc(5px + var(--st)) 4px calc(5px + var(--sb));gap:5px}
+#hud.vs,#hud.co.vs{grid:auto auto auto auto auto minmax(0,1fr) auto/minmax(0,1fr) clamp(112px,28vw,250px);grid-template-areas:"l foe" "r foe" "mid foe" "boss boss" "emo emo" "me me" "its its"}
+#hud.vs .tb{display:contents}#hud.vs .who.l{grid-area:l}#hud.vs .who.r{grid-area:r;flex-direction:row;text-align:left;padding:3px}#hud.vs .who.r .bar i{margin-left:0}#hud.vs .who.r u{margin-left:0}#hud.vs .who.r em{left:34px;right:auto}#hud.vs .mid{grid-area:mid;flex-direction:row;justify-content:center}#hud.vs .boss{grid-area:boss}
+#hud.vs .slot.foe{grid-area:foe;margin:0}#hud.vs .slot.me{grid-area:me}#hud.vs .emo{grid-area:emo;grid-template-columns:repeat(6,1fr);justify-self:stretch}#hud.vs .emo button{padding:2px 0;font-size:18px}
+#hud.vs .its,#hud.solo .its{grid-template-columns:1fr 1fr 1fr;gap:5px}#hud .its .gz{height:19px;line-height:19px;font-size:13px}
+#hud.vs .evl,#hud.solo .evl{grid-column:1;height:19px;min-height:0;line-height:19px;font-size:12px;margin:0;overflow:hidden}#hud.vs .evl:not(.on),#hud.solo .evl:not(.on){display:none}#hud.vs .evl.on~.gz,#hud.solo .evl.on~.gz{grid-column:2/-1}
+#hud.vs .gz,#hud.solo .gz{grid-row:1}#hud.vs .ult,#hud.solo .ult{grid-column:1;grid-row:2}
+#hud:not(.duo) .its button{min-height:62px;padding:4px 6px}#hud:not(.duo) .its button:not(.ult):not(:disabled){display:grid;grid-template:auto 1fr/30px minmax(0,1fr);gap:1px 5px;align-items:center}#hud:not(.duo) .its button:not(.ult):not(:disabled)>span{display:contents}#hud:not(.duo) .its .ti{width:30px;height:30px}#hud:not(.duo) .its button span b{font-size:15px;line-height:1.15}#hud:not(.duo) .its button small{grid-column:1/-1;font-size:11.5px;line-height:1.2;text-align:center}
+#hud.duo .its .ult{flex:1;min-height:46px}#hud.duo .its .ult span b{font-size:13px}
+}
+@media (max-aspect-ratio:1/1) and (min-width:700px){#hud:not(.duo) .its button{min-height:96px}#hud:not(.duo) .its .ti{width:48px;height:48px}#hud:not(.duo) .its button:not(.ult):not(:disabled){grid-template-columns:48px minmax(0,1fr)}#hud:not(.duo) .its button span b{font-size:22px}#hud:not(.duo) .its button small{font-size:16px}#hud .its .gz,#hud.vs .evl,#hud.solo .evl{height:28px;line-height:28px;font-size:17px}}
+@media (max-aspect-ratio:1/1){
+#hud.vs.k-train,#hud.co.vs.k-train{grid:auto auto auto auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr) clamp(66px,19vw,170px);grid-template-areas:"l r foe" "mid mid foe" "boss boss boss" "emo emo emo" "me me me" "its its its"}
+#hud.duo .its{position:relative;gap:4px}#hud.duo .its .gz{order:-1}#hud.duo .evl{position:absolute;left:0;right:0;top:0;z-index:2;height:18px;line-height:18px;font-size:12px;margin:0;display:none}#hud.duo .evl.on{display:block}#hud.duo .its button{min-height:42px}#hud.duo .its .ult{flex:1 1 0;min-height:42px;padding:2px 4px}#hud.duo .its button:not(.ult){flex:1 1 0;min-width:0;padding:2px 5px}#hud.duo .its button span b{font-size:14px}#hud.duo .its .ti{width:28px;height:28px;flex:none}
+}
+@media (max-aspect-ratio:1/1) and (max-width:760px){#hud.co .boss img{width:32px;height:32px}#hud.co .boss{padding:0 8px 1px 4px}#hud.co #bc .ti{width:26px;height:26px}}
+@media (max-aspect-ratio:1/1){#hud:not(.duo) .its button{height:74px;overflow:hidden}}
+@media (max-aspect-ratio:1/1) and (min-width:700px){#hud:not(.duo) .its button{height:112px}}

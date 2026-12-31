@@ -46,7 +46,7 @@
   // 버튼에 올리거나 누르면 어울리는 친구들이 반응한다
   const PAL = { story: [2], ai: ['ck', 5], net: [1, 2], coop: [0, 1, 2, 3, 4, 5, 'ck2'], score: [4], two: [3, 4], rank: [0], shop: [3], ach: [5] };
   function react(k) { (PAL[k] || []).forEach((c, i) => setTimeout(() => { if (!root || !root.isConnected || busy) return; if (c === 'ck' || c === 'ck2') cloud(c === 'ck' ? 1 : 2); else cheer(qa('.ca')[c]); }, i * 45)); }
-  function cloud(p) { const k = q('.ck'), i = k.querySelector('img'); i.src = MD.look('cloudking', p, ''); k.firstChild.animate([{ transform: 'scale(1.12,.9)' }, { transform: 'translateY(-10%) scale(.96,1.08) rotate(5deg)' }, { transform: 'none' }], 480); clearTimeout(k.t); k.t = setTimeout(() => { i.src = MD.look('cloudking', 0, ''); }, 950); }
+  function cloud(p) { const k = q('.ck'); if (!k) return; const i = k.querySelector('img'); i.src = MD.look('cloudking', p, ''); k.firstChild.animate([{ transform: 'scale(1.12,.9)' }, { transform: 'translateY(-10%) scale(.96,1.08) rotate(5deg)' }, { transform: 'none' }], 480); clearTimeout(k.t); k.t = setTimeout(() => { i.src = MD.look('cloudking', 0, ''); }, 950); }
 
   async function start(el, who) {
     root = el; me = who; tm.forEach(clearTimeout); tm = []; an = []; busy = 0; clearInterval(idle); const mine = el; el.classList.remove('ready');
