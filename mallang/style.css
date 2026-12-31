@@ -152,8 +152,15 @@ u{text-decoration:none;display:inline-block;background:#7a55c4;color:#fff;font-s
 .a-mad img,.who[data-act=mad] img{animation:sob .08s linear infinite alternate;filter:saturate(1.5) hue-rotate(-12deg)}
 .a-near img,.a-fever img,.who[data-act=near] img,.who[data-act=fever] img{animation:yay .34s ease-out infinite alternate}@keyframes yay{0%{translate:0 0}100%{translate:0 -13%}}
 .a-poke img,.who[data-act=poke] img{animation:pk .22s ease-in-out 4 alternate}@keyframes pk{0%{rotate:0deg}100%{rotate:14deg;translate:6% 0}}
-@media (max-width:760px){.actor p,.saying{font-size:14px;padding:3px 8px;border-width:2px;border-radius:11px}.saying{left:44px}.who.r .saying{right:44px}.a-cry:before,.a-cry:after{font-size:15px}}
+@media (max-width:760px){.saying{font-size:14px;padding:3px 8px;border-width:2px;border-radius:11px}.saying{left:44px}.who.r .saying{right:44px}}
 @media (max-aspect-ratio:1/1){#hud.vs .who.r .saying{left:44px;right:auto}}
+/* 놀리기: 빛살 앞에서 크게, 말풍선도 크게 */
+.actor{z-index:12}.actor img{position:relative;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 6px 8px rgba(30,10,40,.5))}
+.actor p{font-size:clamp(17px,calc(var(--z,150px)*.115),34px);padding:.22em .6em;border-width:4px;border-radius:18px;bottom:93%;left:50%;translate:-50% 0;max-width:calc(var(--z,150px)*1.04);white-space:normal;word-break:keep-all;text-align:center;z-index:3;box-shadow:0 5px 12px rgba(30,10,40,.4)}
+.actor.cap p{bottom:-3%;border-width:3px;left:0;translate:none;max-width:none;white-space:nowrap;padding:.1em .5em;font-size:15px;transform-origin:0 100%}.actor.cap.r p{left:auto;right:0;transform-origin:100% 100%}.actor.slim p{font-size:14px;border-width:2px;padding:2px 4px;word-break:break-all;max-width:100%;border-radius:11px}.a-taunt p{background:#ffe14d;animation:wag .28s ease-in-out infinite alternate}@keyframes wag{0%{transform:rotate(-3deg) scale(1)}100%{transform:rotate(3deg) scale(1.07)}}.a-cry p{background:#d9efff}.a-mad p{background:#ffd0c4}
+.ray{position:absolute;inset:-7%;border-radius:50%;display:none;background:repeating-conic-gradient(rgba(255,214,64,.95) 0 15deg,rgba(255,120,160,.85) 15deg 30deg);-webkit-mask:radial-gradient(circle,#000 38%,transparent 70%);mask:radial-gradient(circle,#000 38%,transparent 70%);animation:ray 5s linear infinite}.a-taunt .ray{display:block}@keyframes ray{to{rotate:360deg}}
+.a-cry:before,.a-cry:after{font-size:calc(var(--z,120px)*.17)}
+@media (prefers-reduced-motion:reduce){.ray,.actor p{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.actor img,.who[data-act] img{animation:none!important}}
 /* 치장품: 안경과 등 장식 */
 .hat.face,.hat.back{background-size:300% 200%}.hat.face{background-image:url(img/faces.webp?v=1)}.hat.back{background-image:url(img/backs.webp?v=1)}

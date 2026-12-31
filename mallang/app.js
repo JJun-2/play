@@ -253,18 +253,24 @@
   function status(i, e) { const b = M.sides[i].b, f = b.fx, L = t => Math.ceil((t - clk) / 1000) + '초', t = f.quest > clk ? `미션 ${Math.min(MC.QUEST, b.qn)}/${MC.QUEST} · ${L(f.quest)}` : f.gold && f.goldT > clk ? `황금 친구를 찾아요 · ${L(f.goldT)}` : f.fever > clk ? `🔥 피버! ${L(f.fever)}` : M.rush > clk ? `게이지 두 배 · ${L(M.rush)}` : !b.choose && b.combo > 1 && clk - b.comboAt < b.gap ? M.sides[i].jn >= MC.JUNK[b.kind] ? `${b.combo}콤보!` : b.volley ? `${b.combo}콤보 · 공격 준비!` : `${b.combo}콤보 · 공격까지 ${5 - b.combo % 5}` : ''; if (e.textContent !== t) { e.textContent = t; e.classList.toggle('on', !!t); } }
   // ───────── 상호 작용: 약올리기, 울상, 막기, 응원, 콕 찌르기. 온라인이면 상대 화면에도 바로 보인다 ─────────
   const ACTS = {
-    taunt: { p: 3, ms: 1900, s: 'taunt', L: ['메롱 메롱~', '약 오르지롱~', '얼레리꼴레리~'] }, cry: { p: 2, ms: 1800, s: 'cry', L: ['으앙, 너무해!', '힝… 두고 봐!', '아야야야!', '흑흑, 내 퍼즐…'] },
+    taunt: { p: 3, ms: 2700, s: 'taunt', L: ['메롱 메롱~', '약 오르지롱~', '얼레리꼴레리~'] }, cry: { p: 2, ms: 2500, s: 'cry', L: ['으앙, 너무해!', '힝… 두고 봐!', '아야야야!', '흑흑, 내 퍼즐…'] },
     guard: { p: 3, ms: 1500, L: ['흥, 안 통하지롱!', '메롱~ 막았지!', '그럴 줄 알았어!'] }, near: { p: 1, ms: 1800, s: 'cheer', L: ['거의 다 했다!', '이제 조금만 더!', '내가 먼저 끝낸다!'] }, fever: { p: 1, ms: 1600, s: 'cheer', L: ['불타오른다!', '나 지금 엄청 빨라!', '아무도 못 말려!'] },
-    poke: { p: 0, ms: 1500, s: 'poke', L: ['앗, 간지러워!', '콕콕하지 마~', '히히, 왜 불러?', '집중하는 중이야!'] }, emo: { p: 1, ms: 1800, s: 'emo', L: ['메롱~', '엉엉…', '두고 봐!', '잘하는데?', '불타오른다!', '살살 해 줘~'], P: [3, 2, 2, 1, 1, 0], A: ['taunt', 'cry', 'mad', 'near', 'fever', 'poke'] }
+    poke: { p: 0, ms: 1500, s: 'poke', L: ['앗, 간지러워!', '콕콕하지 마~', '히히, 왜 불러?', '집중하는 중이야!'] }, emo: { p: 1, ms: 2500, s: 'emo', L: ['메롱~', '엉엉…', '두고 봐!', '잘하는데?', '불타오른다!', '살살 해 줘~'], P: [3, 2, 2, 1, 1, 0], A: ['taunt', 'cry', 'mad', 'near', 'fever', 'poke'] }
   }, MINE = { danpung: '따라와 봐, 메롱~', pong: '미끌미끌~ 약 오르지?', kong: '헤헤, 냠냠 맛있다!', bori: '따끔하지? 히히!', ikki: '개굴개굴~ 못 잡겠지?', mochi: '어머, 벌써 힘들어?', cloudking: '으하하! 꼴좋다!' };
   function react(i, k, j, far) {
     const m = M, s = m && m.sides[i], a = ACTS[k]; if (!s || !s.el || !a || hud.hidden || m.phase !== 'play') return; const now = performance.now(); if (!far && k !== 'emo' && now - (s.rt || 0) < (k === 'cry' ? 900 : k === 'taunt' ? 2200 : 1600)) return; s.rt = now;
     const own = k === 'taunt' && MINE[s.hero], size = a.L.length + (own ? 1 : 0); if (j == null) j = Math.random() * size | 0; j = Math.min(size - 1, Math.max(0, j | 0)); const text = j < a.L.length ? a.L[j] : own, pose = a.P ? a.P[j] : a.p, cls = a.A ? a.A[j] : k;
     if (m.mode === 'net' && i === 0 && !far) NET.send({ k: 'act', a: k, j }); if (a.s) SFX(a.s); face(i, pose, a.ms);
-    const foe = $('.slot.foe', hud), away = m.mode !== 'two' && foe && (i === 1 || cls === 'taunt' && !m.co); let e = s.ac; if (e) e.remove();
-    if (away) { // 상대 판 위로 뛰어나와 연기한다 (내 판은 가리지 않는다)
-      const r = foe.getBoundingClientRect(), z = Math.max(58, Math.min(r.width * .62, r.height * .5, 210)), x = r.left + r.width * (i ? .68 : .3); e = document.createElement('div'); e.className = `actor a-${cls}${i ? ' r' : ''}`; e.style.cssText = `width:${z}px;height:${z}px;left:${Math.max(2, Math.min(innerWidth - z - 2, x - z / 2))}px;top:${r.bottom - z - 2}px;--ms:${a.ms}ms`;
-      e.innerHTML = `<img src="${look(s, pose)}" alt=""><p></p>`; $('p', e).textContent = text; hud.append(e); const p = $('p', e), w = p.offsetWidth, L = parseFloat(e.style.left); p.style.left = Math.max(4 - L, Math.min(innerWidth - 4 - L - w, (z - w) / 2)) + 'px'; if (!i) p.style.bottom = z + 26 + 'px';
+    // 크게 나오되 플레이하는 판과 아이템 칸은 절대 가리지 않는다: PC는 오른쪽 상대 자리, 휴대폰은 판 위쪽 띠, 둘이서는 두 판 사이(세로면 판 옆)
+    const big = !m.solo && (i === 1 || m.mode === 'two' || ['taunt', 'cry', 'mad', 'poke'].includes(cls) || k === 'emo'); let e = s.ac; if (e) e.remove();
+    if (big) {
+      const d = MV.scene().dpr, box = q => { const v = m.sides[q].v; return { l: v.ox / d - 14, r: (v.ox + v.W * v.u) / d + 14, t: v.oy / d, b: (v.oy + v.H * v.u) / d }; }, W = innerWidth, H = innerHeight, tall = W < H, duo = m.mode === 'two', f = cls === 'taunt' ? 1 : .8, em = $('.emo', hud), er = em && em.getBoundingClientRect(), a0 = box(0), top = $('.slot.me', hud).getBoundingClientRect().top; let z, x, y, cap = '';
+      if (duo && !tall) { const g = box(1), w = g.l - a0.r, h = (Math.max(a0.b, g.b) - top) / 2; z = Math.min(w * .84, h * .76, 300) * f; x = (a0.r + g.l - z) / 2; y = top + h * (i + 1) - z; }
+      else if (duo) { const g = box(i), w = i ? W - g.r : g.l; z = w * .92 * (f + 1) / 2; cap = ' slim'; x = i ? g.r + (w - z) / 2 : (w - z) / 2; y = g.b - z; }
+      else if (tall) { const end = Math.min(top, er && er.top < top ? er.top : top) - 6; z = Math.min(end * .9, W * .46) * f; x = i ? W - z * 1.08 : z * .08; y = end - z * 1.03; cap = ' cap'; }
+      else { const L = a0.r, w = W - L; z = Math.min(w * .52, H * .44, 380) * f; x = i ? W - z * 1.07 : L + z * .09; y = (er ? er.top : H) - z * 1.04; }
+      z = Math.round(z); e = document.createElement('div'); e.className = `actor a-${cls}${i ? ' r' : ''}${cap}`; e.style.cssText = `width:${z}px;height:${z}px;left:${Math.round(x)}px;top:${Math.round(y)}px;--ms:${a.ms}ms;--z:${z}px`;
+      e.innerHTML = `<i class="ray"></i><img src="${look(s, pose)}" alt=""><p></p>`; $('p', e).textContent = text; hud.append(e);
     } else { e = document.createElement('p'); e.className = 'saying'; e.style.setProperty('--ms', a.ms + 'ms'); e.textContent = text; s.el.append(e); }
     s.el.dataset.act = ''; void s.el.offsetWidth; s.el.dataset.act = cls; s.ac = e; clearTimeout(s.at); s.at = setTimeout(() => { e.remove(); if (s.ac === e) { s.ac = null; s.el.dataset.act = ''; } }, a.ms);
   }
