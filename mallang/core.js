@@ -223,7 +223,7 @@
       const peak = () => { let li = 0, st = this.seat.length, w = this.wait.map(p => p.k), top = 0; const fill = () => { let go = 1; while (go) { go = 0; const j = w.indexOf(this.line[li]); if (j >= 0) { w.splice(j, 1); go = 1; if (++st === 3) { st = 0; li++; } } } }; for (const k of col) { if (k === this.line[li]) { if (++st === 3) { st = 0; li++; } } else w.push(k); fill(); top = Math.max(top, w.length); } return top; };
       const lim = Math.max(3, this.wait.length + 1); for (let t = 0; t < this.o.twist * 4 && col.length > 1; t++) { const a = r.int(col.length), b = Math.min(col.length - 1, a + 1 + r.int(6)); if (col[a] === col[b]) continue;[col[a], col[b]] = [col[b], col[a]]; if (peak() > Math.min(lim, 4)) [col[a], col[b]] = [col[b], col[a]]; } ord.forEach((p, q) => p.k = col[q]);
     }
-    board(p, ev, from) { this.seat.push(p); const e = { t: 'ride', id: p.id, k: p.k, from, s: this.seat.length - 1 }; ev.push(e); if (this.seat.length === 3) { ev.push({ t: 'leave', k: this.line[0], ids: this.seat.map(q => q.id) }); this.seat = []; this.line.shift(); this.no++; return 1; } return 0; }
+    board(p, ev, from) { this.seat.push(p); const e = { t: 'ride', id: p.id, k: p.k, from, s: this.seat.length - 1 }; ev.push(e); if (this.seat.length === 3) { const go = { t: 'leave', k: this.line[0], ids: this.seat.map(q => q.id) }; ev.push(go); this.seat = []; this.line.shift(); go.line = this.line.slice(0, 3); this.no++; return 1; } return 0; }
     flow(ev) { let n = 0, go = 1; while (go && this.line.length) { go = 0; const j = this.wait.findIndex(p => p.k === this.line[0]); if (j >= 0) { const p = this.wait.splice(j, 1)[0]; n += 1 + 3 * this.board(p, ev, 'wait'); go = 1; } } return n; }
     act(c, now) {
       const i = c.a, p = this.g[i]; if (!p) return [{ t: 'bad', a: i }]; if (this.iced(i, now)) return [{ t: 'bad', a: i, ice: 1 }]; const path = this.route(i); if (!path) return [{ t: 'bad', a: i, far: 1 }];
@@ -240,7 +240,8 @@
     mix(r) { this.paint(r); return [this.look_()]; }
     // 새 승객 셋이 위에서 떨어지고, 그 색 열차가 맨 뒤에 한 대 더 온다
     junk(r, n) {
-      const add = []; for (let q = 0; q < Math.min(2, n); q++) { const e = r.mix(this.slots().filter(i => !this.g[i])).slice(0, 3); if (e.length < 3) break; const k = r.int(this.o.colors); this.line.push(k); e.forEach(i => { this.g[i] = { id: ++this.id, k, o: i }; add.push(this.g[i]); }); }
+      const add = []; for (let q = 0; q < Math.min(2, n); q++) { const free = this.slots().filter(i => !this.g[i]); if (free.length - this.wait.length < 3) break; const e = r.mix(free).slice(0, 3); // 대기 중인 친구가 돌아올 자리는 남긴다
+        const k = r.int(this.o.colors); this.line.push(k); e.forEach(i => { this.g[i] = { id: ++this.id, k, o: i }; add.push(this.g[i]); }); }
       if (!add.length) return []; const old = this.g.slice(); this.fall(this.g); const mv = []; this.g.forEach((p, i) => { if (p && old[i] !== p && !add.includes(p)) mv.push({ id: p.id, i }); }); add.forEach(p => p.o = this.g.indexOf(p)); const ev = [{ t: 'add', at: add.map(p => ({ i: p.o, id: p.id, k: p.k })) }]; if (mv.length) ev.push({ t: 'fall', at: mv }); if (!this.solve()) { this.paint(this.r); ev.push(this.look_()); } return ev;
     }
     prank(r, now) { this.fx.lock = now + 12000 * (this.hero === 'ikki' ? .7 : 1); return [{ t: 'lock' }].concat(this.wait.length >= this.cap(now) ? this.jam(now) : []); }
