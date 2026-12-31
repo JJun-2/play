@@ -7,6 +7,7 @@
   const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 
   // 조각 그림을 실행할 때 한 장으로 합친다
+  const SEATX = [193, 323, 453], SEAT = s => (SEATX[s] - 260) / 520 * 3.7, SEATY = -.12, RIDER = .74; // 열차 그림 속 자리 (칸 크기 단위)
   let th = '';
   function atlas(sc) { // 꾸미기를 바꾸면 같은 자리에 다시 그린다
     const old = sc.textures.exists(F) && sc.textures.get(F), cv = old ? old.getSourceImage() : document.createElement('canvas'); if (!old) cv.width = cv.height = 2048; const g = cv.getContext('2d'), img = sc.textures.get('tiles').getSourceImage(), tex = old || sc.textures.addCanvas(F, cv), TH = MD.TILE[th] || MD.TILE['']; let n = 0; g.clearRect(0, 0, 2048, 2048);
@@ -14,7 +15,7 @@
     const src = (i, x, y, s) => g.drawImage(img, (i % 8) * 256, (i / 8 | 0) * 256, 256, 256, x, y, s, s);
     for (let i = 0; i < 6; i++) cell('f' + i, () => src(i, 4, 4, S - 8));
     for (let i = 0; i < 16; i++) cell('p' + i, () => { // 사천성 타일
-      g.fillStyle = TH[2]; rr(g, 8, 14, S - 16, S - 18, 26); g.fill(); g.fillStyle = TH[3]; rr(g, 8, 120, S - 16, 34, 22); g.fill(); const q = g.createLinearGradient(0, 0, 0, S); q.addColorStop(0, TH[0]); q.addColorStop(1, TH[1]); g.fillStyle = q; rr(g, 8, 4, S - 16, S - 18, 26); g.fill(); g.strokeStyle = th === 'night' ? '#9a92e0' : '#fff'; g.lineWidth = 4; rr(g, 12, 8, S - 24, S - 26, 22); g.stroke(); src(8 + i, 21, 14, 118); });
+      g.fillStyle = TH[2]; rr(g, 8, 14, S - 16, S - 18, 26); g.fill(); g.fillStyle = TH[3]; rr(g, 8, 120, S - 16, 34, 22); g.fill(); MD.face(g, th); g.strokeStyle = th === 'night' ? '#9a92e0' : '#fff'; g.lineWidth = 4; rr(g, 12, 8, S - 24, S - 26, 22); g.stroke(); src(8 + i, 21, 14, 118); });
     ['ice', 'cloud', 'mix', 'prank', 'look', 'shield', 'clean', 'hammer'].forEach((k, i) => cell('i_' + k, () => src(24 + i, 4, 4, S - 8)));
     cell('cell', () => { g.fillStyle = `rgba(${TH[4]},${th ? .42 : .3})`; rr(g, 4, 4, S - 8, S - 8, 30); g.fill(); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 4; g.stroke(); });
     cell('spot', () => { g.fillStyle = 'rgba(40,28,60,.38)'; rr(g, 6, 6, S - 12, S - 12, 40); g.fill(); g.strokeStyle = 'rgba(255,240,200,.65)'; g.lineWidth = 6; g.setLineDash([18, 12]); g.stroke(); });
@@ -33,12 +34,29 @@
     cell('petal', () => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(80, 12); g.bezierCurveTo(152, 46, 130, 128, 92, 150); g.lineTo(80, 136); g.lineTo(68, 150); g.bezierCurveTo(30, 128, 8, 46, 80, 12); g.fill(); });
     cell('snow', () => { g.strokeStyle = '#fff'; g.lineWidth = 13; g.lineCap = 'round'; for (let i = 0; i < 6; i++) { g.save(); g.translate(80, 80); g.rotate(i * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -66); g.moveTo(-20, -56); g.lineTo(0, -38); g.lineTo(20, -56); g.stroke(); g.restore(); } });
     cell('note', () => { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(56, 124, 32, 24, -.35, 0, 7); g.fill(); g.fillRect(76, 18, 13, 108); g.beginPath(); g.moveTo(76, 14); g.quadraticCurveTo(100, 44, 132, 48); g.quadraticCurveTo(140, 82, 122, 98); g.quadraticCurveTo(118, 66, 86, 62); g.fill(); });
+    cell('bubble', () => { const q = g.createRadialGradient(80, 80, 30, 80, 80, 70); q.addColorStop(0, 'rgba(255,255,255,.12)'); q.addColorStop(1, 'rgba(255,255,255,.55)'); g.fillStyle = q; g.beginPath(); g.arc(80, 80, 66, 0, 7); g.fill(); g.lineWidth = 9; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(54, 50, 17, 10, -.7, 0, 7); g.fill(); });
+    cell('leaf', () => { g.fillStyle = g.strokeStyle = '#fff'; g.beginPath(); [[80, 6], [94, 40], [116, 28], [112, 62], [152, 58], [128, 84], [140, 104], [100, 106], [88, 122], [72, 122], [60, 106], [20, 104], [32, 84], [8, 58], [48, 62], [44, 28], [66, 40]].forEach(([x, y], k) => g[k ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 6; g.stroke(); g.fill(); g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(80, 118); g.lineTo(84, 152); g.stroke(); });
+    cell('paw', () => { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(80, 108, 42, 34, 0, 0, 7); g.fill(); [[28, 70, -.4], [60, 38, -.12], [100, 38, .12], [132, 70, .4]].forEach(([x, y, t]) => { g.beginPath(); g.ellipse(x, y, 17, 24, t, 0, 7); g.fill(); }); });
+    cell('candy', () => { g.fillStyle = '#fff'; [-1, 1].forEach(s => { g.beginPath(); g.moveTo(80 + s * 34, 80); g.lineTo(80 + s * 74, 46); g.lineTo(80 + s * 64, 80); g.lineTo(80 + s * 74, 114); g.closePath(); g.fill(); }); g.beginPath(); g.arc(80, 80, 42, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.arc(80, 80, 22, .4, 4.6); g.stroke(); });
+    cell('clover', () => { g.fillStyle = g.strokeStyle = '#fff'; for (let k = 0; k < 4; k++) { g.save(); g.translate(80, 72); g.rotate(k * Math.PI / 2 + Math.PI / 4); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-52, -22, -34, -72, 0, -50); g.bezierCurveTo(34, -72, 52, -22, 0, 0); g.fill(); g.restore(); } g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(80, 76); g.quadraticCurveTo(82, 122, 104, 148); g.stroke(); });
+    cell('bolt', () => { g.fillStyle = g.strokeStyle = '#fff'; g.lineJoin = 'round'; g.lineWidth = 8; g.beginPath(); [[94, 10], [34, 90], [74, 90], [60, 150], [126, 64], [84, 64]].forEach(([x, y], k) => g[k ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.stroke(); g.fill(); });
+    cell('gem', () => { g.lineJoin = 'round'; const f = (c, L) => { g.fillStyle = c; g.beginPath(); L.forEach(([x, y], k) => g[k ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.fill(); }; f('#fff', [[40, 24], [120, 24], [152, 64], [80, 146], [8, 64]]); f('rgba(0,0,0,.14)', [[8, 64], [52, 64], [80, 146]]); f('rgba(0,0,0,.26)', [[108, 64], [152, 64], [80, 146]]); f('rgba(0,0,0,.1)', [[120, 24], [152, 64], [108, 64]]); });
+    cell('confetti', () => { g.fillStyle = '#fff'; g.translate(80, 80); g.rotate(.3); rr(g, -26, -56, 52, 112, 12); g.fill(); });
     cell('dot', () => { const q = g.createRadialGradient(80, 80, 0, 80, 80, 78); q.addColorStop(0, '#fff'); q.addColorStop(.35, 'rgba(255,255,255,.7)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, S, S); });
     cell('sha', () => { g.fillStyle = 'rgba(30,15,40,.28)'; g.beginPath(); g.ellipse(80, 138, 52, 14, 0, 0, 7); g.fill(); });
-    CSSC.forEach((c, i) => { const w = 520, h = 190, x = (i % 3) * 540 + 6, y = 1040 + (i / 3 | 0) * 210; g.save(); g.translate(x, y); // 열차
-      g.fillStyle = '#4a2f3a'; [90, 260, 430].forEach(a => { g.beginPath(); g.arc(a, 160, 27, 0, 7); g.fill(); }); g.fillStyle = '#e9d9b8';[90, 260, 430].forEach(a => { g.beginPath(); g.arc(a, 160, 12, 0, 7); g.fill(); });
-      g.fillStyle = c; rr(g, 5, 22, w - 10, 134, 44); g.fill(); g.fillStyle = 'rgba(255,255,255,.28)'; rr(g, 22, 30, w - 44, 20, 10); g.fill(); g.fillStyle = 'rgba(40,20,40,.2)'; rr(g, 5, 126, w - 10, 30, 22); g.fill(); g.lineWidth = 9; g.strokeStyle = '#4a2f3a'; rr(g, 5, 22, w - 10, 134, 44); g.stroke();
-      [92, 260, 428].forEach(a => { g.fillStyle = 'rgba(35,20,50,.55)'; g.beginPath(); g.arc(a, 86, 56, 0, 7); g.fill(); g.lineWidth = 7; g.strokeStyle = '#fff4d6'; g.stroke(); }); g.restore(); old || tex.add('t' + i, 0, x, y, w, h); });
+    // 열차: 왼쪽을 보는 증기 기관차(운전사는 그 색 친구)와 객차 세 칸. 자리는 SEATX, 바퀴 바닥은 y=180
+    CSSC.forEach((c, i) => {
+      const w = 520, h = 190, x = (i % 3) * 540 + 6, y = 1040 + (i / 3 | 0) * 210, ink = '#4a2f3a', gold = '#ffd36b'; g.save(); g.translate(x, y); g.lineJoin = g.lineCap = 'round';
+      const box = (a, b, p, q, z, f, l) => { rr(g, a, b, p, q, z); g.fillStyle = f; g.fill(); if (l) { g.lineWidth = l; g.strokeStyle = ink; g.stroke(); } };
+      const wheel = (a, z, spokes) => { const b = 180 - z; g.beginPath(); g.arc(a, b, z, 0, 7); g.fillStyle = ink; g.fill(); g.beginPath(); g.arc(a, b, z - 5, 0, 7); g.fillStyle = '#f3e3c0'; g.fill(); g.strokeStyle = ink; g.lineWidth = 3.5; if (spokes) for (let k = 0; k < 4; k++) { const t = k * Math.PI / 4; g.beginPath(); g.moveTo(a - Math.cos(t) * (z - 5), b - Math.sin(t) * (z - 5)); g.lineTo(a + Math.cos(t) * (z - 5), b + Math.sin(t) * (z - 5)); g.stroke(); } g.beginPath(); g.arc(a, b, z * .3, 0, 7); g.fillStyle = c; g.fill(); g.stroke(); };
+      box(118, 144, 392, 11, 5, ink); // 객차를 잇는 고리
+      SEATX.forEach(a => { box(a - 57, 28, 114, 116, 16, c, 7); g.fillStyle = 'rgba(40,15,40,.2)'; g.fillRect(a - 53, 122, 106, 18); g.fillStyle = gold; g.fillRect(a - 53, 118, 106, 6); box(a - 62, 14, 124, 21, 10, '#fff0cf', 6); wheel(a - 31, 18); wheel(a + 31, 18); g.beginPath(); g.arc(a, 78, 45, 0, 7); g.fillStyle = 'rgba(38,22,54,.72)'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#fff4d6'; g.stroke(); });
+      g.beginPath(); g.moveTo(3, 172); g.lineTo(26, 136); g.lineTo(46, 136); g.lineTo(46, 172); g.closePath(); g.fillStyle = gold; g.fill(); g.lineWidth = 6; g.strokeStyle = ink; g.stroke(); [18, 32].forEach(a => { g.beginPath(); g.moveTo(a, 168); g.lineTo(a + 9, 142); g.stroke(); }); // 앞 배장기
+      g.beginPath(); g.moveTo(24, 14); g.lineTo(62, 14); g.lineTo(54, 60); g.lineTo(32, 60); g.closePath(); g.fillStyle = '#6b4a58'; g.fill(); g.lineWidth = 6; g.stroke(); box(20, 6, 46, 14, 6, gold, 6); // 굴뚝
+      box(12, 54, 78, 80, 26, c, 7); g.fillStyle = 'rgba(255,255,255,.4)'; rr(g, 24, 63, 50, 11, 6); g.fill(); g.fillStyle = 'rgba(40,15,40,.2)'; g.fillRect(18, 112, 64, 17); g.fillStyle = gold; g.fillRect(37, 58, 7, 72); // 보일러
+      g.beginPath(); g.arc(15, 88, 13, 0, 7); g.fillStyle = '#fff6b0'; g.fill(); g.lineWidth = 6; g.strokeStyle = ink; g.stroke(); // 등불
+      box(66, 28, 62, 110, 10, c, 7); g.fillStyle = 'rgba(40,15,40,.2)'; g.fillRect(70, 112, 54, 22); box(58, 14, 76, 20, 9, '#fff0cf', 6); box(73, 42, 48, 56, 12, '#fff8e2', 5); src(i, 71, 45, 52); // 운전실과 운전사
+      box(24, 130, 104, 14, 6, ink); wheel(64, 24, 1); wheel(106, 24, 1); g.restore(); old || tex.add('t' + i, 0, x, y, w, h); });
     tex.refresh();
   }
   function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); }
@@ -54,7 +72,7 @@
 
     // ── 직접 하는 판 ──
     bind(b) {
-      this.clear(); this.mk = null; this.b = b; this.rect(...this.R); const plate = this.sc.add.graphics(); this.L.bg.add(plate); this.plate(plate);
+      this.clear(); this.mk = null; this.b = b; this.rect(...this.R); const plate = this.sc.add.graphics(); this.L.bg.add(plate); this.plate(plate); if (b.kind === 'train') this.rails(plate);
       b.g.forEach((_, i) => { if (b.hole[i]) return; const c = this.img('cell', 'bg'), [x, y] = this.xy(i); c.setPosition(x, y).setScale(this.k * .98); if (b.kind === 'pair') c.setAlpha(.35); });
       if (b.kind === 'pang') { this.dv = b.dust.slice(); this.dI = b.g.map((_, i) => { if (b.hole[i]) return null; const d = this.img('d1', 'dust'), [x, y] = this.xy(i); return d.setPosition(x, y).setScale(this.k * .98); }); this.dusts(); }
       if (b.kind === 'train') { this.slot = []; for (let i = 0; i < b.o.cap; i++) { const s = this.img('spot', 'bg'); const [x, y] = this.wxy(i); s.setPosition(x, y).setScale(this.k * .95); const l = this.img('lock', 'top').setPosition(x, y).setScale(this.k * .95).setVisible(false); this.locks.push(l); } this.trains(1); }
@@ -62,6 +80,9 @@
     }
     plate(g) { const u = this.u, p = u * .16, y0 = this.oy - (this.b && this.b.kind === 'train' ? 2.68 * u : 0); g.fillStyle(0x2a1b3d, .5).fillRoundedRect(this.ox - p, y0 - p, this.W * u + p * 2, this.oy + this.H * u - y0 + p * 2, u * .3); g.lineStyle(Math.max(2, u * .05), 0xffe9b8, .75).strokeRoundedRect(this.ox - p, y0 - p, this.W * u + p * 2, this.oy + this.H * u - y0 + p * 2, u * .3); }
     piece(p, i) { const s = this.sc.add.container(0, 0), kd = this.b.kind; if (kd === 'train') s.add(this.sc.add.image(0, 0, F, 'sha')); const a = this.sc.add.image(0, 0, F, p.s === 'c' ? 'sc' : (kd === 'pair' ? 'p' : 'f') + p.k); s.add(a); s.face = a; if (p.s && p.s !== 'c') { const o = this.sc.add.image(0, 0, F, 's' + p.s); s.add(o); s.ov = o; } const [x, y] = this.xy(i); s.setPosition(x, y).setScale(this.k * (kd === 'pair' ? 1.0 : .92)); s.base = s.scale; s.pid = p.id; s.kd = p.k; this.L.pc.add(s); this.m.set(p.id, s); return s; }
+    rails(g) { // 열차가 다니는 선로
+      const u = this.u, y = this.oy - u * 1.31, x = this.ox - u * .1, w = this.W * u + u * .2; g.fillStyle(0x7a5236, 1); for (let a = x + u * .08; a < x + w - u * .1; a += u * .34) g.fillRoundedRect(a, y, u * .15, u * .16, u * .03); g.fillStyle(0xe9dcc4, 1).fillRect(x, y, w, Math.max(2, u * .055));
+    }
     dusts() { this.dI.forEach((d, i) => d && d.setVisible(this.dv[i] > 0).setFrame(this.dv[i] > 1 ? 'd2' : 'd1')); }
     relayout() { if (!this.b) { if (this.mini) { const s = this.mini.last; this.clear(); this.small(this.mk, s, 1); } return; } const b = this.b, f = this.sel; this.bind(b); this.sel = f; this.L.pc.list.forEach(s => { this.sc.tweens.killTweensOf(s); s.setScale(s.base); }); this.sync(); }
 
@@ -110,11 +131,12 @@
       else if (e.t === 'jam' || e.t === 'back') { if (e.t === 'jam') { snd('jam'); this.sc.shake(.006); this.sc.say(this.ox + this.W * this.u / 2, this.oy - this.u * .6, '꽉 막혔어요! 잠깐 정리 중', this.u * .8); this.lockT = 1; } e.back.forEach(a => { const s = this.m.get(a.id); if (s) { s.way = []; s.fly = 1; s.way.push({ i: a.i }); } }); this.shade(); }
     }
     go(s, w, now) { if (!s) return; const l = s.way && s.way[s.way.length - 1]; if (l && l.w != null) l.w = w.w ?? l.w; else if (!s.way || !s.way.length) s.way = [w]; else if (w.w != null && l.i != null) s.way.push(w); if (now && s.way.length === 1) { const [x, y] = this.tgt(w); s.setPosition(x, y); s.way = w.t ? [w] : []; } }
-    tgt(w) { return w.i != null ? this.xy(w.i) : w.w != null ? this.wxy(w.w) : [w.t.x + (w.s - 1) * this.u * 1.185 * this.ratio(w.t), w.t.y - this.u * .08 * this.ratio(w.t)]; }
+    tgt(w) { return w.i != null ? this.xy(w.i) : w.w != null ? this.wxy(w.w) : [w.t.x + SEAT(w.s) * this.u * this.ratio(w.t), w.t.y + SEATY * this.u * this.ratio(w.t)]; }
+    smoke(t) { const u = this.u, q = this.ratio(t), s = this.img('dot', 'fx'); s.setPosition(t.x - u * 1.54 * q, t.y - u * .62 * q).setScale(this.k * .22).setAlpha(.85); this.sc.tweens.add({ targets: s, x: s.x + u * (.25 + Math.random() * .3), y: s.y - u * .5, scale: this.k * .6, alpha: 0, duration: 800, ease: 'Sine.easeOut', onComplete: () => s.destroy() }); }
     ratio(t) { return t.scale / (this.u * 3.7 / 520); } // 아직 뒤에 있는 작은 열차면 승객도 작게 앉는다
     wxy(i) { const n = this.b.o.cap; return [this.ox + this.W * this.u / 2 + (i - (n - 1) / 2) * this.u * 1.04, this.oy - this.u * .58]; }
     // 열차 자리: 0은 맨 앞(크게), 1부터는 뒤에 줄 선 작은 열차
-    berth(i) { const u = this.u, y = this.oy - u * 1.92; return i ? [this.ox + u * (4.62 + (i - 1) * 1.57), y + u * .28, u * 3.7 / 520 * .405] : [this.ox + u * 1.93, y, u * 3.7 / 520]; }
+    berth(i) { const u = this.u, y = this.oy - u * 1.92; return i ? [this.ox + u * (4.62 + (i - 1) * 1.57), y + u * .36, u * 3.7 / 520 * .405] : [this.ox + u * 1.93, y, u * 3.7 / 520]; }
     // line: 그 순간의 열차 순서. 두 대가 연달아 떠날 때 마지막 순서로 칠하면 승객과 열차 색이 달라진다
     trains(now, line) {
       const u = this.u; line = line || this.b.line; while (this.tr.length < Math.min(3, line.length)) { const t = this.img('t' + line[this.tr.length], 'bg'); t.rid = []; t.setPosition(this.ox + this.W * u + u * 3, this.oy - u * 1.92).setScale(this.berth(1)[2]); this.tr.push(t); }
@@ -130,10 +152,11 @@
     tick(now, dt) {
       const b = this.b; if (!b) return; const u = this.u;
       if (b.kind === 'train') {
-        const v = u * dt * .017; const walk = s => { if (!s.way || !s.way.length) return 1; let left = v * (s.fly ? 1.6 : 1) * (s.way.length > 4 ? 1.6 : 1); while (s.way.length && left > 0) { const w = s.way[0], [x, y] = this.tgt(w), dx = x - s.x, dy = y - s.y, d = Math.hypot(dx, dy); if (d <= left) { s.setPosition(x, y); left -= d; if (w.t && s.way.length === 1) { s.face.y = 0; s.setScale(s.base * .84 * this.ratio(w.t)); return 1; } s.way.shift(); } else { s.x += dx / d * left; s.y += dy / d * left; left = 0; } } s.face.y = -Math.abs(Math.sin(now * .018)) * 16; if (!s.way.length) s.face.y = 0; return !s.way.length; };
+        const v = u * dt * .017; const walk = s => { if (!s.way || !s.way.length) return 1; let left = v * (s.fly ? 1.6 : 1) * (s.way.length > 4 ? 1.6 : 1); while (s.way.length && left > 0) { const w = s.way[0], [x, y] = this.tgt(w), dx = x - s.x, dy = y - s.y, d = Math.hypot(dx, dy); if (d <= left) { s.setPosition(x, y); left -= d; if (w.t && s.way.length === 1) { s.face.y = 0; s.setScale(s.base * RIDER * this.ratio(w.t)); return 1; } s.way.shift(); } else { s.x += dx / d * left; s.y += dy / d * left; left = 0; } } s.face.y = -Math.abs(Math.sin(now * .018)) * 16; if (!s.way.length) s.face.y = 0; return !s.way.length; };
         for (const s of this.m.values()) walk(s);
         const f = Math.min(1, dt * .012), front = this.berth(0)[0], Q = (this.outs || []).filter(t => !(t.go > 320)).concat(this.tr); // 떠나는 열차부터 한 줄로 세워 겹치지 않게 당긴다
         Q.forEach((t, i) => { t.setVisible(i < 3); if (t.go) return; const [x, y, k] = this.berth(i); t.x += (x - t.x) * f; t.y += (y - t.y) * f; t.setScale(t.scale + (k - t.scale) * f); });
+        const lead = Q[0] && !Q[0].go ? Q[0] : (this.outs || []).find(t => t.go), run = lead && lead.go; if (lead && !this.sc.calm && now > (this.sm || 0)) { this.sm = now + (run ? 70 : 620); this.smoke(lead); }
         (this.outs || []).forEach(t => { const all = t.rid.map(walk).every(Boolean); if (all && !t.go && Q[0] === t && Math.abs(t.x - front) < u * .2) { t.go = 1; snd('horn'); this.sc.burst(t.x, t.y, 0xffe08a, 14, u); } if (t.go) { t.go += dt; const q = Math.min(.09, t.go * .00012) * dt * u * .5; t.x -= q; t.rid.forEach(s => s.x -= q); if (t.x < this.ox - u * 3 || t.go > 520) { t.rid.forEach(s => s.destroy()); t.destroy(); t.dead = 1; } else if (t.go > 260) { const a = 1 - (t.go - 260) / 260; t.setAlpha(a); t.rid.forEach(s => s.setAlpha(a)); } } }); this.outs = (this.outs || []).filter(t => !t.dead);
         this.locks.forEach((l, i) => l.setVisible(b.fx.lock > now && i >= b.o.cap - 2));
       }
@@ -147,10 +170,10 @@
 
     // ── 상대 작은 판: 요약 글자열만으로 그린다 ──
     small(mk, str, force) {
-      if (!this.mini || force || this.mk.join() !== mk.join()) { this.clear(); this.b = null; this.mk = mk; this.rect(...this.R); const g = this.sc.add.graphics(); this.L.bg.add(g); const u = this.u, y0 = this.oy - (mk[2] === 'train' ? 2.68 * u : 0), p = u * .2; g.fillStyle(0x2a1b3d, .55).fillRoundedRect(this.ox - p, y0 - p, this.W * u + p * 2, this.oy + this.H * u - y0 + p * 2, u * .4); g.lineStyle(Math.max(1.5, u * .07), 0xffd0c0, .7).strokeRoundedRect(this.ox - p, y0 - p, this.W * u + p * 2, this.oy + this.H * u - y0 + p * 2, u * .4); this.mini = { a: [], d: [], x: [], last: '' }; for (let i = 0; i < this.W * this.H; i++) { const [x, y] = this.xy(i); this.mini.d.push(this.img('d1', 'dust').setPosition(x, y).setScale(this.k * .98).setVisible(false)); this.mini.a.push(this.img('f0', 'pc').setPosition(x, y).setScale(this.k * .95).setVisible(false)); } }
+      if (!this.mini || force || this.mk.join() !== mk.join()) { this.clear(); this.b = null; this.mk = mk; this.rect(...this.R); const g = this.sc.add.graphics(); this.L.bg.add(g); const u = this.u, y0 = this.oy - (mk[2] === 'train' ? 2.68 * u : 0), p = u * .2; g.fillStyle(0x2a1b3d, .55).fillRoundedRect(this.ox - p, y0 - p, this.W * u + p * 2, this.oy + this.H * u - y0 + p * 2, u * .4); g.lineStyle(Math.max(1.5, u * .07), 0xffd0c0, .7).strokeRoundedRect(this.ox - p, y0 - p, this.W * u + p * 2, this.oy + this.H * u - y0 + p * 2, u * .4); if (mk[2] === 'train') this.rails(g); this.mini = { a: [], d: [], x: [], last: '' }; for (let i = 0; i < this.W * this.H; i++) { const [x, y] = this.xy(i); this.mini.d.push(this.img('d1', 'dust').setPosition(x, y).setScale(this.k * .98).setVisible(false)); this.mini.a.push(this.img('f0', 'pc').setPosition(x, y).setScale(this.k * .95).setVisible(false)); } }
       if (!str || str === this.mini.last) return; const P = str.split('|'), O = (this.mini.last || '').split('|'), kd = mk[2]; this.mini.last = str;
       for (let i = 0; i < this.W * this.H; i++) { const c = P[0][i], o = (O[0] || '')[i], a = this.mini.a[i], n = c.charCodeAt(0) - 48; if (c !== o) { const on = c !== '.' && c !== '#'; if (!on && a.visible) this.sc.burst(a.x, a.y, 0xffe08a, 2, this.u); a.setVisible(on); if (on) { a.setFrame(c === 'c' ? 'sc' : (kd === 'pair' ? 'p' + n : 'f' + n % 10)); a.setScale(this.k * 1.2); this.sc.tweens.killTweensOf(a); this.sc.tweens.add({ targets: a, scale: this.k * .95, duration: 160 }); } } if (kd === 'pang') { const d = +P[1][i]; this.mini.d[i].setVisible(d > 0).setFrame(d > 1 ? 'd2' : 'd1'); } }
-      if (kd === 'train') { this.mini.x.forEach(q => q.destroy()); this.mini.x = []; const u = this.u, y = this.oy - u * 1.9, add = (f, x, yy, s) => this.mini.x.push(this.img(f, 'pc').setPosition(x, yy).setScale(s)); if (P[2][0]) { add('t' + P[2][0], this.ox + u * 1.93, y, u * 3.7 / 520); for (let s = 0; s < +P[3]; s++) add('f' + P[2][0], this.ox + u * 1.93 + (s - 1) * u * 1.185, y - u * .08, this.k * .77); }[1, 2].forEach(j => P[2][j] && add('t' + P[2][j], this.ox + u * (4.62 + (j - 1) * 1.57), y + u * .28, u * 1.5 / 520));[...P[1]].forEach((c, j) => add('f' + c, this.ox + this.W * u / 2 + (j - 2) * u * 1.04, this.oy - u * .58, this.k * .9)); }
+      if (kd === 'train') { this.mini.x.forEach(q => q.destroy()); this.mini.x = []; const u = this.u, y = this.oy - u * 1.9, add = (f, x, yy, s) => this.mini.x.push(this.img(f, 'pc').setPosition(x, yy).setScale(s)); if (P[2][0]) { add('t' + P[2][0], this.ox + u * 1.93, y, u * 3.7 / 520); for (let s = 0; s < +P[3]; s++) add('f' + P[2][0], this.ox + u * 1.93 + SEAT(s) * u, y + SEATY * u, this.k * .69); }[1, 2].forEach(j => P[2][j] && add('t' + P[2][j], this.ox + u * (4.62 + (j - 1) * 1.57), y + u * .36, u * 1.5 / 520));[...P[1]].forEach((c, j) => add('f' + c, this.ox + this.W * u / 2 + (j - 2) * u * 1.04, this.oy - u * .58, this.k * .9)); }
     }
     smallFx(f, now) { if (!this.mini) return; const m = this.mini; m.fx = m.fx || []; const need = (f.ice || []).map(i => ['ice', i]).concat((f.cloud || []).map(i => ['puff', i])); while (m.fx.length < need.length) m.fx.push(this.img('ice', 'top')); m.fx.forEach((s, j) => { const on = j < need.length; s.setVisible(on); if (on) { const [x, y] = this.xy(need[j][1]); s.setFrame(need[j][0]).setPosition(x, y).setScale(this.k * (need[j][0] === 'puff' ? 1.7 : .97)); } }); }
     center() { const [x, y, w, h] = this.R; return [x + w / 2, y + h / 2]; }
@@ -164,11 +187,12 @@
     create() {
       atlas(this); sceneRef = this; this.input.addPointer(3); this.input.mouse && this.input.mouse.disableContextMenu();
       const P = (f, c) => this.add.particles(0, 0, F, Object.assign({ frame: f, emitting: false }, c)).setDepth(50);
-      this.pB = P(['dot', 'star'], { speed: { min: 60, max: 260 }, lifespan: { min: 260, max: 560 }, scale: { onEmit: q => q.s0 = this.ps || .2, onUpdate: (q, k, t) => (q.s0 || .2) * (1 - t) }, rotate: { min: 0, max: 360 }, gravityY: 420, tint: { onEmit: () => this.pc || 0xffffff } });
-      this.pS = P('star', { speed: { min: 20, max: 110 }, lifespan: { min: 380, max: 700 }, scale: { start: .17, end: 0 }, rotate: { start: 0, end: 220 }, tint: 0xfff2a0, blendMode: 'ADD' }); this.pB.setEmitterFrame(fxk ? [fxk, fxk, 'star'] : ['dot', 'star']); ready(this);
+      this.pB = P(['dot', 'star'], { speed: { min: 60, max: 260 }, lifespan: { min: 260, max: 560 }, scale: { onEmit: q => q.s0 = this.ps || .2, onUpdate: (q, k, t) => (q.s0 || .2) * (1 - t) }, rotate: { min: 0, max: 360 }, gravityY: 420, tint: { onEmit: () => fxk === 'confetti' ? COL[Math.random() * 6 | 0] : this.pc || 0xffffff } });
+      this.pS = P('star', { speed: { min: 20, max: 110 }, lifespan: { min: 380, max: 700 }, scale: { start: .17, end: 0 }, rotate: { start: 0, end: 220 }, tint: 0xfff2a0, blendMode: 'ADD' }); this.fxset(); ready(this);
       this.input.on(Phaser.Input.Events.POINTER_DOWN, p => this.app && this.app.down(p)); this.input.on(Phaser.Input.Events.POINTER_MOVE, p => p.isDown && this.app && this.app.move(p)); this.input.on(Phaser.Input.Events.POINTER_UP, p => this.app && this.app.up(p));
     }
     update(t, dt) { this.app && this.app.tick(performance.now(), Math.min(60, dt)); }
+    fxset() { this.pB.setEmitterFrame(fxk === 'confetti' ? ['confetti'] : fxk ? [fxk, fxk, 'star'] : ['dot', 'star']); this.pB.setParticleGravity(0, fxk === 'bubble' ? -260 : 420); } // 비눗방울은 위로 떠오른다
     burst(x, y, c, n, u) { this.pc = c; this.ps = Math.max(.05, (u || 60) * (fxk ? .0046 : .0033)); this.pB.explode(n, x, y); }
     twinkle(x, y) { this.pS.explode(4, x, y); }
     shake(a) { if (!this.calm) this.cameras.main.shake(130, a); }
@@ -180,7 +204,7 @@
     View, boot, scene: () => sceneRef,
     start() { if (game) return boot; const d = dprOf(); game = new Phaser.Game({ type: Phaser.AUTO, parent: 'stage', transparent: true, banner: false, audio: { noAudio: true }, render: { antialias: true, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' }, scale: { mode: Phaser.Scale.NONE, width: Math.round(innerWidth * d), height: Math.round(innerHeight * d), zoom: 1 / d }, scene: [Play] }); window.MG = game; return boot; },
     fit() { const d = dprOf(), s = sceneRef; if (!s) return d; s.dpr = d; s.scale.setZoom(1 / d); s.scale.resize(Math.round(innerWidth * d), Math.round(innerHeight * d)); return d; },
-    deco(t, f) { const ch = th !== (t || ''); th = t || ''; fxk = f || ''; if (sceneRef) { if (ch) atlas(sceneRef); sceneRef.pB.setEmitterFrame(fxk ? [fxk, fxk, 'star'] : ['dot', 'star']); } },
+    deco(t, f) { const ch = th !== (t || ''); th = t || ''; fxk = f || ''; if (sceneRef) { if (ch) atlas(sceneRef); sceneRef.fxset(); } },
     sleep(v) { if (game) v ? game.loop.sleep() : game.loop.wake(); }
   };
 })();

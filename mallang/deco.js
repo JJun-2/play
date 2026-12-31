@@ -24,10 +24,33 @@
     ...set('face', [['round', '동그란 안경', 10, 2.05], ['heartg', '하트 선글라스', 18, 2.15], ['starg', '별 선글라스', 25, 2.25], ['cool', '멋쟁이 선글라스', 20, 2.15], ['nerd', '똑똑이 안경', 12, 2.1], ['flowerg', '꽃 선글라스', 18, 2.2]]),
     ...set('back', [['angel', '천사 날개', 40, 1.12, .6], ['butter', '나비 날개', 30, 1.12, .58], ['bat', '박쥐 날개', 22, 1.08, .58], ['fairy', '요정 날개', 35, 1.1, .58], ['cape', '영웅 망토', 28, .86, .72], ['rainbow', '무지개', 45, 1.12, .5]]),
     W('tile', 'cherry', '벚꽃 타일', 15), W('tile', 'mint', '민트 타일', 15), W('tile', 'sky', '하늘 타일', 15), W('tile', 'night', '별밤 타일', 30),
+    W('tile', 'choco', '초콜릿 타일', 20), W('tile', 'lemon', '레몬 타일', 15), W('tile', 'grape', '포도 타일', 15), W('tile', 'wood', '나무 타일', 20), W('tile', 'cookie', '쿠키 타일', 22), W('tile', 'melon', '수박 타일', 25), W('tile', 'candy', '줄무늬 사탕 타일', 28), W('tile', 'gold', '황금 타일', 40), W('tile', 'aurora', '오로라 타일', 45),
     W('fx', 'heart', '하트 팡', 12), W('fx', 'petal', '꽃잎 팡', 12), W('fx', 'snow', '눈꽃 팡', 12), W('fx', 'note', '음표 팡', 18),
-    W('bg', 'bgs1', '벚꽃 언덕', 25), W('bg', 'bgs2', '눈 내리는 마을', 25), W('bg', 'bgs3', '바닷속 정원', 35)
+    W('fx', 'bubble', '비눗방울 팡', 15), W('fx', 'leaf', '단풍잎 팡', 12), W('fx', 'paw', '발바닥 팡', 18), W('fx', 'candy', '사탕 팡', 18), W('fx', 'clover', '네잎클로버 팡', 20), W('fx', 'bolt', '번개 팡', 22), W('fx', 'gem', '보석 팡', 30), W('fx', 'confetti', '축하 색종이 팡', 35),
+    W('bg', 'bgs1', '벚꽃 언덕', 25), W('bg', 'bgs2', '눈 내리는 마을', 25), W('bg', 'bgs3', '바닷속 정원', 35),
+    W('bg', 'bgs5', '단풍 호숫가', 25), W('bg', 'bgs9', '노을 해변', 28), W('bg', 'bgs6', '과자 나라', 30), W('bg', 'bgs8', '호박 마을의 밤', 30), W('bg', 'bgs7', '하늘 섬', 35), W('bg', 'bgs4', '별똥별 우주', 45)
   ];
-  const TILE = { '': ['#fffdf4', '#f8e8c8', '#c79a63', '#a87642', '255,250,235'], cherry: ['#fff6f9', '#ffd3e0', '#e78aa8', '#c4607f', '255,205,222'], mint: ['#f6fffa', '#c5efd9', '#68bd97', '#3f9471', '190,245,220'], sky: ['#f6fbff', '#c9e2ff', '#6fa3dc', '#4678b5', '190,222,255'], night: ['#6d66ad', '#443d7c', '#2f2960', '#201b47', '150,140,225'] };
+  const TILE = { '': ['#fffdf4', '#f8e8c8', '#c79a63', '#a87642', '255,250,235'], cherry: ['#fff6f9', '#ffd3e0', '#e78aa8', '#c4607f', '255,205,222'], mint: ['#f6fffa', '#c5efd9', '#68bd97', '#3f9471', '190,245,220'], sky: ['#f6fbff', '#c9e2ff', '#6fa3dc', '#4678b5', '190,222,255'], night: ['#6d66ad', '#443d7c', '#2f2960', '#201b47', '150,140,225'],
+    choco: ['#d0a07a', '#ab7550', '#56301e', '#3b1f12', '215,165,130', 'choco'], lemon: ['#fffde0', '#ffee9a', '#e3bd3a', '#b98f1c', '255,240,160', 'lemon'], grape: ['#fbf5ff', '#e2ccf7', '#a47fd0', '#7a55a8', '220,195,250', 'dots'], wood: ['#f3d3a2', '#dcae72', '#a87342', '#7d5029', '240,205,150', 'wood'], cookie: ['#f9deb0', '#e9bd7c', '#b98246', '#8c5c2b', '250,220,170', 'cookie'],
+    melon: ['#fff1f0', '#ffb9b9', '#4fa65a', '#2f7a3d', '255,190,190', 'melon'], candy: ['#ffffff', '#ffe9ef', '#e2607f', '#b53c5c', '255,205,220', 'stripe'], gold: ['#fffbe0', '#ffd75e', '#d1952a', '#9c6a12', '255,225,130', 'gold'], aurora: ['#e6fff8', '#d9ccff', '#6f8fd8', '#4a5fae', '190,235,240', 'aurora'] };
+  // 타일 무늬. 가운데 그림이 잘 보이도록 가장자리 쪽에만 옅게 그린다 (칸은 160, 앞면은 8,4에서 144×142)
+  const PAT = {
+    choco: g => { g.strokeStyle = 'rgba(255,220,190,.3)'; g.lineWidth = 5; g.strokeRect(24, 20, 112, 110); g.strokeStyle = 'rgba(50,22,10,.35)'; g.strokeRect(28, 24, 112, 110); },
+    lemon: g => { g.fillStyle = 'rgba(240,190,40,.4)'; [[8, 4], [152, 4], [8, 146], [152, 146]].forEach(([x, y]) => { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.beginPath(); g.moveTo(x, y); g.arc(x, y, 34, a + .07, a + Math.PI / 6 - .07); g.fill(); } }); },
+    dots: g => { g.fillStyle = 'rgba(150,100,205,.3)'; for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) { if (x > 0 && x < 5 && y > 0 && y < 5) continue; g.beginPath(); g.arc(20 + x * 24, 17 + y * 23, 6, 0, 7); g.fill(); } },
+    wood: g => { g.strokeStyle = 'rgba(130,80,35,.32)'; g.lineWidth = 4; [22, 48, 76, 104, 130].forEach((y, i) => { g.beginPath(); g.moveTo(8, y); g.bezierCurveTo(50, y - 9 + i * 2, 100, y + 10 - i * 2, 152, y - 2); g.stroke(); }); },
+    cookie: g => { g.fillStyle = 'rgba(95,52,25,.75)'; [[26, 24, 8], [132, 30, 9], [22, 82, 6], [140, 88, 7], [32, 128, 9], [126, 128, 7], [80, 16, 6]].forEach(([x, y, q]) => { g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); }); },
+    melon: g => { g.fillStyle = '#5db868'; g.fillRect(8, 124, 144, 24); g.fillStyle = '#e9f8d8'; g.fillRect(8, 118, 144, 7); g.fillStyle = 'rgba(70,30,40,.7)'; [[26, 30], [134, 30], [22, 74], [138, 74], [30, 106], [130, 106]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 4, 7, 0, 0, 7); g.fill(); }); },
+    stripe: g => { g.strokeStyle = 'rgba(240,100,135,.38)'; g.lineWidth = 13; for (let i = -140; i < 170; i += 32) { g.beginPath(); g.moveTo(i, 150); g.lineTo(i + 150, 0); g.stroke(); } },
+    gold: g => { g.strokeStyle = 'rgba(190,120,10,.45)'; g.lineWidth = 4; g.strokeRect(22, 18, 116, 114); const q = g.createLinearGradient(20, 0, 130, 140); q.addColorStop(.3, 'rgba(255,255,255,0)'); q.addColorStop(.42, 'rgba(255,255,255,.75)'); q.addColorStop(.54, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(8, 4, 144, 142); },
+    aurora: g => { const q = g.createLinearGradient(8, 0, 152, 146); ['rgba(130,245,205,.75)', 'rgba(150,215,255,.65)', 'rgba(205,165,255,.7)', 'rgba(255,180,225,.7)'].forEach((c, i) => q.addColorStop(i / 3, c)); g.fillStyle = q; g.fillRect(8, 4, 144, 142); }
+  };
+  // 상점 견본: 게임 판과 같은 그림을 작은 캔버스에 그려 둔다
+  const box = (g, x, y, w, h, q) => { g.beginPath(); g.moveTo(x + q, y); g.arcTo(x + w, y, x + w, y + h, q); g.arcTo(x + w, y + h, x, y + h, q); g.arcTo(x, y + h, x, y, q); g.arcTo(x, y, x + w, y, q); g.closePath(); };
+  const face = (g, id) => { const c = TILE[id] || TILE[''], q = g.createLinearGradient(0, 0, 0, 160); q.addColorStop(0, c[0]); q.addColorStop(1, c[1]); g.fillStyle = q; box(g, 8, 4, 144, 142, 26); g.fill(); if (PAT[c[5]]) { g.save(); box(g, 8, 4, 144, 142, 26); g.clip(); PAT[c[5]](g); g.restore(); } };
+  const pats = {}, pat = id => { if (pats[id]) return pats[id]; const v = document.createElement('canvas'); v.width = 144; v.height = 142; const g = v.getContext('2d'); g.translate(-8, -4); face(g, id); return pats[id] = `url(${v.toDataURL()})`; };
+  // 터질 때 모양 (흰색으로 그려 친구 색을 입힌다. 색종이만 여러 색)
+  const EMO = { '': '✨', heart: '💗', petal: '🌸', snow: '❄️', note: '🎵', bubble: '🫧', leaf: '🍁', paw: '🐾', candy: '🍬', clover: '🍀', bolt: '⚡', gem: '💎', confetti: '🎉' };
   // 몸에 맞추는 자리(그림 크기를 1로 본 비율, 자세 4가지): [이마 가로, 이마 선, 머리 너비, 기울기(도), 두 눈의 가운데 가로, 세로, 눈 사이]
   const FIT = {
     danpung: [[.48, .265, .5, 0, .48, .37, .2], [.465, .22, .5, 7, .455, .335, .2], [.445, .27, .48, -3, .445, .393, .22], [.42, .24, .5, -3, .428, .35, .215]],
@@ -71,5 +94,5 @@
     await Promise.all([0, 1, 2, 3].map(async p => { const k = key(h, p, fit); if (memo[k]) return; try { memo[k] = dress(h, p, await load(src(h, p)), w, im); } catch (e) {} }));
   }
   const look = (h, p, fit) => memo[key(h, p || 0, fit)] || src(h, p);
-  window.MD = { ACH, SHOP, TILE, FIT, get, outfit, prep, look, title: id => { const a = ACH.find(q => q.id === id); return a ? a.title : ''; } };
+  window.MD = { ACH, SHOP, TILE, EMO, face, pat, FIT, get, outfit, prep, look, title: id => { const a = ACH.find(q => q.id === id); return a ? a.title : ''; } };
 })();
