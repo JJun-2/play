@@ -157,7 +157,7 @@ function sunAt(x,y,z){W.sun.target.position.set(x,y,z);W.sun.position.set(x+9,y+
 const thumbs={};
 const thumbId=(cat,k)=>cat+k+(['outfit','acc','emote'].includes(cat)?SAVE.eq.char:'')+(cat=='emote'?SAVE.eq.outfit:'');
 // 의상 그림이 아직 안 왔으면 null을 돌려주고, 다음 화면에서 다시 시도
-const thumbSkins=(cat,k)=>{const m=q=>CHARS[q]&&CHARS[q].man?'_m':'_f',c=SAVE.eq.char,L=cat=='char'?[k]:cat=='outfit'?[c,k+m(c)]:cat=='acc'?[c]:cat=='emote'?[c,SAVE.eq.outfit+m(c)]:[];return L.concat(L.filter(n=>BODY[n]&&BODY[n].h5).map(n=>n+"H")).filter(n=>BODY[n.replace(/H$/,"")]&&!skinTex(n).ready)};
+const thumbSkins=(cat,k)=>{const m=q=>CHARS[q]&&CHARS[q].man?'_m':'_f',c=SAVE.eq.char,L=cat=='char'?[k]:cat=='outfit'?[c,k+m(c)]:cat=='acc'?[c]:cat=='emote'?[c,SAVE.eq.outfit+m(c)]:[];return L.flatMap(n=>HEAD3[n]?[n,n+'D',n+'S']:[n+'C']).filter(n=>BODY[n.replace(/[CDS]$/,'')]&&!skinTex(n).ready)};
 function thumb(cat,k){const id=thumbId(cat,k);if(thumbs[id])return thumbs[id];if(thumbSkins(cat,k).length)return null;
   if(!W.tr){W.tr=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});W.tr.setSize(200,200);W.ts=new T.Scene();W.ts.add(new T.HemisphereLight(0xffffff,0xd8e8e0,.62));const s=new T.DirectionalLight(0xffffff,.48);s.position.set(2,3,4);W.ts.add(s);W.tc=new T.PerspectiveCamera(30,1,.1,30);W.tc.position.set(0,.25,4.6);W.tc.lookAt(0,0,0)}
   const m=shopModel(cat,k);W.ts.add(m);if(cat=='char'){W.tc.position.set(0,.03,1.18);W.tc.lookAt(0,-.015,0)}else{W.tc.position.set(.3,.25,4.6);W.tc.lookAt(0,0,0)}W.tr.render(W.ts,W.tc);W.ts.remove(m);m.traverse(o=>o.geometry&&o.geometry!==_star&&o.geometry.dispose());return thumbs[id]=W.tr.domElement.toDataURL()}
