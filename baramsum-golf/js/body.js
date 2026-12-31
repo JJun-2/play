@@ -181,10 +181,10 @@ function makeChar(eq){
   // 손: 왼손은 장갑
   const hands={};for(const[s,n,q]of[[-1,'handR',col],[1,'handL','#f7f6f1']]){const a=mesh(handParts(q,s,0)),b=mesh(handParts(q,s,1));const sc=m?1.12:.98;for(const h of[a,b]){h.scale.setScalar(sc);h.position.y=.012;B[n].add(h)}hands[n]=[a,b]}
   let kind='',last='',prev=0,min=0,T0=0;const api={g,root:rig.root,head,rig,pose:'idle',t:Math.random()*9,swing:0,get kind(){return kind},
-    club(q){if(kind==q)return;kind=q;club.clear();const m=clubMesh(set,q);club.add(m);
-      // 치는 면 가운데(클럽 기준 좌표)를 재서 뼈대에 알려 줌
-      m.updateMatrixWorld(true);const inv=m.matrixWorld.clone().invert(),b=new T.Box3(),v=new T.Vector3();m.traverse(o=>{if(!o.isMesh||o.material===lineC)return;const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);o.localToWorld(v).applyMatrix4(inv);if(v.y<-.955)b.expandByPoint(v)}});
-      face.set(b.max.x-.002,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2);rig.contact(ballAt,face)},
+    club(q){if(kind==q)return;kind=q;club.clear();const m=clubMesh(set,q);
+      // 치는 면 가운데(클럽 기준 좌표)를 재서 뼈대에 알려 줌. 손에 쥐기 전에 재야 몸의 움직임이 섞이지 않음
+      m.updateMatrixWorld(true);const b=new T.Box3(),v=new T.Vector3();m.traverse(o=>{if(!o.isMesh||o.material===lineC)return;const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.applyMatrix4(o.matrixWorld);if(v.y<-.955)b.expandByPoint(v)}});
+      face.set(b.max.x-.002,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2);club.add(m);rig.contact(ballAt,face)},
     // 공의 자리(캐릭터 기준)
     ball(x,y,z){if(Math.abs(ballAt.x-x)+Math.abs(ballAt.y-y)+Math.abs(ballAt.z-z)<1e-4)return;ballAt.set(x,y,z);rig.contact(ballAt)},
     update(dt){const t=api.t+=dt,p=api.pose,r=rig;r.root.position.set(0,0,0);r.root.rotation.set(0,0,0);

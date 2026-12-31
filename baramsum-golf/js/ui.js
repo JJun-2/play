@@ -121,7 +121,7 @@ function setClub(n){if(!M||M.state!='aim'||!human(cur())||M.g.s)return;
   if(n-1==M.club)return;M.club=M.iron=n-1;sfx('click');place();deck();sendAim()}
 // 멀리 보기 중 Shift+위아래: 내려다보는 각도
 function topTap(a){if(!M||M.state!='aim'||!human(cur())||M.g.s)return;topStep(a,2.5)}
-function gauge(){if($('#topv').getAttribute('aria-pressed')!=String(!!M.top)){$('#topv').setAttribute('aria-pressed',!!M.top);$('#cv').style.cursor=M.top?'grab':''}const g=M.g,b=$('#go');$('#ptr').style.left=(g.u+.12)/1.12*100+'%';$('#fill').style.width=clamp((g.s=='down'||g.s=='done'?g.p:g.u)/1.12*100,0,90)+'%';const t=!g.s?'샷!':g.s=='up'?'세기 정하기':'임팩트!';$('#mk2').hidden=g.s!='down';$('#mk2').style.left=((g.p||0)+.12)/1.12*100+'%';if(b.textContent!=t)b.textContent=t;b.className='big '+g.s}
+function gauge(){if($('#topv').getAttribute('aria-pressed')!=String(!!M.top)){$('#topv').setAttribute('aria-pressed',!!M.top);$('#cv').style.cursor=M.top?'grab':''}const g=M.g,b=$('#go');$('#ptr').style.left=(g.u+.12)/1.12*100+'%';$('#fill').style.width=clamp((g.s=='down'||g.s=='done'?g.p:g.u)/1.12*100,0,90)+'%';const t=!g.s?'샷!':g.s=='up'?'세기 정하기':'임팩트!';$('#mk2').hidden=g.s!='down';$('#mk2').style.left=((g.p||0)+.12)/1.12*100+'%';if(b.textContent!=t)b.textContent=t;b.className='big '+g.s;const x=M.state!='aim'||g.s!='up'&&g.s!='down';if($('#cxl').hidden!=x)$('#cxl').hidden=x}
 function pickClub(d){if(!M||M.state!='aim'||!human(cur())||M.g.s)return;if(M.putt){const i=PUTR.indexOf(M.pr)+d;if(i>=0&&i<PUTR.length)M.pr=PUTR[i];else return}else{let c=M.club+d;if(c>6&&nearPin(cur()))return togglePutter();c=clamp(c,0,6);if(c==M.club)return;M.club=M.iron=c}sfx('click');place();deck();sendAim()}
 function useItem(k){if(!M||M.state!='aim'||M.fair||!isMe(cur())||M.g.s||!(SAVE.items[k]>0))return;M.use[k]=!M.use[k];sfx('click');deck()}
 // 바람이 지금 샷을 얼마나 바꾸는지
@@ -147,6 +147,7 @@ function drawMini(){const c=$('#map'),g=c.getContext('2d'),H=W.H,{k,ox,oy}=mapT,
   const fx=X(H.pin.x),fy=Y(H.pin.z);g.beginPath();g.moveTo(fx,fy);g.lineTo(fx,fy-20);g.stroke();g.fillStyle='#ff4d55';g.beginPath();g.moveTo(fx,fy-21);g.lineTo(fx+13,fy-15);g.lineTo(fx,fy-9);g.fill()}
 
 // 입력
+$('#cxl').onclick=()=>{if(M&&M.state=='aim'&&(M.g.s=='up'||M.g.s=='down')){sfx('click');cancelGauge();gauge()}};
 $('#go').addEventListener('pointerdown',e=>{e.preventDefault();tap()});$('#go').onclick=e=>{if(e.detail===0)tap()};
 $('#bar').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
 $('#cu').onclick=()=>pickClub(-1);$('#cd').onclick=()=>pickClub(1);
