@@ -132,7 +132,7 @@
   function help(back) {
     back = back || home; const HK = back === hub && ST.game !== 'all' ? [ST.game] : KINDS;
     show('help', top('놀이 방법') + `<div class="body">${HK.map(k => `<section class="${HK.length < 2 ? 'wide' : ''}"><h3>${ico(KI[k])}${KNAME[k]}</h3><ol>${HOW[k].map(s => `<li>${s}</li>`).join('')}</ol></section>`).join('')}
-      <section class="wide"><h3>${itemIco('prank')}아이템</h3><p>퍼즐을 풀면 게이지가 차고, 가득 차면 <b>방해</b>는 상대에게 저절로 날아가고, <b>도움</b>은 두 개까지 모아 두었다가 눌러서 써요. 협동전과 기록 도전에서는 도움 둘 중 하나를 골라요. 방해를 한 번 맞으면 잠깐은 다시 걸리지 않고, 뒤처진 쪽은 게이지가 더 빨리 차요.</p>
+      <section class="wide"><h3>${itemIco('prank')}아이템</h3><p>퍼즐을 풀면 게이지가 차고, 가득 차면 <b>방해</b>는 상대에게 저절로 날아가고, <b>도움</b>은 두 개까지 모아 두었다가 눌러서 써요. 셋째가 생기면 먼저 얻은 것이 저절로 쓰여요. 협동전과 기록 도전에서는 도움 둘 중 하나를 골라요. 방해를 한 번 맞으면 잠깐은 다시 걸리지 않고, 뒤처진 쪽은 게이지가 더 빨리 차요.</p>
       <div class="items">${ART.map(k => `<div class="${ITEMS[k].atk ? 'atk' : 'aid'}">${itemIco(k)}<b>${ITEMS[k].name}</b><small>${ITEMS[k].atk ? '방해' : '도움'}</small></div>`).join('')}</div></section>
       <section class="wide"><h3>${ico(8)}신나는 규칙</h3><ol><li><b>콤보 공격</b> 끊기지 않고 5번 이을 때마다 상대 판에 블럭이 더해져요. 10번, 15번으로 갈수록 많아져요. 별 방패로 막을 수 있어요.</li><li><b>피버</b> 끊기지 않고 8번 이어 풀면 6초 동안 게이지·점수·공격력이 두 배!</li><li><b>필살기</b> 퍼즐을 풀수록 차오르고, 가득 차면 저절로 나가요. 캐릭터마다 기술이 달라요.</li><li><b>황금 친구</b> 별이 붙은 조각을 9초 안에 없애면 아이템 게이지가 절반 차요.</li><li><b>콕 찌르기</b> 상대 얼굴이나 상대 판을 누르면 콕 찔러요. 방해에 성공하면 내 캐릭터가 약올리고, 당하면 울상을 지어요. 온라인에서는 서로의 화면에 바로 보여요.</li><li><b>돌발 이벤트</b> 게이지 두 배, 별똥별, 모두 피버, 깜짝 미션이 두 사람에게 똑같이 찾아와요.</li></ol></section>
       <section class="wide"><h3>${itemIco('cloud')}협동전</h3><p>친구와 함께 3분 안에 먹구름 대왕의 체력을 모두 깎으세요. 퍼즐을 풀 때마다 공격이 돼요. 대왕이 공격을 준비할 때 둘이 힘을 모아 때리면 <b>공격을 끊을 수 있어요</b>. 방패와 물약은 <b>둘 다에게</b> 듣고, 6초 안에 둘이 필살기를 쓰면 <b>합동 필살기</b>가 터져요.</p></section>
