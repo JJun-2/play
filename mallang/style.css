@@ -134,7 +134,24 @@ u{text-decoration:none;display:inline-block;background:#7a55c4;color:#fff;font-s
 /* 단축키: 키보드를 쓰는 기기에서만 보인다 */
 .kset{display:none}
 @media (hover:hover) and (pointer:fine){.its button{position:relative}.its button[data-k]:after{content:attr(data-k);position:absolute;right:5px;top:4px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:7px;background:#3a2350;color:#fff;font-size:14px;line-height:22px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.35);pointer-events:none;z-index:2}.its button:disabled:after{opacity:.6}
-.kset{display:block;border-top:2px dashed #e2cfae;padding-top:10px}.kset h3{margin:0;font-size:19px}.kmsg{margin:4px 0 8px;font-size:14px}.kg{display:grid;grid-template-columns:auto repeat(3,1fr);gap:7px;align-items:center}.kg i{font-style:normal;font-size:13px;opacity:.75}.kg b{font-size:15px;font-weight:400;text-align:left;white-space:nowrap}.kg button{padding:6px 0;font-size:18px;min-height:38px}.kg button.on{background:#ffc93d;animation:shot .4s infinite alternate}.kdef{margin-top:10px;padding:5px 14px;font-size:14px;min-height:0}}
+.kset{display:block;border-top:2px dashed #e2cfae;padding-top:10px}.kset h3{margin:0;font-size:19px}.kmsg{margin:4px 0 8px;font-size:14px}.kg{display:grid;grid-template-columns:auto repeat(2,1fr);gap:7px;align-items:center}.kg i{font-style:normal;font-size:13px;opacity:.75}.kg b{font-size:15px;font-weight:400;text-align:left;white-space:nowrap}.kg button{padding:6px 0;font-size:18px;min-height:38px}.kg button.on{background:#ffc93d;animation:shot .4s infinite alternate}.kdef{margin-top:10px;padding:5px 14px;font-size:14px;min-height:0}}
 @media (hover:hover) and (pointer:fine) and (max-height:520px){.its button[data-k]:after{min-width:17px;height:17px;line-height:17px;font-size:11px;padding:0 3px;right:3px;top:2px}}
 /* 휴대폰 세로: 아이템 알림이 이름과 시간을 가리지 않게 이름표 오른쪽 끝에 작게 띄운다 */
 @media (max-aspect-ratio:1/1){#hud.vs .who{position:relative}#hud.vs .who em,#hud.vs .who.r em{left:auto;right:4px;top:3px;bottom:auto;padding:3px;border-radius:10px;font-size:18px}#hud.vs .who em .ti{width:28px;height:28px}}
+/* 필살기는 저절로 나가므로 누르는 단추가 아니라 게이지로 보인다 */
+#hud .its .ult{pointer-events:none}
+/* 상호 작용: 약올리기·울상·콕 찌르기 */
+#hud .who[data-a],#hud .slot.foe[data-a]{pointer-events:auto;cursor:pointer}
+.actor{position:absolute;z-index:7;pointer-events:none;animation:acin var(--ms) both}.actor img{width:100%;height:100%;display:block;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px rgba(30,10,40,.45))}.actor.r{--f:-1}.actor.r img{scale:-1 1}
+.actor p,.saying{position:absolute;margin:0;background:#fffdf4;color:var(--ink);border:3px solid var(--ink);border-radius:15px;padding:4px 11px;font-size:19px;line-height:1.2;white-space:nowrap;z-index:8;width:max-content}.actor p{bottom:100%;left:0}
+.saying{left:58px;top:50%;translate:0 -50%;animation:acin var(--ms) both;pointer-events:none}.who.r .saying{left:auto;right:58px}
+@keyframes acin{0%{opacity:0;transform:translateY(30%) scale(.4)}12%{opacity:1;transform:translateY(-6%) scale(1.1)}18%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(20%) scale(.7)}}
+.a-taunt img,.who[data-act=taunt] img,.a-guard img,.who[data-act=guard] img{animation:nyah .3s ease-in-out infinite alternate}@keyframes nyah{0%{rotate:-11deg;translate:-7% 0}50%{translate:0 -9%}100%{rotate:11deg;translate:7% 0}}
+.a-cry img,.who[data-act=cry] img{animation:sob .13s linear infinite alternate}@keyframes sob{0%{translate:-2.5% 0;rotate:-2deg}100%{translate:2.5% 2%;rotate:2deg}}
+.a-cry:before,.a-cry:after{content:'💧';position:absolute;top:34%;left:4%;font-size:22px;animation:tear .6s ease-in infinite;z-index:2}.a-cry:after{left:auto;right:4%;animation-delay:.3s}@keyframes tear{0%{transform:none;opacity:1}100%{transform:translateY(46px) scale(.6);opacity:0}}
+.a-mad img,.who[data-act=mad] img{animation:sob .08s linear infinite alternate;filter:saturate(1.5) hue-rotate(-12deg)}
+.a-near img,.a-fever img,.who[data-act=near] img,.who[data-act=fever] img{animation:yay .34s ease-out infinite alternate}@keyframes yay{0%{translate:0 0}100%{translate:0 -13%}}
+.a-poke img,.who[data-act=poke] img{animation:pk .22s ease-in-out 4 alternate}@keyframes pk{0%{rotate:0deg}100%{rotate:14deg;translate:6% 0}}
+@media (max-width:760px){.actor p,.saying{font-size:14px;padding:3px 8px;border-width:2px;border-radius:11px}.saying{left:44px}.who.r .saying{right:44px}.a-cry:before,.a-cry:after{font-size:15px}}
+@media (max-aspect-ratio:1/1){#hud.vs .who.r .saying{left:44px;right:auto}}
+@media (prefers-reduced-motion:reduce){.actor img,.who[data-act] img{animation:none!important}}

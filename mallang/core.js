@@ -16,7 +16,8 @@
     look: { name: '돋보기', ms: 12000, d: { pang: '좋은 수를 알려 줘요', pair: '맞는 짝을 알려 줘요', train: '태울 친구를 알려 줘요' } },
     shield: { name: '별 방패', ms: 0, d: { pang: '방해를 한 번 막아요', pair: '방해를 한 번 막아요', train: '방해를 한 번 막아요' } },
     clean: { name: '맑음 물약', ms: 0, d: { pang: '방해를 풀고 별먼지 2칸 청소', pair: '방해를 풀고 한 쌍 제거', train: '방해를 풀고 대기 자리 비우기' } },
-    hammer: { name: '별 망치', ms: 0, d: { pang: '별먼지 5칸을 깨요', pair: '짝 두 쌍을 바로 없애요', train: '지금 열차를 가득 태워요' } }
+    hammer: { name: '별 망치', ms: 0, d: { pang: '별먼지 5칸을 깨요', pair: '짝 두 쌍을 바로 없애요', train: '지금 열차를 가득 태워요' } },
+    junk: { atk: 1, name: '블럭 추가', ms: 0, d: {} } // 콤보 공격: 5번 이을 때마다 상대 판에 할 일을 보탠다
   };
   const ATK = ['ice', 'cloud', 'mix', 'prank'], AID = ['look', 'shield', 'clean', 'hammer'];
 
@@ -24,7 +25,7 @@
   const HEROES = [
     { id: 'danpung', name: '단풍', kind: '레서판다', p: '내가 건 방해가 25% 오래가요', col: '#e8583a' },
     { id: 'pong', name: '퐁이', kind: '아기 펭귄', p: '얼음 방해에 걸리지 않아요', col: '#4f95d8' },
-    { id: 'kong', name: '콩이', kind: '햄스터', p: '아이템 게이지가 15% 빨라요', col: '#f0a92c' },
+    { id: 'kong', name: '콩이', kind: '햄스터', p: '아이템 게이지가 조금 빨라요', col: '#f0a92c' },
     { id: 'bori', name: '보리', kind: '고슴도치', p: '별 방패 하나를 들고 시작해요', col: '#8a5cc0' },
     { id: 'ikki', name: '이끼', kind: '개구리', p: '나에게 걸린 방해가 30% 빨리 풀려요', col: '#6aaf3d' },
     { id: 'mochi', name: '모찌', kind: '토끼', p: '돋보기가 두 배 오래가요', col: '#e8718d' },
@@ -33,9 +34,11 @@
 
   // 필살기: 퍼즐을 풀어 천천히 채우는 캐릭터 고유 기술 (f: 상대가 있을 때 거는 방해)
   const ULT = {
-    danpung: { name: '불꽃 응원', d: '바로 피버! 크게 풀려요', z: 2, c: 1.35 }, pong: { name: '얼음 파도', d: '내 방해를 녹이고 상대를 얼려요', f: 'ice', z: 2, c: 1.5 }, kong: { name: '볼주머니', d: '아이템을 바로 꺼내요', z: 0, c: .7 }, bori: { name: '가시 갑옷', d: '방패를 얻고 크게 풀어요', z: 2, c: 1.15 },
-    ikki: { name: '단비', d: '방해를 씻고 5초 막고 크게 풀어요', z: 2, c: .95 }, mochi: { name: '번뜩임', d: '돋보기를 켜고 크게 풀어요', z: 2, c: 1.5 }, cloudking: { name: '먹구름 폭풍', d: '상대를 가리고 크게 풀어요', f: 'cloud', z: 2, c: 1.3 }
+    danpung: { name: '불꽃 응원', d: '바로 피버! 크게 풀려요', z: 2, c: 1.35 }, pong: { name: '얼음 파도', d: '내 방해를 녹이고 상대를 얼려요', f: 'ice', z: 2, c: 1.25 }, kong: { name: '볼주머니', d: '아이템을 바로 꺼내요', z: 0, c: .85 }, bori: { name: '가시 갑옷', d: '방패를 얻고 크게 풀어요', z: 2, c: 1.25 },
+    ikki: { name: '단비', d: '방해를 씻고 5초 막고 크게 풀어요', z: 2, c: 1.15 }, mochi: { name: '번뜩임', d: '돋보기를 켜고 크게 풀어요', z: 2, c: 1.5 }, cloudking: { name: '먹구름 폭풍', d: '상대를 가리고 크게 풀어요', f: 'cloud', z: 2, c: 1.1 }
   };
+  const JUNK = { pang: 6, pair: 5, train: 3 }; // 한 판에 받을 수 있는 콤보 공격 횟수
+  const VOLLEY = 5; // 이만큼 이어 풀 때마다 콤보 공격
   const FEVER = 8; // 이만큼 이어 풀면 피버
 
   // 대전은 게이지 한 번에 방해와 도움을 모두 얻으므로 조금 천천히 찬다
@@ -44,7 +47,7 @@
     constructor(kind, o) {
       this.kind = kind; this.o = o; this.r = rngOf(o.seed || 1); this.hero = o.hero || ''; this.w = o.w; this.h = o.h; this.id = 0;
       this.fx = { ice: 0, iceAt: [], cloud: 0, cloudAt: [], look: 0, lock: 0, safe: 0, fever: 0, gold: 0, goldT: 0, shield: this.hero === 'bori' ? 1 : 0 };
-      this.gauge = 0; this.offers = []; this.shots = []; this.fireAt = 0; this.combo = 0; this.comboAt = -1e9; this.moves = 0; this.best = 0; this.rate = 1; this.uv = 0; this.fevers = 0; this.qn = 0;
+      this.gauge = 0; this.offers = []; this.shots = []; this.volley = 0; this.junks = 0; this.gap = 0; this.fireAt = 0; this.combo = 0; this.comboAt = -1e9; this.moves = 0; this.best = 0; this.rate = 1; this.uv = 0; this.fevers = 0; this.qn = 0;
     }
     in(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h; }
     iced(i, now) { return this.fx.ice > now && this.fx.iceAt.includes(i); }
@@ -65,7 +68,9 @@
       if (!this.shots.length) return ''; if (!this.fireAt) this.fireAt = now + 900; if (now < this.fireAt || safe) return ''; this.fireAt = 0;
       return this.shots.shift();
     }
-    chain(now, gap) { this.combo = now - this.comboAt < gap ? this.combo + 1 : 1; this.comboAt = now; this.best = Math.max(this.best, this.combo); this.qn++; if (this.combo % FEVER === 0 && this.fx.fever < now) this.heat(now, 6000); return this.combo; }
+    // 필살기가 가득 차면 잠깐 뒤 저절로 나간다. 상대에게 안 통하는 동안(safe)이나 친구를 기다릴 때(hold)는 조금 미룬다
+    ready(now, safe) { if (this.uv < this.un) { this.ultAt = 0; return 0; } if (!this.ultAt) this.ultAt = now + 900; return now >= this.ultAt && !(safe && ULT[this.hero].f) && !(this.hold && now < this.ultAt + 6000); }
+    chain(now, gap) { this.combo = now - this.comboAt < gap ? this.combo + 1 : 1; this.comboAt = now; this.gap = Math.min(gap, 6000); if (!this.choose && !this.o.noItems && this.combo % VOLLEY === 0) this.volley = Math.min(3, this.combo / VOLLEY); this.best = Math.max(this.best, this.combo); this.qn++; if (this.combo % FEVER === 0 && this.fx.fever < now) this.heat(now, 6000); return this.combo; }
     heat(now, ms) { this.fx.fever = Math.max(now, this.fx.fever) + ms; this.fevers++; }
     // 황금 친구: 9초 안에 판에서 없애면 아이템 게이지가 가득 찬다
     gild(now, r) { const L = this.live().filter(i => !this.g[i].s); if (!L.length) return 0; this.fx.gold = this.g[(r || this.r).pick(L)].id; this.fx.goldT = now + 9000; return 1; }
@@ -77,7 +82,8 @@
     }
     // 방해를 받음. 방패가 있거나 방금 당했으면 막힌다 (연달아 걸려 아무것도 못 하는 일을 막음)
     hit(k, seed, now, long, wide) {
-      const f = this.fx; if (f.shield > 0) { f.shield--; return [{ t: 'block', k }]; } if (f.safe > now) return [{ t: 'miss', k }];
+      const f = this.fx; if (k === 'junk' && (f.jsafe > now || this.junks >= JUNK[this.kind])) return [{ t: 'miss', k }]; if (f.shield > 0) { f.shield--; return [{ t: 'block', k }]; }
+      if (k === 'junk') { const ev = this.junk(rngOf(seed), Math.max(1, Math.min(3, long | 0))); if (!ev.length) return [{ t: 'miss', k }]; f.jsafe = now + (this.kind === 'train' ? 9000 : 5000); this.junks++; return ev; } if (f.safe > now) return [{ t: 'miss', k }];
       if (k === 'ice' && this.hero === 'pong') return [{ t: 'immune', k }];
       const r = rngOf(seed), ms = ITEMS[k].ms * (long || 1) * (this.hero === 'ikki' ? .7 : 1); f.safe = now + Math.max(4000, ITEMS[k].ms * (long || 1) + 1500);
       if (k === 'ice') { f.iceAt = r.mix(this.live()).slice(0, this.kind === 'train' ? 5 : 6); f.ice = now + ms; return [{ t: 'ice', at: f.iceAt }]; }
@@ -150,6 +156,7 @@
     }
     reroll(r) { r = r || this.r; const L = this.live(); for (let t = 0; t < 200; t++) { const p = r.mix(L.map(i => this.g[i])); L.forEach((i, q) => this.g[i] = p[q]); if (t > 150) L.forEach(i => { if (!this.g[i].s) this.g[i].k = r.int(this.o.colors); }); if (!this.find().length && this.moves_().length) break; } return [{ t: 'mix', at: L.map(i => ({ i, id: this.g[i].id })) }]; }
     mix(r) { return this.reroll(r); }
+    junk(r, n) { const e = r.mix(this.live().filter(i => !this.dust[i])).slice(0, 2 + n); e.forEach(i => this.dust[i] = 1); return e.length ? [{ t: 'dust', at: e }] : []; }
     prank(r) { const e = r.mix(this.live().filter(i => !this.dust[i])).slice(0, 4); e.forEach(i => this.dust[i] = 1); return [{ t: 'dust', at: e }]; }
     wipe(n, now) { const at = this.r.mix(this.live().filter(i => this.dust[i])).slice(0, n); if (!at.length) return []; return this.settle(new Set(at), [], now); }
     tidy(now) { return this.wipe(2, now); }
@@ -179,6 +186,7 @@
     take(L, now) { const ev = []; for (const [a, b, p] of L) { const k = this.g[a].k; this.g[a] = this.g[b] = null; const combo = this.chain(now, 4500), item = this.charge(4 + Math.min(3, combo - 1)); ev.push({ t: 'link', a, b, k, path: p, combo, item }); } if (!this.done() && !this.pairs(1).length) ev.push(...this.mix(this.r)); return ev; }
     mix(r) { const L = this.live(); for (let t = 0; t < 120; t++) { const p = r.mix(L.map(i => this.g[i])); L.forEach((i, q) => this.g[i] = p[q]); if (this.pairs(1).length) break; } if (L.length && !this.pairs(1).length) { const k = L.map(i => this.g[i]).sort((a, b) => a.k - b.k); this.g.fill(null); const s = this.slots(); k.forEach((p, q) => this.g[s[q]] = p); } return [{ t: 'mix', at: this.live().map(i => ({ i, id: this.g[i].id })) }]; }
     slots() { const a = []; for (let i = 0; i < this.g.length; i++) if (!this.hole[i]) a.push(i); return a; }
+    junk(r, n) { const ev = []; for (let q = 0; q < Math.min(2, n) && this.slots().filter(i => !this.g[i]).length >= 2; q++) ev.push(...this.prank(r)); return ev; }
     prank(r) { const e = r.mix(this.slots().filter(i => !this.g[i])).slice(0, 2); if (e.length < 2) return this.mix(r); const k = r.int(this.o.kinds); e.forEach(i => this.g[i] = { id: ++this.id, k }); const ev = [{ t: 'add', at: e.map(i => ({ i, id: this.g[i].id, k })) }]; if (!this.pairs(1).length) ev.push(...this.mix(r)); return ev; }
     magic(n, now) { const ev = []; for (let q = 0; q < n && !this.done(); q++) { const by = {}; let hit = null; for (const i of this.r.mix(this.live())) { const k = this.g[i].k; if (by[k] != null) { hit = [by[k], i]; break; } by[k] = i; } if (hit) ev.push(...this.take([[hit[0], hit[1], null]], now)); } return ev; }
     tidy(now) { return this.magic(1, now); }
@@ -192,7 +200,7 @@
   class Train extends Board {
     constructor(o) {
       super('train', Object.assign({ w: 7, h: 7, colors: 6, cap: 5, twist: 14 }, o)); this.need = 20; const n = this.w * this.h; this.hole = new Array(n).fill(0); (this.o.holes || []).forEach(i => this.hole[i] = 1); let L = this.slots(); while (L.length % 3) { const j = L.splice(this.r.int(L.length), 1)[0]; this.hole[j] = 1; if (!this.whole()) { this.hole[j] = 0; L.unshift(j); } } L = this.slots();
-      this.g = new Array(n).fill(null); L.forEach(i => this.g[i] = { id: ++this.id, k: 0, o: i }); this.line = []; let last = -1; for (let i = 0; i < L.length / 3; i++) { let k; do k = this.r.int(this.o.colors); while (k === last); last = k; this.line.push(k); } this.seat = []; this.wait = []; this.total = L.length; this.no = 0; this.paint(this.r);
+      this.g = new Array(n).fill(null); L.forEach(i => this.g[i] = { id: ++this.id, k: 0, o: i }); this.line = []; let last = -1; for (let i = 0; i < L.length / 3; i++) { let k; do k = this.r.int(this.o.colors); while (k === last); last = k; this.line.push(k); } this.seat = []; this.wait = []; this.total = L.length; this.no = 0; this.paint(this.r); for (let t = 0; t < 12 && !this.solve(); t++) this.paint(this.r);
     }
     slots() { const a = []; for (let i = 0; i < this.hole.length; i++) if (!this.hole[i]) a.push(i); return a; }
     live() { const a = []; this.g.forEach((p, i) => p && a.push(i)); return a; }
@@ -202,41 +210,51 @@
     route(i, G) { G = G || this.g; const from = new Map([[i, -1]]), q = [i]; while (q.length) { const c = q.shift(); if (c < this.w) { const p = []; for (let k = c; k !== -1; k = from.get(k)) p.push(k); return p.reverse(); } for (const j of this.near(c)) if (!from.has(j) && !this.hole[j] && !G[j]) { from.set(j, c); q.push(j); } } return null; }
     open(G) { // 위쪽 출구에서 빈칸을 따라 번지며 닿는 친구들
       G = G || this.g; const seen = new Set(), out = [], q = []; const put = i => { if (seen.has(i) || this.hole[i]) return; seen.add(i); if (G[i]) out.push(i); else q.push(i); }; for (let x = 0; x < this.w; x++) put(x); while (q.length) this.near(q.pop()).forEach(put); return out; }
+    // 빈자리가 생기면 위 친구들이 같은 줄에서 아래로 떨어진다. 구멍(벽)은 받침이 된다
+    fall(G) { const W = this.w; for (let x = 0; x < W; x++) for (let y = this.h - 1, to = y; y >= 0; y--) { const i = y * W + x; if (this.hole[i]) { to = y - 1; continue; } if (G[i]) { if (to !== y) { G[to * W + x] = G[i]; G[i] = null; } to--; } } return G; }
+    settle(ev) { // 떨어진 친구를 알리고, 얼음은 친구를 따라 옮긴다
+      const was = this.g.slice(), at = [], mv = new Map(); this.fall(this.g); this.g.forEach((p, i) => { if (p && was[i] !== p) { mv.set(was.indexOf(p), i); at.push({ id: p.id, i }); } }); this.fx.iceAt = this.fx.iceAt.filter(i => was[i]).map(i => mv.has(i) ? mv.get(i) : i); if (at.length) ev.push({ t: 'fall', at }); }
+    home() { const L = this.wait; this.wait = []; L.forEach(p => { const i = this.g[p.o] ? this.slots().find(j => !this.g[j]) : p.o; this.g[i] = p; }); this.fall(this.g); return L.map(p => ({ id: p.id, i: p.o = this.g.indexOf(p) })); }
     // 반드시 풀리도록 색칠: 나가는 순서를 먼저 정하고 열차 순서대로 칠한 뒤, 대기 3칸 이하로 풀리는 범위에서만 섞는다
     whole() { const E = new Array(this.hole.length).fill(null); return this.slots().every(i => this.route(i, E)); } // 막힌 칸이 없는지
     paint(r) {
       const seats = []; this.line.forEach((k, i) => { for (let s = i === 0 ? this.seat.length : 0; s < 3; s++) seats.push(k); }); this.wait.forEach(p => { const j = seats.indexOf(p.k); if (j >= 0) seats.splice(j, 1); });
-      const G = this.g.slice(), ord = []; for (let n = this.live().length; n > 0; n--) { const i = r.pick(this.open(G)); ord.push(i); G[i] = null; } const col = seats.slice();
+      const G = this.g.slice(), ord = []; for (let n = this.live().length; n > 0; n--) { const i = r.pick(this.open(G)); ord.push(G[i]); G[i] = null; this.fall(G); } const col = seats.slice();
       const peak = () => { let li = 0, st = this.seat.length, w = this.wait.map(p => p.k), top = 0; const fill = () => { let go = 1; while (go) { go = 0; const j = w.indexOf(this.line[li]); if (j >= 0) { w.splice(j, 1); go = 1; if (++st === 3) { st = 0; li++; } } } }; for (const k of col) { if (k === this.line[li]) { if (++st === 3) { st = 0; li++; } } else w.push(k); fill(); top = Math.max(top, w.length); } return top; };
-      const lim = Math.max(3, this.wait.length + 1); for (let t = 0; t < this.o.twist * 4 && col.length > 1; t++) { const a = r.int(col.length), b = Math.min(col.length - 1, a + 1 + r.int(6)); if (col[a] === col[b]) continue;[col[a], col[b]] = [col[b], col[a]]; if (peak() > Math.min(lim, 4)) [col[a], col[b]] = [col[b], col[a]]; } ord.forEach((i, q) => this.g[i].k = col[q]);
+      const lim = Math.max(3, this.wait.length + 1); for (let t = 0; t < this.o.twist * 4 && col.length > 1; t++) { const a = r.int(col.length), b = Math.min(col.length - 1, a + 1 + r.int(6)); if (col[a] === col[b]) continue;[col[a], col[b]] = [col[b], col[a]]; if (peak() > Math.min(lim, 4)) [col[a], col[b]] = [col[b], col[a]]; } ord.forEach((p, q) => p.k = col[q]);
     }
     board(p, ev, from) { this.seat.push(p); const e = { t: 'ride', id: p.id, k: p.k, from, s: this.seat.length - 1 }; ev.push(e); if (this.seat.length === 3) { ev.push({ t: 'leave', k: this.line[0], ids: this.seat.map(q => q.id) }); this.seat = []; this.line.shift(); this.no++; return 1; } return 0; }
     flow(ev) { let n = 0, go = 1; while (go && this.line.length) { go = 0; const j = this.wait.findIndex(p => p.k === this.line[0]); if (j >= 0) { const p = this.wait.splice(j, 1)[0]; n += 1 + 3 * this.board(p, ev, 'wait'); go = 1; } } return n; }
     act(c, now) {
       const i = c.a, p = this.g[i]; if (!p) return [{ t: 'bad', a: i }]; if (this.iced(i, now)) return [{ t: 'bad', a: i, ice: 1 }]; const path = this.route(i); if (!path) return [{ t: 'bad', a: i, far: 1 }];
-      const same = p.k === this.line[0]; if (!same && this.wait.length >= this.cap(now)) return [{ t: 'bad', a: i, full: 1 }]; this.moves++; this.g[i] = null; const ev = [{ t: 'walk', id: p.id, path }]; let n = 0;
+      const same = p.k === this.line[0]; if (!same && this.wait.length >= this.cap(now)) return [{ t: 'bad', a: i, full: 1 }]; this.moves++; this.g[i] = null; const ev = [{ t: 'walk', id: p.id, path }]; this.settle(ev); let n = 0;
       if (same) { n += 2 + 3 * this.board(p, ev, i); n += this.flow(ev); } else { this.wait.push(p); ev.push({ t: 'sit', id: p.id, s: this.wait.length - 1 }); }
       const combo = same ? this.chain(now, 5000) : (this.combo = 0), item = this.charge(n + (same ? Math.min(2, combo * .4) : .4)); ev.push({ t: 'end', combo, item }); return ev.concat(this.jam(now));
     }
     stuck(now) { return this.line.length && this.wait.length >= this.cap(now) && !this.open().some(i => this.g[i].k === this.line[0]); }
     jam(now) { // 꽉 막히면 대기하던 친구들이 원래 자리로 돌아간다. 잠깐 쉬는 것이 벌칙
-      if (this.done() || !this.stuck(now)) return []; const back = []; this.wait.forEach(p => { let i = p.o; if (this.g[i]) i = this.slots().find(j => !this.g[j]); this.g[i] = p; p.o = i; back.push({ id: p.id, i }); }); this.wait = []; this.combo = 0; const ev = [{ t: 'jam', back }]; if (!this.solve()) { this.paint(this.r); ev.push(this.look_()); } return ev;
+      if (this.done() || !this.stuck(now)) return []; const back = this.home(); this.combo = 0; const ev = [{ t: 'jam', back }]; if (!this.solve()) { this.paint(this.r); ev.push(this.look_()); } return ev;
     }
     look_() { return { t: 'mix', at: this.live().map(i => ({ i, id: this.g[i].id, k: this.g[i].k })) }; }
-    solve() { const c = Object.create(Train.prototype); Object.assign(c, this, { g: this.g.slice(), line: this.line.slice(), seat: this.seat.slice(), wait: this.wait.slice(), fx: { lock: 0, ice: 0, iceAt: [] } }); for (let n = 0; n < 200; n++) { if (!c.line.length || c.live().length + c.wait.length === 0) return 1; const m = c.ai(null, 3, 0); if (!m) return 0; const p = c.g[m.a]; c.g[m.a] = null; if (p.k === c.line[0]) { c.board(p, [], 0); } else { if (c.wait.length >= 5) return 0; c.wait.push(p); } c.flow([]); if (c.wait.length >= 5 && !c.open().some(i => c.g[i].k === c.line[0])) return 0; } return 0; }
+    solve() { const c = Object.create(Train.prototype); Object.assign(c, this, { g: this.g.slice(), line: this.line.slice(), seat: this.seat.slice(), wait: this.wait.slice(), fx: { lock: 0, ice: 0, iceAt: [] } }); for (let n = 0; n < 200; n++) { if (!c.line.length || c.live().length + c.wait.length === 0) return 1; const m = c.ai(null, 3, 0); if (!m) return 0; const p = c.g[m.a]; c.g[m.a] = null; c.fall(c.g); if (p.k === c.line[0]) { c.board(p, [], 0); } else { if (c.wait.length >= 5) return 0; c.wait.push(p); } c.flow([]); if (c.wait.length >= 5 && !c.open().some(i => c.g[i].k === c.line[0])) return 0; } return 0; }
     mix(r) { this.paint(r); return [this.look_()]; }
+    // 새 승객 셋이 위에서 떨어지고, 그 색 열차가 맨 뒤에 한 대 더 온다
+    junk(r, n) {
+      const add = []; for (let q = 0; q < Math.min(2, n); q++) { const e = r.mix(this.slots().filter(i => !this.g[i])).slice(0, 3); if (e.length < 3) break; const k = r.int(this.o.colors); this.line.push(k); e.forEach(i => { this.g[i] = { id: ++this.id, k, o: i }; add.push(this.g[i]); }); }
+      if (!add.length) return []; const old = this.g.slice(); this.fall(this.g); const mv = []; this.g.forEach((p, i) => { if (p && old[i] !== p && !add.includes(p)) mv.push({ id: p.id, i }); }); add.forEach(p => p.o = this.g.indexOf(p)); const ev = [{ t: 'add', at: add.map(p => ({ i: p.o, id: p.id, k: p.k })) }]; if (mv.length) ev.push({ t: 'fall', at: mv }); if (!this.solve()) { this.paint(this.r); ev.push(this.look_()); } return ev;
+    }
     prank(r, now) { this.fx.lock = now + 12000 * (this.hero === 'ikki' ? .7 : 1); return [{ t: 'lock' }].concat(this.wait.length >= this.cap(now) ? this.jam(now) : []); }
-    tidy(now) { const ev = [], b = []; this.wait.forEach(p => { let i = p.o; if (this.g[i]) i = this.slots().find(j => !this.g[j]); this.g[i] = p; p.o = i; b.push({ id: p.id, i }); }); this.wait = []; if (b.length) ev.push({ t: 'back', back: b }); if (!this.solve()) { this.paint(this.r); ev.push(this.look_()); } return ev; }
+    tidy(now) { const ev = [], b = this.home(); if (b.length) ev.push({ t: 'back', back: b }); if (!this.solve()) { this.paint(this.r); ev.push(this.look_()); } return ev; }
     smash(now) { // 지금 열차를 바로 채움: 대기 자리는 이미 비었으므로 판에서 같은 색을 데려온다
-      const ev = []; let n = 0; const k = this.line[0]; while (this.line.length && this.line[0] === k && n < 3) { const i = this.live().find(j => this.g[j].k === k); if (i == null) break; const p = this.g[i]; this.g[i] = null; n++; ev.push({ t: 'walk', id: p.id, path: [i], fly: 1 }); if (this.board(p, ev, i)) break; } this.flow(ev); ev.push({ t: 'end', combo: 0, item: 0 }); return ev.concat(this.jam(now)); }
+      const ev = []; let n = 0; const k = this.line[0]; while (this.line.length && this.line[0] === k && n < 3) { const i = this.live().find(j => this.g[j].k === k); if (i == null) break; const p = this.g[i]; this.g[i] = null; n++; ev.push({ t: 'walk', id: p.id, path: [i], fly: 1 }); this.settle(ev); if (this.board(p, ev, i)) break; } this.flow(ev); ev.push({ t: 'end', combo: 0, item: 0 }); return ev.concat(this.jam(now)); }
     // 막고 있는 친구를 치우면 열차에 탈 친구가 나오는지까지 본다
     ai(r, lv, now) {
       const O = this.open().filter(i => !this.iced(i, now)); if (!O.length) return null; const cur = this.line[0], hit = O.filter(i => this.g[i].k === cur); if (hit.length) { let b = hit[0], bv = -1; hit.forEach(i => { const v = this.gain(i, lv > 1 ? 2 : 1); if (v > bv) { bv = v; b = i; } }); return { a: b }; }
       if (this.wait.length >= this.cap(now)) return null; if (r && lv < 2 && r() < [.45, .18][lv]) return { a: r.pick(O) }; let b = O[0], bv = -1e9; const room = this.cap(now) - this.wait.length; for (const i of O) { const at = this.line.indexOf(this.g[i].k); let v = this.gain(i, lv > 1 ? 3 : 1) * 10 - (at < 0 ? 20 : at * 2) + this.wait.filter(p => p.k === this.g[i].k).length; const dep = this.dig(i, room); v += dep ? (30 - dep * 6) : 0; if (v > bv) { bv = v; b = i; } } return { a: b };
     }
-    gain(i, n) { const p = this.g[i]; this.g[i] = null; const s = this.line.slice(0, n), v = this.open().filter(j => s.includes(this.g[j].k)).length; this.g[i] = p; return v; }
+    gain(i, n) { const G = this.g.slice(), s = this.line.slice(0, n); G[i] = null; this.fall(G); return this.open(G).filter(j => s.includes(G[j].k)).length; }
     dig(i, room) { // i를 치운 뒤 몇 명 더 치워야 지금 색이 나오나 (0 = 못 찾음)
-      const G = this.g.slice(), cur = this.line[0]; G[i] = null; let F = [[G, 1]]; const go = (g, d) => { const O = this.open(g); if (O.some(j => g[j].k === cur)) return d; if (d >= Math.min(room, 3)) return 0; let m = 0; for (const j of O) { if (i >= 0 && !this.near(j).some(q => !g[q])) continue; const t = g[j]; g[j] = null; const v = go(g, d + 1); g[j] = t; if (v && (!m || v < m)) m = v; if (m === d + 1) break; } return m; }; return go(F[0][0], 1);
+      const G = this.g.slice(), cur = this.line[0]; G[i] = null; this.fall(G); let F = [[G, 1]]; const go = (g, d) => { const O = this.open(g); if (O.some(j => g[j].k === cur)) return d; if (d >= Math.min(room, 3)) return 0; let m = 0; for (const j of O) { if (i >= 0 && !this.near(j).some(q => !g[q])) continue; const h = g.slice(); h[j] = null; const v = go(this.fall(h), d + 1); if (v && (!m || v < m)) m = v; if (m === d + 1) break; } return m; }; return go(F[0][0], 1);
     }
     hint(now) { return this.ai(null, 3, now); }
     snap() { return this.g.map((p, i) => this.hole[i] ? '#' : p ? String.fromCharCode(48 + p.k) : '.').join('') + '|' + this.wait.map(p => p.k).join('') + '|' + this.line.slice(0, 3).join('') + '|' + this.seat.length; }
@@ -277,11 +295,11 @@
         const bad = b.fx.ice > now || b.fx.cloud > now || b.fx.lock > now; let j = b.offers.findIndex(([y]) => y === 'clean' ? bad : y === 'shield' ? !b.fx.shield : true); if (j < 0 && b.offers.length > 1) j = 0;
         if (j < 0) this.useAt = now + 800; else { this.useAt = 0; use(b.offers.splice(j, 1)[0][0]); if (b.done()) return null; } } } }
       else if (b.offers.length && now > this.useAt) { if (!this.useAt) this.useAt = now + 1500 + this.r() * 2500; else { this.useAt = 0; const [x, y] = b.offers.shift(); const bad = b.fx.ice > now || b.fx.cloud > now || b.fx.lock > now; const k = y === 'clean' && bad ? y : x; b.charge(0); use(k); if (b.done()) return null; } }
-      if (b.uv >= b.un) { if (!this.ua) this.ua = now + 1500 + this.r() * 3500; else if (now > this.ua) { this.ua = 0; use('ult'); if (b.done()) return null; } }
+      if (b.ready(now, foe && foe.fx && foe.fx.safe > now)) { use('ult'); if (b.done()) return null; }
       if (now < this.at) return null; const T = THINK[b.kind][this.lv] * (b.fx.cloud > now ? 1.35 : 1) * (b.fx.look > now ? .75 : 1); this.at = now + T * (.65 + this.r() * .7); const m = b.ai(this.r, this.lv, now); return m ? b.act(m, now) : null;
     }
   }
 
-  const api = { rngOf, KINDS, KNAME, ITEMS, ATK, AID, ULT, FEVER, EVT, QUEST, plan, points, Boss, BOSS, HEROES, make, VS, Bot, THINK };
+  const api = { JUNK, rngOf, KINDS, KNAME, ITEMS, ATK, AID, ULT, FEVER, EVT, QUEST, plan, points, Boss, BOSS, HEROES, make, VS, Bot, THINK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MC = api;
 })(typeof self !== 'undefined' ? self : this);
