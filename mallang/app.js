@@ -73,7 +73,7 @@
   // 판을 다 풀면 보너스를 받고 바로 다음 판
   function nextBoard(i) {
     const m = M, s = m.sides[i], o = s.b, S = MV.scene(), c = s.v.center(), n = m.co ? 600 : 1000; gain(i, n); if (!i) { m.boards++; SFX('win'); } s.bn = (s.bn || 0) + 1; S.say(c[0], c[1], '완성! +' + n, 90 * S.dpr * (s.mk ? .55 : 1));
-    setTimeout(() => { if (M !== m || m.over) return; const b = MC.make(Object.assign({ kind: m.k, seed: (m.seed + s.bn * 104729) >>> 0, hero: s.hero, solo: m.solo, coop: m.co ? 1 : 0 }, VS[m.k])); ['gauge', 'offers', 'combo', 'best', 'uv', 'fevers', 'qn'].forEach(q => b[q] = o[q]); ['fever', 'look', 'shield', 'safe', 'quest'].forEach(q => b.fx[q] = o.fx[q]); b.comboAt = clk; s.b = b; m.done[i] = 0; if (s.bot) s.bot.b = b; if (!s.mk) s.v.bind(b); items(); prog(); }, 900);
+    setTimeout(() => { if (M !== m || m.over) return; const b = MC.make(Object.assign({ kind: m.k, seed: (m.seed + s.bn * 104729) >>> 0, hero: s.hero, solo: m.solo, coop: m.co ? 1 : 0 }, VS[m.k])); ['gauge', 'offers', 'shots', 'combo', 'best', 'uv', 'fevers', 'qn'].forEach(q => b[q] = o[q]); ['fever', 'look', 'shield', 'safe', 'quest'].forEach(q => b.fx[q] = o.fx[q]); b.comboAt = clk; s.b = b; m.done[i] = 0; if (s.bot) s.bot.b = b; if (!s.mk) s.v.bind(b); items(); prog(); }, 900);
   }
   // ───────── 별 상점 ─────────
   const TABS = { hat: '모자', tile: '타일', fx: '터질 때', bg: '배경' }, NONE = { hat: '모자 없음', tile: '기본 타일', fx: '별빛 팡', bg: '게임별 배경' };
@@ -111,14 +111,41 @@
   function help(back) {
     back = back || home; const HK = back === hub && ST.game !== 'all' ? [ST.game] : KINDS;
     show('help', top('놀이 방법') + `<div class="body">${HK.map(k => `<section class="${HK.length < 2 ? 'wide' : ''}"><h3>${ico(KI[k])}${KNAME[k]}</h3><ol>${HOW[k].map(s => `<li>${s}</li>`).join('')}</ol></section>`).join('')}
-      <section class="wide"><h3>${itemIco('prank')}아이템</h3><p>퍼즐을 풀면 게이지가 차고, 가득 차면 <b>방해</b>와 <b>도움</b> 중 하나를 골라 바로 써요. 두 번까지 모아 둘 수 있어요. 방해를 한 번 맞으면 잠깐은 다시 걸리지 않고, 뒤처진 쪽은 게이지가 더 빨리 차요.</p>
+      <section class="wide"><h3>${itemIco('prank')}아이템</h3><p>퍼즐을 풀면 게이지가 차고, 가득 차면 <b>방해</b>는 상대에게 저절로 날아가고, <b>도움</b>은 두 개까지 모아 두었다가 눌러서 써요. 협동전과 기록 도전에서는 도움 둘 중 하나를 골라요. 방해를 한 번 맞으면 잠깐은 다시 걸리지 않고, 뒤처진 쪽은 게이지가 더 빨리 차요.</p>
       <div class="items">${ART.map(k => `<div class="${ITEMS[k].atk ? 'atk' : 'aid'}">${itemIco(k)}<b>${ITEMS[k].name}</b><small>${ITEMS[k].atk ? '방해' : '도움'}</small></div>`).join('')}</div></section>
       <section class="wide"><h3>${ico(8)}신나는 규칙</h3><ol><li><b>피버</b> 끊기지 않고 8번 이어 풀면 6초 동안 게이지·점수·공격력이 두 배!</li><li><b>필살기</b> 퍼즐을 풀수록 차올라요. 캐릭터마다 기술이 달라요.</li><li><b>황금 친구</b> 별이 붙은 조각을 9초 안에 없애면 아이템이 바로 나와요.</li><li><b>돌발 이벤트</b> 게이지 두 배, 별똥별, 모두 피버, 깜짝 미션이 두 사람에게 똑같이 찾아와요.</li></ol></section>
       <section class="wide"><h3>${itemIco('cloud')}협동전</h3><p>친구와 함께 3분 안에 먹구름 대왕의 체력을 모두 깎으세요. 퍼즐을 풀 때마다 공격이 돼요. 대왕이 공격을 준비할 때 둘이 힘을 모아 때리면 <b>공격을 끊을 수 있어요</b>. 방패와 물약은 <b>둘 다에게</b> 듣고, 6초 안에 둘이 필살기를 쓰면 <b>합동 필살기</b>가 터져요.</p></section>
-      <section class="wide"><h3>키보드</h3><p>방향키로 움직이고 스페이스로 고르기, 1·2로 아이템 선택, 3으로 필살기, Esc로 멈추기.<br>둘이서: 왼쪽은 WASD·스페이스·Q·E·R(필살기), 오른쪽은 방향키·엔터·&lt;·&gt;·/(필살기)</p></section></div>`, back); on(ui, { back });
+      <section class="wide"><h3>키보드</h3><p>방향키로 움직이고 스페이스로 고르기, Esc로 멈추기. 둘이서 할 때 왼쪽은 WASD와 스페이스, 오른쪽은 방향키와 엔터.<br>아이템 1 · 아이템 2 · 필살기 키: 혼자·온라인 <b>${keys('s').map(kn).join(' ')}</b> / 둘이서 왼쪽 <b>${keys('l').map(kn).join(' ')}</b> / 둘이서 오른쪽 <b>${keys('r').map(kn).join(' ')}</b><br>이 키들은 설정에서 바꿀 수 있어요.</p></section></div>`, back); on(ui, { back });
   }
-  const optHtml = () => `<label>배경음악<input type="range" min="0" max="1" step=".05" value="${ST.m}" data-o="m"></label><label>효과음<input type="range" min="0" max="1" step=".05" value="${ST.s}" data-o="s"></label><label class="ck"><input type="checkbox" data-o="calm" ${ST.calm ? 'checked' : ''}>화면 흔들림 끄기</label>`;
-  const optOn = r => $$('[data-o]', r).forEach(i => i.oninput = () => { ST[i.dataset.o] = i.type === 'checkbox' ? +i.checked : +i.value; VOL(ST.m, ST.s); const s = MV.scene(); if (s) s.calm = ST.calm; save(); });
+  // ───────── 단축키: 혼자·온라인(s), 둘이서 왼쪽(l)·오른쪽(r). 순서는 아이템 1, 아이템 2, 필살기 ─────────
+  const KEYS = { s: ['Digit1', 'Digit2', 'Digit3'], l: ['KeyQ', 'KeyE', 'KeyR'], r: ['Comma', 'Period', 'Slash'] }, SIGN = { Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=' };
+  const kc = e => e.code.replace(/^Numpad(\d)$/, 'Digit$1'), kn = c => SIGN[c] || c.replace(/^(Digit|Key)/, ''), okKey = c => (/^(Digit\d|Key[A-Z])$/.test(c) || !!SIGN[c]) && !/^Key[WASD]$/.test(c);
+  const keys = g => { const k = (ST.keys || {})[g]; return Array.isArray(k) && k.length === 3 && k.every(okKey) && new Set(k).size === 3 ? k : KEYS[g]; };
+  let grab = null; // 새 키를 기다리는 단추
+  const keyHtml = () => {
+    const G = { s: '혼자·온라인', l: '둘이서 왼쪽', r: '둘이서 오른쪽' }, L = M && !hud.hidden ? M.mode === 'two' ? ['l', 'r'] : ['s'] : ['s', 'l', 'r'];
+    return `<div class="kset"><h3>단축키</h3><p class="kmsg">바꿀 칸을 누른 뒤 원하는 키를 누르세요</p><div class="kg"><i></i><i>아이템 1</i><i>아이템 2</i><i>필살기</i>${L.map(g => `<b>${G[g]}</b>${keys(g).map((c, j) => `<button type="button" data-key="${g}${j}">${kn(c)}</button>`).join('')}`).join('')}</div><button type="button" class="kdef" data-key="def">단축키 처음대로</button></div>`;
+  };
+  const keyOn = r => {
+    const box = $('.kset', r); if (!box) return; const say = t => { $('.kmsg', box).textContent = t; };
+    const draw = t => { grab = null; $$('.kg button', box).forEach(b => { b.classList.remove('on'); b.textContent = kn(keys(b.dataset.key[0])[b.dataset.key[1]]); }); if (t) say(t); };
+    box.onclick = e => {
+      const b = e.target.closest('[data-key]'); if (!b) return; SFX('ui'); b.blur();
+      if (b.dataset.key === 'def') { ST.keys = null; save(); return draw('처음 단축키로 되돌렸어요'); }
+      const same = grab && grab.b === b; draw(); if (same) return say('바꿀 칸을 누른 뒤 원하는 키를 누르세요');
+      b.classList.add('on'); b.textContent = '…'; say('이제 원하는 키를 누르세요 (Esc는 취소)'); grab = { b, draw, say };
+    };
+  };
+  addEventListener('keydown', e => {
+    if (!grab) return; if (over.hidden || !grab.b.isConnected) { grab = null; return; }
+    e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; if (e.code === 'Escape') return grab.draw('취소했어요');
+    const c = kc(e); if (!okKey(c)) return grab.say('그 키는 쓸 수 없어요. 숫자나 글자 키를 눌러 주세요 (W·A·S·D 제외)');
+    const g = grab.b.dataset.key[0], j = +grab.b.dataset.key[1], K = { s: [...keys('s')], l: [...keys('l')], r: [...keys('r')] }, was = K[g][j]; let sw = 0;
+    (g === 's' ? ['s'] : ['l', 'r']).forEach(q => K[q].forEach((x, n) => { if (x === c && !(q === g && n === j)) { K[q][n] = was; sw = 1; } }));
+    K[g][j] = c; ST.keys = K; save(); SFX('ui'); grab.draw(sw ? `이미 쓰던 키라서 서로 바꿨어요: ${kn(c)}` : `${kn(c)} 키로 바꿨어요`);
+  }, true);
+  const optHtml = () => `<label>배경음악<input type="range" min="0" max="1" step=".05" value="${ST.m}" data-o="m"></label><label>효과음<input type="range" min="0" max="1" step=".05" value="${ST.s}" data-o="s"></label><label class="ck"><input type="checkbox" data-o="calm" ${ST.calm ? 'checked' : ''}>화면 흔들림 끄기</label>${keyHtml()}`;
+  const optOn = r => { keyOn(r); $$('[data-o]', r).forEach(i => i.oninput = () => { ST[i.dataset.o] = i.type === 'checkbox' ? +i.checked : +i.value; VOL(ST.m, ST.s); const s = MV.scene(); if (s) s.calm = ST.calm; save(); }); };
   function opt() { pop(`<h2>설정</h2><div class="opts">${optHtml()}</div><button class="main" data-a="ok">닫기</button>`); optOn(over); on(over, { ok: () => over.hidden = true }); }
 
   // ───────── 고르기: AI 대전, 둘이서 ─────────
@@ -194,9 +221,11 @@
   function bubble(i, h) { const e = M && M.sides[i] && M.sides[i].el; if (!e) return; const b = $('em', e); b.innerHTML = h; b.className = ''; void b.offsetWidth; b.className = 'on'; }
   function face(i, p, ms) { const s = M.sides[i]; if (!s || !s.el) return; const g = $('img', s.el); g.src = look(s, p); clearTimeout(s.ft); if (ms) s.ft = setTimeout(() => g.src = look(s), ms); }
 
-  // 아이템 단추: 방해 하나와 도움 하나
+  // 아이템 단추: 대전은 모아 둔 도움 두 개(방해는 저절로 나감), 협동전·기록 도전은 둘 중 하나 고르기
   function items() {
-    if (!M) return; $$('.its', hud).forEach(e => { const b = M.sides[+e.dataset.i].b, o = b.offers[0], sig = (o || []).join() + b.offers.length; if (e.sig !== sig) { e.sig = sig; e.classList.toggle('on', !!o); $$('button:not(.ult)', e).forEach((q, j) => { q.disabled = !o; q.className = o ? ITEMS[o[j]].atk ? 'atk' : 'aid' : ''; q.innerHTML = o ? `${itemIco(o[j])}<span><b>${ITEMS[o[j]].name}</b><small>${ITEMS[o[j]].d[b.kind]}</small></span>` : '<span class="q">?</span>'; }); if (o) SFX('item'); } const f = M.sides[1 - e.dataset.i], sf = f && (f.b ? f.b.fx.safe > clk : f.fx.sf); $$('button:not(.ult)', e).forEach((q, j) => o && q.classList.toggle('hold', !!(sf && ITEMS[o[j]].atk))); $('.gz i', e).style.width = Math.min(100, b.gauge / b.need * 100) + '%'; $('.gz span', e).textContent = b.offers.length > 1 ? '아이템 2개!' : o ? '하나를 골라 쓰세요' : '아이템'; const u = $('.ult', e), full = b.uv >= b.un, us = b.hero + full; $('i', u).style.width = Math.min(100, b.uv / b.un * 100) + '%'; if (u.sig !== us) { u.sig = us; u.disabled = !full; u.classList.toggle('full', full); $('span', u).innerHTML = `<b>필살기 ${ULT[b.hero].name}</b><small>${full ? ULT[b.hero].d : ''}</small>`; if (full && M.phase === 'play') SFX('item'); } status(+e.dataset.i, $('.evl', e)); });
+    if (!M) return; $$('.its', hud).forEach(e => { const b = M.sides[+e.dataset.i].b, o = b.offers[0], L = b.choose ? o || [] : b.offers.map(v => v[0]), n = b.offers.length; e.classList.toggle('on', !!o);
+      $$('button:not(.ult)', e).forEach((q, j) => { const k = L[j] || '', sg = k + (b.choose ? n : ''); if (q.sig === sg) return; const up = k && q.sig !== undefined; q.sig = sg; q.disabled = !k; q.className = k ? 'aid' : ''; q.innerHTML = k ? `${itemIco(k)}<span><b>${ITEMS[k].name}</b><small>${ITEMS[k].d[b.kind]}</small></span>` : '<span class="q">?</span>'; if (up && n >= (e.n || 0)) SFX('item'); }); e.n = n; const kk = keys(M.mode === 'two' ? +e.dataset.i ? 'r' : 'l' : 's'); [...$$('button:not(.ult)', e), $('.ult', e)].forEach((q, j) => { const t = kn(kk[j]); if (q.dataset.k !== t) q.dataset.k = t; });
+      const shot = b.shots[0]; e.classList.toggle('shot', !!shot); $('.gz i', e).style.width = Math.min(100, b.gauge / b.need * 100) + '%'; $('.gz span', e).textContent = shot ? `${ITEMS[shot].name} ${b.fireAt && clk > b.fireAt + 100 ? '발사 대기 중' : '자동 발사!'}` : b.choose ? n > 1 ? '아이템 2개!' : o ? '하나를 골라 쓰세요' : '아이템' : o ? '도움은 눌러서 쓰세요' : '아이템'; const u = $('.ult', e), full = b.uv >= b.un, us = b.hero + full; $('i', u).style.width = Math.min(100, b.uv / b.un * 100) + '%'; if (u.sig !== us) { u.sig = us; u.disabled = !full; u.classList.toggle('full', full); $('span', u).innerHTML = `<b>필살기 ${ULT[b.hero].name}</b><small>${full ? ULT[b.hero].d : ''}</small>`; if (full && M.phase === 'play') SFX('item'); } status(+e.dataset.i, $('.evl', e)); });
   }
   // 지금 일어나는 일 한 줄: 미션, 황금 친구, 피버, 게이지 두 배
   function status(i, e) { const b = M.sides[i].b, f = b.fx, L = t => Math.ceil((t - clk) / 1000) + '초', t = f.quest > clk ? `미션 ${Math.min(MC.QUEST, b.qn)}/${MC.QUEST} · ${L(f.quest)}` : f.gold && f.goldT > clk ? `황금 친구를 찾아요 · ${L(f.goldT)}` : f.fever > clk ? `🔥 피버! ${L(f.fever)}` : M.rush > clk ? `게이지 두 배 · ${L(M.rush)}` : ''; if (e.textContent !== t) { e.textContent = t; e.classList.toggle('on', !!t); } }
@@ -206,7 +235,7 @@
     if (m.co) { gain(i, 500); m.co.ut[i] = clk; if (clk - m.co.ut[1 - i] < 6000) { gain(i, Math.round(m.co.boss.max * .06)); m.co.ut = [-1e9, -1e9]; if (m.mode === 'net') NET.send({ k: 'duo' }); together(); } } apply(i, u.ev.filter(e => e.t !== 'ult')); if (u.atk) strike(i, u.atk); items(); after(i);
   }
   function together() { add('duo'); check(); toast('💥 합동 필살기! 대왕이 크게 휘청였어요', 2200); SFX('win'); MV.scene().shake(.012); }
-  function useItem(i, j) { const s = M.sides[i]; if (M.phase !== 'play' || M.pause || !s.b || !s.b.offers.length || s.b.done()) return; const k = s.b.offers.shift()[j]; s.b.charge(0); if (i === 0) { add('item'); check(); } cast(i, k); items(); }
+  function useItem(i, j) { const s = M.sides[i]; if (M.phase !== 'play' || M.pause || !s.b || s.b.done()) return; const b = s.b; if (b.choose ? !b.offers.length : !b.offers[j] || clk - (s.ua || -1e9) < 300) return; s.ua = clk; const k = b.choose ? b.offers.shift()[j] : b.offers.splice(j, 1)[0][0]; b.charge(0); if (i === 0) { add('item'); check(); } cast(i, k); items(); }
   function cast(i, k) {
     const m = M, s = m.sides[i], f = m.sides[1 - i], S = MV.scene(), d = S.dpr, now = clk; if (!ITEMS[k].atk) { apply(i, s.b.aid(k, now)); SFX('aid'); bubble(i, itemIco(k)); if (m.co && f && (k === 'shield' || k === 'clean')) { bubble(1 - i, itemIco(k)); if (f.b && !f.b.done()) { apply(1 - i, f.b.aid(k, now)); after(1 - i); } else if (m.mode === 'net') NET.send({ k: 'gift', i: k }); } if (m.mode === 'net') NET.send({ k: 'aid', i: k }); return after(i); }
     if (f && !m.co) strike(i, k);
@@ -244,7 +273,7 @@
   addEventListener('keydown', e => {
     if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.code === 'Escape') { if (!hud.hidden && over.hidden) return pause(); if (!hud.hidden && M && M.pause) return resume(); if (!over.hidden && hud.hidden) { over.hidden = true; return; } if (hud.hidden && leave) leave(); return; }
     if (scr === 'talk' && hud.hidden && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); return $('.say').click(); } if (!M || hud.hidden || M.phase !== 'play' || M.pause) return; const duo = M.mode === 'two', A = { KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] }, B = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }, r = duo ? 1 : 0; let u = 1;
-    if (A[e.code]) key(0, ...A[e.code]); else if (B[e.code]) key(r, ...B[e.code]); else if (e.code === 'Space') { if (!e.repeat) key(0, 0, 0, 1); } else if (e.code === 'Enter') { if (!e.repeat) key(r, 0, 0, 1); } else if (e.code === 'KeyQ' || (!duo && e.code === 'Digit1')) useItem(0, 0); else if (e.code === 'KeyE' || (!duo && e.code === 'Digit2')) useItem(0, 1); else if (e.code === 'KeyR' || (!duo && e.code === 'Digit3')) useUlt(0); else if (duo && e.code === 'Slash') useUlt(1); else if (duo && e.code === 'Comma') useItem(1, 0); else if (duo && e.code === 'Period') useItem(1, 1); else u = 0; if (u) e.preventDefault();
+    if (A[e.code]) key(0, ...A[e.code]); else if (B[e.code]) key(r, ...B[e.code]); else if (e.code === 'Space') { if (!e.repeat) key(0, 0, 0, 1); } else if (e.code === 'Enter') { if (!e.repeat) key(r, 0, 0, 1); } else { const c = kc(e), go = (g, i) => { const j = keys(g).indexOf(c); if (j < 0) return 0; if (!e.repeat) j < 2 ? useItem(i, j) : useUlt(i); return 1; }; if (e.ctrlKey || e.metaKey || e.altKey) u = 0; else u = duo ? go('l', 0) || go('r', 1) : go('s', 0) || go('l', 0); } if (u) e.preventDefault();
   });
 
   // ───────── 시계: 화면이 가려져도 온라인 경기는 계속 흐르도록 그림과 분리 ─────────
@@ -257,6 +286,7 @@
       if (b.fevers > q.fv) { q.fv = b.fevers; if (!i) { add('fev'); check(); } if (!q.mk) { const c = q.v.center(); SFX('go'); MV.scene().say(c[0], c[1], '피버!', 100 * MV.scene().dpr); } }
       if (b.took(clk)) { gain(i, 300); if (!i) { add('gold'); check(); } if (!q.mk) { const c = q.v.center(); SFX('win'); MV.scene().say(c[0], c[1] - 90 * MV.scene().dpr, '황금 친구! 아이템!', 70 * MV.scene().dpr); } }
       if (x.quest > clk && b.qn >= MC.QUEST) { x.quest = 0; b.uv = b.un; if (!i) { add('quest'); check(); } if (!q.mk) { const c = q.v.center(); SFX('win'); MV.scene().say(c[0], c[1] + 90 * MV.scene().dpr, '미션 성공! 필살기 가득', 66 * MV.scene().dpr); } }
+      if (f && !m.co && !b.done() && !(f.b && f.b.done())) { const k = b.fire(clk, f.b ? f.b.fx.safe > clk : f.fx.sf); if (k) { if (!i) { add('item'); check(); } strike(i, k); } }
       if (q.bot) { const ev = q.bot.step(clk, m.co ? null : f, k => k === 'ult' ? useUlt(i) : cast(i, k)); if (ev && !q.b.done()) apply(i, ev); if (M === m && !m.over) after(i); } });
     if (M !== m || m.over) return; if (m.co) { bossTick(); if (M !== m || m.over) return; } if (m.haze && m.t > m.hz) { m.hz += m.haze * 1000; const k = MC.ATK[Math.random() * 4 | 0]; toast(`<img src="${pic('cloudking', 1)}" alt=""> 먹구름 대왕의 심술!`, 1500); SFX('warn'); hurt(0, k, Math.random() * 1e9 | 0, .8); }
     items(); if (m.mode === 'net') netTick(t); if (left <= 0 && !m.over) { if (m.co) { if (m.mode !== 'net' || NET.role === 'host') coEnd(-1); } else if (m.mode === 'net') { if (NET.role === 'host') netJudge(1); } else if (m.solo) finish(-1); else { const d = m.sides[0].p - m.sides[1].p; finish(Math.abs(d) < .001 ? 2 : d > 0 ? 0 : 1, 1); } }

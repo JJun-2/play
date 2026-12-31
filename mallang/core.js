@@ -38,32 +38,41 @@
   };
   const FEVER = 8; // 이만큼 이어 풀면 피버
 
+  // 대전은 게이지 한 번에 방해와 도움을 모두 얻으므로 조금 천천히 찬다
+  const SLOW = .74;
   class Board {
     constructor(kind, o) {
       this.kind = kind; this.o = o; this.r = rngOf(o.seed || 1); this.hero = o.hero || ''; this.w = o.w; this.h = o.h; this.id = 0;
       this.fx = { ice: 0, iceAt: [], cloud: 0, cloudAt: [], look: 0, lock: 0, safe: 0, fever: 0, gold: 0, goldT: 0, shield: this.hero === 'bori' ? 1 : 0 };
-      this.gauge = 0; this.offers = []; this.combo = 0; this.comboAt = -1e9; this.moves = 0; this.best = 0; this.rate = 1; this.uv = 0; this.fevers = 0; this.qn = 0;
+      this.gauge = 0; this.offers = []; this.shots = []; this.fireAt = 0; this.combo = 0; this.comboAt = -1e9; this.moves = 0; this.best = 0; this.rate = 1; this.uv = 0; this.fevers = 0; this.qn = 0;
     }
     in(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h; }
     iced(i, now) { return this.fx.ice > now && this.fx.iceAt.includes(i); }
     done() { return this.progress() >= 1; }
     get un() { return this.need * 3.2 * ((ULT[this.hero] || {}).c || 1); }
-    // 게이지가 차면 방해 하나와 도움 하나를 보여 주고 하나만 고르게 한다. 최대 2번까지 쌓인다
+    // 대전: 게이지가 차면 방해는 저절로 나가고(fire), 도움은 두 개까지 모아 두고 눌러 쓴다. 협동전·기록 도전: 도움 둘 중 하나를 고른다
+    get choose() { return !!(this.o.coop || this.o.solo); }
     charge(n) {
       if (this.o.noItems) return 0; this.uv = Math.min(this.un, this.uv + n);
-      this.gauge += n * (this.hero === 'kong' ? 1.15 : 1) * this.rate; let got = 0;
-      while (this.gauge >= this.need && this.offers.length < 2) { this.gauge -= this.need; this.offers.push(this.o.coop ? this.r.mix(AID.slice()).slice(0, 2) : this.o.solo ? this.r.mix(AID.filter(k => k !== 'shield')).slice(0, 2) : [this.r.pick(ATK), this.r.pick(AID)]); got = 1; }
+      this.gauge += n * (this.hero === 'kong' ? this.choose ? 1.15 : 1.05 : 1) * this.rate * (this.choose ? 1 : SLOW); let got = 0;
+      if (!this.choose) { while (this.gauge >= this.need) { this.gauge -= this.need; if (this.shots.length < 2) this.shots.push(this.r.pick(ATK)); if (this.offers.length < 2) this.offers.push([this.r.pick(AID)]); got = 1; } return got; }
+      while (this.gauge >= this.need && this.offers.length < 2) { this.gauge -= this.need; this.offers.push(this.o.coop ? this.r.mix(AID.slice()).slice(0, 2) : this.o.solo ? this.r.mix(AID.filter(k => k !== 'shield')).slice(0, 2) : []); got = 1; }
       if (this.offers.length >= 2) this.gauge = Math.min(this.gauge, this.need);
       return got;
+    }
+    // 모아 둔 방해를 쏠 때가 됐으면 돌려준다. 상대가 방금 당해 안 통하는 동안은 기다린다
+    fire(now, safe) {
+      if (!this.shots.length) return ''; if (!this.fireAt) this.fireAt = now + 900; if (now < this.fireAt || safe) return ''; this.fireAt = 0;
+      return this.shots.shift();
     }
     chain(now, gap) { this.combo = now - this.comboAt < gap ? this.combo + 1 : 1; this.comboAt = now; this.best = Math.max(this.best, this.combo); this.qn++; if (this.combo % FEVER === 0 && this.fx.fever < now) this.heat(now, 6000); return this.combo; }
     heat(now, ms) { this.fx.fever = Math.max(now, this.fx.fever) + ms; this.fevers++; }
     // 황금 친구: 9초 안에 판에서 없애면 아이템 게이지가 가득 찬다
     gild(now, r) { const L = this.live().filter(i => !this.g[i].s); if (!L.length) return 0; this.fx.gold = this.g[(r || this.r).pick(L)].id; this.fx.goldT = now + 9000; return 1; }
-    took(now) { const f = this.fx; if (!f.gold) return 0; if (f.goldT < now) { f.gold = 0; return 0; } if (this.g.some(p => p && p.id === f.gold)) return 0; f.gold = 0; this.charge(this.need / this.rate); return 1; }
+    took(now) { const f = this.fx; if (!f.gold) return 0; if (f.goldT < now) { f.gold = 0; return 0; } if (this.g.some(p => p && p.id === f.gold)) return 0; f.gold = 0; this.charge(this.need / this.rate / (this.choose ? 1 : SLOW)); return 1; }
     ult(now, foe) { // 돌려주는 값: 내 판에 일어난 일과 상대에게 걸 방해
       if (this.uv < this.un) return null; this.uv = 0; const f = this.fx, h = this.hero, atk = foe && ULT[h].f, z = ULT[h].f && !foe ? 2 : ULT[h].z, ev = [{ t: 'ult' }];
-      if (h === 'danpung') this.heat(now, 8000); else if (h === 'pong') f.ice = f.cloud = f.lock = 0; else if (h === 'kong') { if (this.offers.length < 2) this.charge(this.need / this.rate); } else if (h === 'bori') f.shield = Math.min(2, f.shield + 1); else if (h === 'ikki') { f.ice = f.cloud = f.lock = 0; f.safe = Math.max(f.safe, now + 5000); } else if (h === 'mochi') f.look = Math.max(now, f.look) + 9000;
+      if (h === 'danpung') this.heat(now, 8000); else if (h === 'pong') f.ice = f.cloud = f.lock = 0; else if (h === 'kong') { if (!this.choose || this.offers.length < 2) this.charge(this.need / this.rate / (this.choose ? 1 : SLOW)); } else if (h === 'bori') f.shield = Math.min(2, f.shield + 1); else if (h === 'ikki') { f.ice = f.cloud = f.lock = 0; f.safe = Math.max(f.safe, now + 5000); } else if (h === 'mochi') f.look = Math.max(now, f.look) + 9000;
       return { ev: ev.concat(z > 1 ? this.smash(now) : z ? this.tidy(now) : []), atk: atk || '' };
     }
     // 방해를 받음. 방패가 있거나 방금 당했으면 막힌다 (연달아 걸려 아무것도 못 하는 일을 막음)
@@ -264,7 +273,10 @@
     constructor(board, lv, seed) { this.b = board; this.lv = lv; this.r = rngOf(seed); this.at = 0; this.useAt = 0; this.ua = 0; }
     step(now, foe, use) { // use(아이템, 방해인지)
       const b = this.b; if (b.done()) return null; if (!this.at) { this.at = now + 1500 + this.r() * 900; return null; }
-      if (b.offers.length && now > this.useAt) { if (!this.useAt) this.useAt = now + 1500 + this.r() * 2500; else { this.useAt = 0; const [x, y] = b.offers.shift(); const bad = b.fx.ice > now || b.fx.cloud > now || b.fx.lock > now; let k = ITEMS[x].atk ? ((foe && foe.fx && foe.fx.safe > now) || (y === 'clean' && bad) || (y === 'hammer' && this.r() < .55) || (y === 'shield' && !b.fx.shield && this.r() < .5) || (y === 'look' && this.r() < .1) ? y : x) : x; b.charge(0); use(k); if (b.done()) return null; } }
+      if (!b.choose) { if (b.offers.length && now > this.useAt) { if (!this.useAt) this.useAt = now + 1500 + this.r() * 2500; else {
+        const bad = b.fx.ice > now || b.fx.cloud > now || b.fx.lock > now; let j = b.offers.findIndex(([y]) => y === 'clean' ? bad : y === 'shield' ? !b.fx.shield : true); if (j < 0 && b.offers.length > 1) j = 0;
+        if (j < 0) this.useAt = now + 800; else { this.useAt = 0; use(b.offers.splice(j, 1)[0][0]); if (b.done()) return null; } } } }
+      else if (b.offers.length && now > this.useAt) { if (!this.useAt) this.useAt = now + 1500 + this.r() * 2500; else { this.useAt = 0; const [x, y] = b.offers.shift(); const bad = b.fx.ice > now || b.fx.cloud > now || b.fx.lock > now; const k = y === 'clean' && bad ? y : x; b.charge(0); use(k); if (b.done()) return null; } }
       if (b.uv >= b.un) { if (!this.ua) this.ua = now + 1500 + this.r() * 3500; else if (now > this.ua) { this.ua = 0; use('ult'); if (b.done()) return null; } }
       if (now < this.at) return null; const T = THINK[b.kind][this.lv] * (b.fx.cloud > now ? 1.35 : 1) * (b.fx.look > now ? .75 : 1); this.at = now + T * (.65 + this.r() * .7); const m = b.ai(this.r, this.lv, now); return m ? b.act(m, now) : null;
     }
