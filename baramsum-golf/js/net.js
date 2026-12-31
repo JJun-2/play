@@ -22,7 +22,7 @@ function netPeers(ps){const mine=ps.find(p=>p.sameTab),oth=ps.filter(p=>!p.sameT
   const fresh=!NET.other;if(M&&M.gone){clearTimeout(M.gone);M.gone=0}const q=o.presence;NET.other={peer:o.peer,nick:cleanNick(q.nick)||'친구',eq:cleanEq(q.eq)};if(fresh)netUI();
   const s=q.start;if(!NET.host&&s&&typeof s=='object'&&String(s.id)!==NET.started){if(s.guest!==NET.me)netMsg('이미 다른 사람과 경기 중인 방이에요.');else{NET.started=String(s.id);NET.shots=[];pub({shots:[]});netStart(s)}}
   if(M&&M.mode=='net'&&Array.isArray(q.shots))for(const e of q.shots.slice(0,6)){if(!e||e.g!==M.gid||!(e.i>=M.n)||M.netQ[e.i]||!e.s)continue;const s=e.s;
-    M.netQ[e.i]={x:num(e.x,W.H.x0,W.H.x0+W.H.w),z:num(e.z,W.H.z0,W.H.z0+W.H.l),res:['ok','in','water'].includes(e.res)?e.res:'ok',s:{a:num(s.a,-9,9),v:num(s.v,0,110),sp:num(s.sp,0,13000),th:num(s.th,0,1.2),side:num(s.side,-3,3),top:num(s.top,-2,2),wk:num(s.wk,0,1),cap:num(s.cap,0,4),putt:s.putt?1:0,c:num(s.c,0,7)|0,im:num(s.im,0,2)|0}}}
+    M.netQ[e.i]={x:num(e.x,W.H.x0,W.H.x0+W.H.w),z:num(e.z,W.H.z0,W.H.z0+W.H.l),res:['ok','in','water'].includes(e.res)?e.res:'ok',s:{a:num(s.a,-9,9),v:num(s.v,0,110),sp:num(s.sp,0,13000),th:num(s.th,0,1.2),side:num(s.side,-3,3),top:num(s.top,-2,2),wk:num(s.wk,0,1),cap:num(s.cap,0,4),putt:s.putt?1:0,c:num(s.c,0,7)|0,im:num(s.im,0,2)|0,pf:s.pf?1:0}}}
   if(M&&M.mode=='net'&&q.em&&q.em.n!==NET.emN){NET.emN=q.em.n;emote(q.em.k,M.pl.findIndex(p=>p.kind=='net'))}
   if(M&&M.mode=='net'&&M.state=='aim'&&cur().kind=='net'&&q.aim&&q.aim.i===M.n&&!M.netQ[M.n]){M.aim=num(q.aim.a,-9,9);M.club=num(q.aim.c,0,7)|0;M.putt=M.club==7;place()}}
 function sendShot(e){NET.shots=[...NET.shots.slice(-3),{...e,s:Object.fromEntries(Object.entries(e.s).map(([k,v])=>[k,+(+v).toFixed(5)]))}];pub({shots:NET.shots})}

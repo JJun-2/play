@@ -20,11 +20,11 @@ function nextHole(){M.h++;$('#sheet').hidden=true;if(M.h>=M.holes.length)return 
 // 그린에서는 퍼팅 곡, 그 밖에는 코스 테마 곡
 const bgmPlay=()=>BGM.play(M.putt?'putt':'play',{theme:COURSES[M.course].theme});
 function windFor(n){const r=rng(M.seed*7+M.h*131+n*17),a=M.windBase[0]+(r()-.5)*.9,s=clamp(M.windBase[1]+(r()-.5)*1.6,.4,9);return{x:Math.sin(a)*s,z:-Math.cos(a)*s,a,s}}
-function nextTurn(){if(!M)return;const act=M.pl.map((p,i)=>i).filter(i=>!M.pl[i].done);if(!act.length)return holeEnd();
+function nextTurn(){if(!M)return;document.body.classList.remove('cine');cam.low=0;const act=M.pl.map((p,i)=>i).filter(i=>!M.pl[i].done);if(!act.length)return holeEnd();
   const o=M.pl.map((p,i)=>(i+M.h)%M.pl.length),f=o.find(i=>M.pl[i].fresh&&!M.pl[i].done);
   const go=M.cont&&M.pl.length>1&&M.keep!=null&&M.keep>=0&&!M.pl[M.keep].done;
   M.cur=go?M.keep:f!=null?f:act.sort((a,b)=>distPin(M.pl[b].pos)-distPin(M.pl[a].pos)||a-b)[0];M.keep=-1;const p=cur();
-  M.wind=windFor(M.n);W.windS=M.wind.s;W.windA=PI/2-M.wind.a;p.lie=lieOf(W.H,p.pos);M.use={};M.spin=[0,0];M.g={s:'',u:0};M.rec=null;M.recP=null;
+  M.free=null;M.cin=null;M.wind=windFor(M.n);W.windS=M.wind.s;W.windA=PI/2-M.wind.a;p.lie=lieOf(W.H,p.pos);M.use={};M.spin=[0,0];M.g={s:'',u:0};M.rec=null;M.recP=null;
   const y=W.H.H(p.pos.x,p.pos.z);M.pan=[0,0];M.zoom=1;M.yaw=0;M.pitch=TOPP0;M.greenLie=p.lie=='green'||p.lie=='fringe'&&distPin(p.pos)<18;M.balls=M.pl.map(q=>q.done||q.fresh&&q!==p?null:{x:q.pos.x,y:W.H.H(q.pos.x,q.pos.z),z:q.pos.z});
   M.putt=M.greenLie;bgmPlay();const g=goal(W.H,p.pos);M.aim=aimTo(p.pos,M.putt?W.H.pin:g);M.goal=g;
   const d=Math.hypot(g.x-p.pos.x,g.z-p.pos.z),e=p.st.far*lieP(p);let ci=CLUBS.slice(0,7).map(c=>c.r*e>=d*.985).lastIndexOf(true);if(ci<0)ci=0;if((p.lie=='bunker'||p.lie=='sand')&&ci<2)ci=2;M.iron=ci;M.club=M.putt?7:ci;if(M.putt)fitPutt();
@@ -41,20 +41,27 @@ function dress(p){if(W.actor)W.actor.g.visible=false;if(W.cad)W.cad.g.visible=fa
 function place(){const p=cur(),H=W.H;if(!p||!W.actor)return;const A=M.aim,rx=Math.cos(A),rz=Math.sin(A),fx=Math.sin(A),fz=-Math.cos(A),x=p.pos.x-rx*1.1-fx*.15,z=p.pos.z-rz*1.1-fz*.15;
   W.actor.g.position.set(x,H.H(x,z),z);W.actor.g.rotation.y=PI/2-A;W.actor.club(CLUBS[M.club].k);
   const cx=p.pos.x+rx*(M.putt?1.9:2.7)+fx*2.2,cz=p.pos.z+rz*(M.putt?1.9:2.7)+fz*2.2;W.cad.g.position.set(cx,Math.max(H.H(cx,cz),0),cz);W.cad.g.rotation.y=PI-A+.5;const v=[p.pos.x,p.pos.z,A,M.h];if(!M.cv||v[0]!=M.cv[0]||v[1]!=M.cv[1]||v[3]!=M.cv[3]||Math.abs(A-M.cv[2])>.12){M.cv=v;clearView(...v)}}
+// 백스윙 크기(세기에 비례)와 올리는 데 걸리는 시간
+const topOf=p=>M.club==7?.5*clamp(p,.3,1):2.3*lerp(.55,1,clamp(p,0,1)),BACKT=.5;
 const nearPin=p=>!['bunker','sand','tee'].includes(p.lie)&&distPin(p.pos)<=45;
 const range=()=>{const p=cur();return M.putt||M.club==7?M.pr:CLUBS[M.club].r*p.st.far*lieP(p)*(M.use.power?1.05:1)};
 // 임팩트 구간의 절반 폭. 능력과 아이템이 겹쳐도 실수 구간(.115)을 침범하지 않게 막음
-const ZONE=.034,ZMAX=.078;
+const PFW=2; // 드라이버와 3번 우드
+const ZONE=.017,ZMAX=.039;
 function half(){const p=cur();return Math.min(ZMAX,ZONE*p.st.zone*(M.use.wide?1.7:1)*({rough:.85,bunker:.75,sand:.8}[p.lie]||1)*(M.club==7?1.2:1))}
 const goodHalf=h=>Math.min(.108,h*1.75);
+// 임팩트 구간 한가운데의 퍼펙트 구간 절반 폭
+const perfHalf=h=>Math.max(.0065,h*.4);
 
 function mkShot(pw,err){const p=cur(),h=half(),er=Math.abs(err),ok=er<=h,x=ok?0:er<=goodHalf(h)?.16*(er-h)/(goodHalf(h)-h):.16+.84*clamp((er-goodHalf(h))/(.13-goodHalf(h)),0,1),sg=err>0?1:-1,miss=err<=-.115;
   const a=M.aim+(ok?0:sg*(M.club==7?.002+.049*x:.003+.05*x)),side=M.spin[0]*p.st.spin+(ok?0:sg*x*.9),top=M.spin[1]*p.st.spin,m=miss?.6:1-.13*x;
   const s=M.club==7?{a,side:0,top:0,th:0,sp:0,putt:1,v:puttV(pw*M.pr*m)}:{...lofted(M.club,range()*pw*m,a,{side,top,lie:p.lie}),putt:0};
-  Object.assign(s,{wk:wkOf(p),cap:(M.use.magnet?2.4:1)*(1+p.st.cup),c:M.club,im:ok?2:miss?0:1});return s}
-function tap(){if(!M)return;if(M.state=='intro'){M.it=9;return}if(M.state=='fly'){M.fast=true;return}if(M.state!='aim'||!human(cur()))return;const g=M.g;
-  if(!g.s){g.s='up';g.u=0;g.d=1;g.p=0;M.top=false;closePops();sfx('click');deck();return}
-  if(g.s=='up'){if(g.u<.02)return;g.p=g.u;g.s='down';g.d=-1;sfx('click');return}
+  // 퍼펙트: 드라이버·우드는 더 멀리, 아이언·웨지는 바람을 덜 타서 더 정확하게, 퍼팅은 홀이 조금 넓어짐
+  const pf=ok&&er<=perfHalf(h)?1:0,wood=M.club<PFW;if(pf&&wood)s.v=lofted(M.club,range()*pw*1.04,a,{side,top,lie:p.lie}).v;
+  Object.assign(s,{wk:wkOf(p)*(pf?wood?.75:.35:1),cap:(M.use.magnet?2.4:1)*(1+p.st.cup)*(pf?1.25:1),c:M.club,im:ok?2:miss?0:1,pf});return s}
+function tap(){if(!M)return;if(M.state=='swing'&&M.cin){M.cin.skip=true;return}if(M.state=='intro'){M.it=9;return}if(M.state=='fly'){M.fast=true;return}if(M.state!='aim'||!human(cur()))return;const g=M.g;
+  if(!g.s){g.s='up';g.u=0;g.d=1;g.p=0;M.free=null;M.top=false;closePops();sfx('click');deck();return}
+  if(g.s=='up'){if(g.u<.02)return;g.p=g.u;g.s='down';g.d=-1;M.bt=0;sfx('click');return}
   if(g.s=='down'){if(g.u>.24)return;strike(mkShot(g.p,g.u))}} // 임팩트 구간에서 먼 곳은 잘못 누른 것으로 보고 무시
 // 방향키를 톡 누를 때 (도)
 function nudge(deg){if(!M||M.state!='aim'||!human(cur())||M.g.s)return;M.aim+=deg*PI/180;place();deck(1);sendAim()}
@@ -63,18 +70,19 @@ function strike(shot,end){const p=cur();if(isMe(p)||p.kind=='local')M.g.s='done'
   for(const k in M.use)if(M.use[k]&&isMe(p)){SAVE.items[k]--;save()}
   const from={x:p.pos.x,z:p.pos.z},r=simulate(W.H,from,shot,M.wind);
   if(end){r.res=end.res;r.x=end.x;r.z=end.z}
-  M.shot=shot;M.path=r;M.from=from;M.state='swing';M.st=0;M.sw0=W.actor.swing;M.fast=false;M.evi=0;W.actor.pose='swing';hidePlay();
+  M.shot=shot;M.path=r;M.from=from;M.state='swing';M.st=0;M.sw0=W.actor.swing;M.fast=false;M.evi=0;W.actor.pose='swing';hidePlay();M.cin=shot.pf?cineOf(shot,r,from):null;if(M.cin){sfx('turn');BGM.duck(1.6);document.body.classList.add('cine')}
   if(isMe(p)&&M.mode=='net')sendShot({i:M.n,g:M.gid,s:shot,x:r.x,z:r.z,res:r.res})}
 // 첫 샷을 분홍 구간에 맞혔을 때만: 파4 이상은 드라이버, 파3은 아이언
 const bigShot=s=>{const p=cur();return p.n==0&&s.im==2&&!s.putt&&p.kind!='cpu'&&(W.H.par>3?s.c==0:s.c>=2&&s.c<=6)};
 function impact(){const s=M.shot,b=M.from;M.big=bigShot(s);const y=W.H.H(b.x,b.z);sfx(s.putt?'putt':s.im==2?(M.big?'drive':'perfect'):'hit');M.ft=0;M.state='fly';cam.mode='fly';cam.t=0;const big=M.big;if(big)BGM.duck(1.4);M.fx=big?0:null;M.fxc='';M.hs=!big&&!s.putt&&s.im==2?.05:0;if(big)driveFx(s);
   if(!s.putt)burst(['sand','bunker'].includes(cur().lie)?'sand':W.H.th=='snow'&&cur().lie=='rough'?'snow':'grass',b.x,y,b.z);
-  if(s.im==2){for(let i=0;i<36;i++){const a=i/36*6.28;puff(b.x,y+.15,b.z,{vx:Math.cos(a)*3,vz:Math.sin(a)*3,vy:1.5,l:.7,s:.22,shape:1,c:i%2?'#fff27a':'#8ffcff'})}if(!big)say('바람샷!','p');if(isMe(cur())){mission('perfect');if(!s.putt)earn(5,'정확한 임팩트')}}
+  if(s.pf){for(let i=0;i<48;i++){const a=i/48*6.28,k=i%3;puff(b.x,y+.12,b.z,{vx:Math.cos(a)*(4+k),vz:Math.sin(a)*(4+k),vy:1+k,l:.9,s:.2,shape:1,c:k?'#ffe14d':'#ffffff'})}M.hs=big?0:.09}
+  if(s.im==2){for(let i=0;i<36;i++){const a=i/36*6.28;puff(b.x,y+.15,b.z,{vx:Math.cos(a)*3,vz:Math.sin(a)*3,vy:1.5,l:.7,s:.22,shape:1,c:i%2?'#fff27a':'#8ffcff'})}if(!big)say(s.pf?'퍼펙트!':'바람샷!','p');if(isMe(cur())){mission('perfect');if(!s.putt)earn(5,'정확한 임팩트')}}
   else if(s.im==0)say('뒤땅…','m')}
 // 첫 샷 연출: 멈춤 → 느린 화면 → 원래 속도
 const fxRate=t=>t<.42?0:t<1.25?.2:lerp(.2,1,clamp((t-1.25)/.6,0,1));
 function driveFx(s){const e=$('#fx'),r=M.path;$('#fxd').innerHTML=[['볼 스피드',(s.v*.9144).toFixed(1),'m/s'],['발사각',(s.th*180/PI).toFixed(1),'도'],['백스핀',Math.round(s.sp).toLocaleString('ko-KR'),'rpm'],['캐리',Math.round(r.carry),'야드']].map(([a,b,c])=>`<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`).join('');
-  e.hidden=true;e.classList.remove('out');void e.offsetWidth;e.hidden=false;clearTimeout(fxT);fxT=setTimeout(()=>e.hidden=true,3600)}
+  e.querySelector('b').textContent=s.pf?'퍼펙트 바람샷!':'바람샷!';e.hidden=true;e.classList.remove('out');void e.offsetWidth;e.hidden=false;clearTimeout(fxT);fxT=setTimeout(()=>e.hidden=true,3600)}
 let fxT;function fxStop(){clearTimeout(fxT);$('#fx').hidden=true;cam.low=0;if(M)M.fx=null}
 function trailFx(p,o){if(M.big)for(let i=0;i<10;i++){const u=i/10,ds=clamp(W.cam.position.distanceTo(W.balls[0].position)/16,.5,2.2);puff(lerp(o.x0,o.x,u),lerp(o.y0,o.y,u)+.05,lerp(o.z0,o.z,u),{c:i%3?'#fff27a':'#ffffff',s:.24*ds,l:.8})}
   const d=TRAILS[p.eq.trail]||TRAILS.none;if(M.shot.putt&&p.eq.trail=='none')return;const k=p.eq.trail;
@@ -83,6 +91,20 @@ function trailFx(p,o){if(M.big)for(let i=0;i<10;i++){const u=i/10,ds=clamp(W.cam
     else if(k=='fire')puff(x,y,z,{c:d.cols[Math.random()*4|0],s:(.13+Math.random()*.22)*ds,l:.55,vy:.8,sp:.6});
     else if(k=='none')puff(x,y,z,{c:M.shot.im==2?'#d5fbff':'#ffffff',s:.1*ds,l:.9});
     else if(i%2==0)puff(x,y,z,{c:d.cols[Math.random()*d.cols.length|0],s:(.2+Math.random()*.16)*ds,l:1.6,sp:.8,g:k=='petal'?.9:k=='bubble'?-.5:.3,shape:d.shape})}}
+// 퍼펙트 연출 계획: 날아가는 동안 옆 → 떨어질 곳(홀 가까이면 홀 뒤)에서 공이 다가오는 모습
+function cineOf(s,r,f){const p=W.H.pin,n=r.pts.length,ex=r.pts[n-3],ez=r.pts[n-1],D=Math.hypot(ex-f.x,ez-f.z)||1,dx=(ex-f.x)/D,dz=(ez-f.z)/D,pin=Math.hypot(ex-p.x,ez-p.z)<(s.putt?6:16),b=r.ev.find(e=>e[1]=='bounce'||e[1]=='water'),tb=b?b[0]:r.time;
+  // 카메라 앞을 나무가 막지 않는 쪽을 고름
+  const free=(x,z,R)=>!W.H.trees.some(t=>Math.hypot(t.x-x,t.z-z)<R),sg=[1,-1].find(q=>free((f.x+ex)/2-dz*9*q,(f.z+ez)/2+dx*9*q,7))||1;
+  const cx=pin?p.x:ex,cz=pin?p.z:ez,back=s.putt?1.7:pin?3.6:5.5,side=s.putt?.45:pin?1.1:1.8;let P=null;for(const q of[1,-1])for(const k of[1,.7,1.5]){const x=cx+dx*back*k-dz*side*q,z=cz+dz*back*k+dx*side*q;if(!P&&free(x,z,3))P=[x,z]}
+  if(!P)P=[cx+dx*back-dz*side,cz+dz*back+dx*side];return{T:s.putt?1.15:1.75,t:0,putt:!!s.putt,sg,dx,dz,pin,P,tb,go:D>(s.putt?2.5:25),t1:s.putt?r.time*.3:tb*.24,t2:s.putt?r.time*.3:tb*.62,cut:''}}
+// 지금 보여 줄 화면. 돌려주는 값: [위치, 보는 곳, 따라가는 빠르기] 또는 null(평소 카메라)
+function cineCam(){const C=M.cin,f=M.from,H=W.H;if(!C||M.fast)return null;const s=Math.sin(M.shot.a),o=-Math.cos(M.shot.a),rx=-o,rz=s,y=H.H(f.x,f.z),at=(r,d,h)=>V(f.x+rx*r+s*d,y+h,f.z+rz*r+o*d),cut=n=>{if(C.cut!=n){C.cut=n;cam.snap=true}};
+  if(M.state=='swing'){if(C.sk!=null||M.st<(human(cur())?0:.7))return null;cam.low=.2;const u=C.t/C.T,d=u*.35;
+    if(C.putt){if(u<.45){cut('a');return[at(.75-d*.4,.75,1.15),at(-1.0,-.1,1.12),9]}cut('b');return[at(.55,.85-d,.24),at(-.25,-.1,.16),9]}
+    if(u<.36){cut('a');return[at(.72-d,.80,1.62),at(-1.1,-.2,1.50),9]}if(u<.72){cut('b');return[at(.95,-2.3+d*1.4,.42),at(-.75,.1,1.05),9]}cut('c');return[at(.80,1.05-d*.6,.24),at(-.45,-.15,.34),9]}
+  if(M.state!='fly'&&M.state!='rest'||!C.go)return null;if(M.fx!=null&&M.fx<1.5)return null;const b=M.balls[M.cur]||{x:H.pin.x,y:H.pin.y,z:H.pin.z};
+  if(M.ft<C.t1)return null;if(M.ft<C.t2){cam.low=.9;cut('d');return[V(b.x-C.dz*C.sg*8.5+C.dx*2.5,b.y+.6,b.z+C.dx*C.sg*8.5+C.dz*2.5),V(b.x+C.dx,b.y,b.z+C.dz),30]}
+  cam.low=.3;cut('e');const py=Math.max(0,H.H(...C.P)),q=C.putt?.5:clamp((M.ft-C.t2)/Math.max(.1,C.tb-C.t2),0,1);return[V(C.P[0],py+(C.putt?.42:C.pin?1.05:1.9),C.P[1]),C.putt?V(lerp(H.pin.x,b.x,.6),lerp(H.pin.y,b.y,.6),lerp(H.pin.z,b.z,.6)):V(b.x,b.y+(C.pin?.2:.3)*q,b.z),14]}
 function landed(){const p=cur(),r=M.path,s=M.shot,d0=distPin(M.from),me=isMe(p),far=Math.hypot(r.x-M.from.x,r.z-M.from.z);p.n++;p.fresh=false;M.keep=s.putt?M.cur:-1;M.n++;M.state='rest';M.st=0;
   if(r.res=='in'){W.cad.react('happy');p.done=true;p.tot[M.h]=p.n;const df=p.n-W.H.par,nm=p.n==1?'홀인원!':NAMES(df);celebrate(p.eq.celeb,W.H.pin.x,W.H.pin.y,W.H.pin.z);banner(nm,p.n+'타로 마쳤어요',2600);W.actor.pose=df<=0?'cheer':'idle';M.wait=df<0?3.4:2.4;
     if(me){if(!M.fair)petXp(p.eq.caddy,12,1);mission('holes');if(df<=0)mission('par');if(df<0)mission('birdie');earn(Math.round((p.n==1?500:df<=-2?150:df==-1?75:df==0?35:15)*{easy:1,normal:1.3,hard:1.6}[COURSES[M.course].tier]),nm);if(s.putt&&d0>5){mission('putt');earn(25,'롱퍼팅')}}}
@@ -107,13 +129,18 @@ function update(dt){
     else if(M.state=='aim'){const g=M.g;
       if(human(p)){if(M.top&&!g.s)topKeys(dt);const kt=!M.top&&(keys.ArrowLeft||keys.ArrowRight);if(kt&&!g.s){const h=(performance.now()-kt)/1000-.35;if(h>0){const v=keys.Shift?.5:Math.min(M.putt?5:11,.6+h*h*3);M.aim+=(keys.ArrowRight?1:-1)*dt*v*PI/180;place();deck(1);sendAim()}}
         const sp=SPEEDS[SAVE.speed]?SPEEDS[SAVE.speed][1]:.4;if(g.s=='up'){g.u+=g.d*dt*sp;if(g.u>=1){g.u=1;g.d=-1}else if(g.u<=0){g.u=0;g.d=1}}else if(g.s=='down'){g.u+=g.d*dt*sp*.95;if(g.u<=-.12){g.u=-.12;g.d=1}else if(g.u>=.34&&g.d>0)g.d=-1}
-        if(g.s&&g.s!='done')W.actor.swing=-(M.club==7?.5:2.3)*clamp(g.s=='up'?g.u:Math.max(g.p,.2),0,1);if(g.s)gauge()}
+        if(g.s=='down'){M.bt=(M.bt||0)+dt;W.actor.swing=-topOf(g.p)*smooth(clamp(M.bt/BACKT,0,1))}else if(!g.s&&W.actor.swing<0)W.actor.swing=Math.min(0,W.actor.swing+dt*6);else if(g.s=='up')W.actor.swing=0;if(g.s)gauge()}
       else if(p.kind=='cpu'){M.think-=dt;if(M.think<.8&&!M.plan){M.plan=solve(W.H,p.pos,M.wind,{mul:p.st.far});M.aim=M.plan.shot.a;M.club=M.plan.putt?7:CLUBS.indexOf(M.plan.club);place();cam.snap=false}
         if(M.think<0){const L=LEVELS[M.level],s={...M.plan.shot},g2=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5;s.a+=g2()*(s.putt?L.pa:L.a)*1.5;s.v*=1+g2()*(s.putt?L.pp:L.p);s.c=M.club;s.im=Math.random()<(M.level=='hard'?.7:M.level=='normal'?.4:.15)?2:1;M.plan=null;strike(s)}}
       else if(p.kind=='net'){const q=M.netQ[M.n];if(q&&M.st>.7){M.club=q.s.c;M.putt=!!q.s.putt;M.aim=q.s.a;place();strike(q.s,q)}}}
     else if(M.state=='swing'){const pt=M.club==7,own=human(p),back=pt?-.5:-2.3,t=M.st,A=W.actor;
-      const dn=pt?.2:.23,ac=q=>Math.pow(clamp(q,0,1),1.45); // 내려올수록 빨라지는 다운스윙
-      if(own){A.swing=lerp(M.sw0,0,ac(t/dn));if(t>dn)impact()}else{A.swing=t<.7?back*smooth(t/.7):lerp(back,0,ac((t-.76)/dn));if(t>.76+dn)impact()}M.fo=0}
+      const dn=pt?.2:.23,C=M.cin,ac=q=>Math.pow(clamp(q,0,1),1.45); // 내려올수록 빨라지는 다운스윙
+      if(C){ // 퍼펙트: 근접 화면 세 곳을 돌며 천천히 내려침
+        if(C.skip&&!C.sk){C.sk=t;C.from=A.swing}const t0=own?0:.7,top=own?M.sw0:back;
+        if(C.sk!=null){A.swing=lerp(C.from,0,ac((t-C.sk)/dn));if(t-C.sk>dn)impact()}
+        else if(t<t0)A.swing=back*smooth(t/t0);
+        else{C.t=t-t0;const hold=C.T*.34,q=clamp((C.t-hold)/(C.T-hold),0,1);A.swing=C.t<hold?top*(1+.02*Math.sin(C.t/hold*PI)):lerp(top,0,Math.pow(q,1.9));if(q>=1)impact()}}
+      else if(own){A.swing=lerp(M.sw0,0,ac(t/dn));if(t>dn)impact()}else{A.swing=t<.7?back*smooth(t/.7):lerp(back,0,ac((t-.76)/dn));if(t>.76+dn)impact()}M.fo=0}
     let ts=1;if(M.state=='fly'&&M.fx!=null){M.fx+=dt;ts=M.fast?1:fxRate(M.fx);if(M.fast||M.fx>2){M.fx=null;cam.low=0;$('#fx').classList.add('out')}}
     if(M.hs>0){M.hs-=dt;ts=0} // 완벽하게 맞히면 아주 잠깐 멈춤
     if(M.state=='fly'||M.state=='rest'){M.fo+=dt*(ts<1&&ts>0?Math.max(ts,.5):ts);if(W.actor.pose=='swing')W.actor.swing=(M.club==7?.45:2.15)*(M.club==7?smooth(M.fo/.45):1-Math.pow(1-clamp(M.fo/.62,0,1),2.4))}
@@ -123,7 +150,7 @@ function update(dt){
       $('#flyD').textContent=M.shot.putt?'':Math.round(Math.hypot(b.x-M.from.x,b.z-M.from.z))+'야드';
       if(i>=r.pts.length/3-1){if(r.res=='water'||r.res=='in')b.hide=true;landed()}}
     else if(M.state=='rest'&&M.st>M.wait){$('#flyD').textContent='';M.balls[M.cur]=p.done?null:{x:p.pos.x,y:W.H.H(p.pos.x,p.pos.z),z:p.pos.z};nextTurn()}
-    W.balls.forEach((m,i)=>{const b=M&&M.balls&&M.balls[i];m.visible=!!b&&!b.hide;if(m.visible){const d=W.cam.position.distanceTo(m.position),s=clamp(d/13,1,M.top?7:4);m.scale.setScalar(s);m.position.set(b.x,b.y+.045*s,b.z)}});
+    W.balls.forEach((m,i)=>{const b=M&&M.balls&&M.balls[i];m.visible=!!b&&!b.hide;if(m.visible){const d=W.cam.position.distanceTo(m.position),near=M.cin&&M.cin.cut=='e'&&!M.cin.putt,s=near?clamp(d/6.5,1,7):clamp(d/13,1,M.top?7:4);m.scale.setScalar(s);m.position.set(b.x,b.y+.045*s,b.z)}});
     const b=M&&M.balls&&M.balls[M.cur];if(b&&!b.hide&&M.state=='fly'){const g=W.H.H(b.x,b.z);W.blob.visible=g>0;W.blob.position.set(b.x,g+.06,b.z);W.blob.scale.setScalar(clamp(.4+(b.y-g)*.05,.4,2)*clamp(W.cam.position.distanceTo(b)/11,1,4))}else W.blob.visible=false;
     if(M)marks()}
   if(W.actor&&W.actor.g.visible){if(W.em&&(W.em.t-=dt)<0){if(W.actor.pose==W.em.pose)W.actor.pose=W.em.back;W.em=null}W.actor.update(dt)}if(W.cad&&W.cad.g.visible)W.cad.update(dt);
@@ -145,14 +172,20 @@ function topStep(k,n,sh){
   else if(k=='left'||k=='right')M.yaw=(M.yaw||0)+(k=='right'?1:-1)*n*PI/180;
   else M.pitch=clamp((M.pitch??TOPP0)+(k=='up'?1:-1)*n*PI/180,TOPP_MIN,TOPP_MAX)}
 // 누르고 있는 방향키: 0.35초 뒤부터 점점 빨라짐 (update에서 매 프레임 호출)
-function topKeys(dt){const now=performance.now(),sh=keys.Shift,names={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'};
+function topKeys(dt){const wk=walkIn(dt);if(wk){const q=M.zoom*(M.putt?14:70);if(wk[0])topStep(wk[0]>0?'right':'left',Math.abs(wk[0])*q,true);if(wk[1])topStep(wk[1]>0?'up':'down',Math.abs(wk[1])*q,true)}
+  const now=performance.now(),sh=keys.Shift,names={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'};
   for(const k in names){const kk=keys[names[k]],t=kk?(now-kk)/1000-.35:0;if(t>0){const cap=sh?40:(k=='up'||k=='down')?40:60;topStep(k,cap*Math.min(1,.2+3*t*t)*dt,sh)}}}
+// W A S D: 보는 방향은 그대로 두고 카메라만 앞뒤·좌우로 옮김. Shift를 누르면 빠르게. 샷을 시작하면 제자리로 돌아옴
+function walkIn(dt){const now=performance.now(),k=c=>keys[c]?1:0,x=k('KeyD')-k('KeyA'),z=k('KeyW')-k('KeyS');if(!x&&!z)return null;const t0=Math.min(...['KeyW','KeyA','KeyS','KeyD'].filter(c=>keys[c]).map(c=>keys[c])),v=Math.min(1,.25+(now-t0)/1400)*(keys.Shift?2.2:1);return[x*v*dt,z*v*dt]}
+function walk(dt){if(M.g.s)return;const w=walkIn(dt);if(!w)return;const F=M.free||(M.free=[0,0]),sp=M.putt?9:34;F[0]=clamp(F[0]+w[0]*sp,-70,70);F[1]=clamp(F[1]+w[1]*sp,-30,distPin(cur().pos)+30)}
 function camera(dt){const c=W.cam,H=W.H;let P,L,k=7;
   if(!M||cam.mode=='menu'){const a=.0+Math.sin(W.t*.12)*.1;P=V(Math.sin(a)*5.4+.0,H.tee.y+1.75,Math.cos(a)*5.4);if(lob.z)P.multiplyScalar(1).lerp(V(0,H.tee.y+1.2,0),.18);L=V(0,H.tee.y+.92,0);P.x+=.2}
   else if(cam.mode=='intro'){const u=smooth(clamp((M.it-.4)/2.7,0,1)),h=H.pin,a=aimTo(H.tee,h);const x=lerp(h.x,0,u),z=lerp(h.z,0,u);P=V(x-Math.sin(a)*lerp(26,9,u),Math.max(H.H(x,z),0)+lerp(10,3.4,u)+Math.sin(u*PI)*26,z+Math.cos(a)*lerp(26,9,u));L=V(x+Math.sin(a)*lerp(0,30,u),Math.max(0,H.H(x,z))+lerp(0,1,u),z-Math.cos(a)*lerp(0,30,u));k=5}
-  else{const p=cur(),s=Math.sin(M.aim),o=-Math.cos(M.aim),bx=p.pos.x,bz=p.pos.z,by=H.H(bx,bz);
+  else{const p=cur(),s=Math.sin(M.aim),o=-Math.cos(M.aim),bx=p.pos.x,bz=p.pos.z,by=H.H(bx,bz),ci=M.state!='aim'&&M.cin?cineCam():null;
+    if(ci)return cam.apply(ci[0],ci[1],dt,ci[2]);if(M.cin&&M.state!='aim'&&M.cin.cut){M.cin.cut='';cam.low=0;cam.snap=true}
+    if(M.state=='aim'&&!M.top&&human(p))walk(dt);
     if(M.top&&M.state=='aim'){const d=M.putt?distPin(p.pos)*.5:range()*.62,h=(M.putt?Math.max(9,d*2.6):Math.max(50,range()*.62))*M.zoom,X=bx+M.pan[0],Z=bz+M.pan[1],[fs,fo]=topDir(),el=M.pitch??TOPP0,R=h*TOPR,hd=R*Math.cos(el),hv=R*Math.sin(el);P=V(X+fs*(d-hd),by+hv,Z+fo*(d-hd));L=V(X+fs*d,by,Z+fo*d);k=18}
-    else if(cam.mode=='aim'||M.state=='swing'||(M.shot&&M.shot.putt&&cam.mode=='fly')){let q=0;const e=M.putt?4.6:6.1,n=W.cam.aspect<1?1.15:1;if(cam.mode=='fly'){const b=M.balls[M.cur];if(b)q=Math.max(0,((b.x-M.from.x)*s+(b.z-M.from.z)*o)*.6)}const ex=M.from&&M.state!='aim'?M.from.x:bx,ez=M.from&&M.state!='aim'?M.from.z:bz,ey=H.H(ex,ez);P=V(ex-s*(e*n-q)-o*-.35,ey+(M.putt?2.5:2.5),ez-o*(e*n-q)+s*-.35*-1);const f=M.putt?Math.min(16,Math.max(3,distPin({x:ex,z:ez})*.62)):14;L=V(ex+s*f,ey+(M.putt?-.25:.75),ez+o*f)}
+    else if(cam.mode=='aim'||M.state=='swing'||(M.shot&&M.shot.putt&&cam.mode=='fly')){let q=0;const e=M.putt?4.6:6.1,n=W.cam.aspect<1?1.15:1;if(cam.mode=='fly'){const b=M.balls[M.cur];if(b)q=Math.max(0,((b.x-M.from.x)*s+(b.z-M.from.z)*o)*.6)}const ex=M.from&&M.state!='aim'?M.from.x:bx,ez=M.from&&M.state!='aim'?M.from.z:bz,ey=H.H(ex,ez);P=V(ex-s*(e*n-q)-o*-.35,ey+(M.putt?2.5:2.5),ez-o*(e*n-q)+s*-.35*-1);const f=M.putt?Math.min(16,Math.max(3,distPin({x:ex,z:ez})*.62)):14;L=V(ex+s*f,ey+(M.putt?-.25:.75),ez+o*f);if(M.free&&M.state=='aim'){const[a,b]=M.free,X=-o*a+s*b,Z=s*a+o*b,g=Math.max(0,H.H(P.x+X,P.z+Z))-Math.max(0,H.H(P.x,P.z));P.add(V(X,g,Z));L.add(V(X,g,Z));k=14}}
     else if(M.state=='fly'&&M.fx!=null&&M.fx<1.5){const f=M.from,y=H.H(f.x,f.z),b=M.balls[M.cur],one=M.fx<.42,rx=-o,rz=s;cam.low=.3;const kick=matchMedia('(prefers-reduced-motion:reduce)').matches?0:Math.max(0,1-M.fx/.35)*.09;
       if(one){P=V(f.x+rx*2.9+s*1.1,y+.75,f.z+rz*2.9+o*1.1);L=V(f.x-rx*.5,y+.85,f.z-rz*.5)}else{P=V(f.x-s*3.4+rx*.8,y+.55,f.z-o*3.4+rz*.8);L=V(b.x,Math.max(b.y,y+.5),b.z)}
       if(M.fxc!=one){M.fxc=one;cam.snap=true}cam.apply(P,L,dt,8);W.cam.position.x+=(Math.random()-.5)*kick;W.cam.position.y+=(Math.random()-.5)*kick;

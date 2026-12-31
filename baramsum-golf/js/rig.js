@@ -78,10 +78,10 @@ function makeRig(J,club){
     trunk(k[12]+(wag?Math.sin(t*1.15)*.012*wag:0),-.045+k[13]+(wag?br*.003*wag:0),-.05*(k[11]/.5),k[9],k[10],k[11]+(wag?br*.008*wag:0),k[16]);
     // 공이나 클럽 헤드가 땅에 닿는 구간은 클럽 끝을 공에 맞춤
     grip();const near=phase=='back'?1-smooth5(u/.12):phase=='down'?smooth5((u-.9)/.1):1-smooth5(u/.08);if(near>0&&!wag){t1.subVectors(BALL,h).normalize();d.lerp(t1,near).normalize();grip()}
-    clubTo(h,d,n,clubLen);const l=smooth5(k[15]);head(lerp(k[10]*.10+.06,1.30,l),lerp(.72,-.12,l),lerp(-.05-.05*Math.sign(k[10])*Math.min(1,Math.abs(k[10])),0,l))}
+    clubTo(h,d,n,clubLen);const l=smooth5(k[15]);head(lerp(k[10]*.10+.06,1.30,l),lerp(.44,-.12,l),lerp(-.05-.05*Math.sign(k[10])*Math.min(1,Math.abs(k[10])),0,l))}
   // 퍼팅: 어깨와 팔이 한 덩어리로 시계추처럼
   function putt(a,t,wag){const c=Math.cos(a),s=Math.sin(a),o=1.32;h.set(.05,.80,.36);d.set(.08,-.74,.66).normalize();h.set(.05+s*(o-.80)*.95,o-(o-.80)*c,.36);d.applyAxisAngle(QZ,a);n.set(1,0,0).applyAxisAngle(QZ,a);stand(.135,-.12,.16);const br=Math.sin(t*1.9);if(wag)h.y+=br*.003;
-    trunk(0,-.04,-.06,a*.05,a*.42,.60,0);grip();if(wag){d.subVectors(BALL,h).normalize();grip()}clubTo(h,d,n,clubLen);head(.05+(a>.2?(a-.2)*2.4:0),.86-(a>.2?(a-.2)*.8:0),0)}
+    trunk(0,-.04,-.06,a*.05,a*.42,.60,0);grip();if(wag){d.subVectors(BALL,h).normalize();grip()}clubTo(h,d,n,clubLen);head(.05+(a>.2?(a-.2)*2.4:0),.54-(a>.2?(a-.2)*.8:0),0)}
   // 원화와 같은 대기 자세. st: rest(두 손을 클럽 위에) shoulder(어깨에 걸침) side(한 손에 들고)
   function idle(st,t,m){const sl=Math.sin(t*.55),br=Math.sin(t*1.7),lk=smooth5((Math.sin(t*.37)+.55)*1.2)-.5;stand(m?.13:.095,-.22,.30);
     trunk(.022*sl+(m?.012:.0),-.008-.004*Math.abs(sl),0,.05*sl,-.04*sl+.02*lk,.015+br*.010,-.035*sl-(m?.0:.02),.0);feet.L.p.z=m?.04:.05;

@@ -8,7 +8,7 @@ const icon=(cat,k)=>{if(cat=='char'&&hasArt(k))return`<img class="face" src="${A
 function setArt(k){$('#art').className='art-'+COURSES[k].theme}
 function splash(i){const e=$('#splash'),o=W.H.o;e.className='art-'+W.H.th;e.innerHTML=`<b>${COURSES[M.course].name}</b><strong>${i+1}번 홀</strong><span>파 ${W.H.par} · ${W.H.len}야드 · ${SHAPES[o.shape]}</span>`;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(splash.t);splash.t=setTimeout(()=>e.hidden=true,1900)}
 function show(id){$('#poster').hidden=true;$$('.panel').forEach(p=>p.hidden=p.id!=id);$('#menu').hidden=!id;closePops()}
-function lobby(){sfx('click');BGM.play('opening');const wasNet=M&&M.mode=='net';if(M&&M.gone)clearTimeout(M.gone);M=null;if(wasNet&&NET.host)NET.start=null,pub({start:null});$('#hud').hidden=$('#sheet').hidden=true;document.body.classList.remove('playing');if(!W.H)buildHole(PLAY.course,0);menuStage(true);setArt(PLAY.course);$('#splash').hidden=true;
+function lobby(){document.body.classList.remove('cine');sfx('click');BGM.play('opening');const wasNet=M&&M.mode=='net';if(M&&M.gone)clearTimeout(M.gone);M=null;if(wasNet&&NET.host)NET.start=null,pub({start:null});$('#hud').hidden=$('#sheet').hidden=true;document.body.classList.remove('playing');if(!W.H)buildHole(PLAY.course,0);menuStage(true);setArt(PLAY.course);$('#splash').hidden=true;
   W.balls.forEach(b=>b.visible=false);['aim','rec','pinB','aimLine','putt','blob'].forEach(k=>W[k].visible=false);W.windS=2.5;W.windA=.4;cam.mode='menu';cam.snap=true;lob.try={};shiftView();dressLobby();home()}
 function home(){$('#home .mis').textContent='오늘의 미션 '+missions().filter(k=>SAVE.got[k]).length+'/3';const r=SAVE.round,b=$('#resume');b.hidden=!(r&&COURSES[r.course]&&r.holes&&r.h<r.holes.length);if(!b.hidden)b.innerHTML=`하던 경기 이어하기<small>${COURSES[r.course].name} · ${r.holes[r.h]+1}번 홀부터 (${r.h}/${r.holes.length}홀 완료)</small>`;show('home')}
 function shiftView(){const w=innerWidth,h=innerHeight;if(M){if(w>760)W.cam.clearViewOffset();else W.cam.setViewOffset(w,h,0,h*.13,w,h);return}if(w>760)W.cam.setViewOffset(w,h,-w*.25,-h*.17,w,h);else W.cam.setViewOffset(w,h,0,h*.19,w,h)}
@@ -94,7 +94,7 @@ function deck(lite){if(!M||!M.pl[M.cur])return;const p=cur(),on=M.state=='aim'&&
   const c=CLUBS[M.club],r=range();$('#cid').textContent=c.id;$('#cn').textContent=M.club==7?'퍼터 '+M.pr+'야드':c.n;$('#cr').textContent=M.club==7?'':Math.round(r)+'야드';
   $('#m50').textContent=Math.round(r/2*10)/10+(M.club==7?'':'');$('#m100').textContent=Math.round(r*10)/10+'야드';if(M.club!=7){$('#m50').textContent=Math.round(r/2);$('#m100').textContent=Math.round(r)+'야드'}
   const u=(M.putt?M.need:pd)/r,m=$('#mk');m.hidden=u>1;m.style.left=(u+.12)/1.12*100+'%';const rc=$('#mr'),v=M.rec&&!M.putt&&M.rec.club===c?M.rec.p:M.rec&&M.rec.putt&&M.putt?M.rec.d/r:0;rc.hidden=!(v>0&&v<=1);rc.style.left=(v+.12)/1.12*100+'%';
-  const h=half(),gh=goodHalf(h);$('#zone').style.cssText=`left:${(.12-h)/1.12*100}%;width:${2*h/1.12*100}%`;$('#zone2').style.cssText=`left:${(.12-gh)/1.12*100}%;width:${2*gh/1.12*100}%`;
+  const h=half(),gh=goodHalf(h);$('#zone').style.cssText=`left:${(.12-h)/1.12*100}%;width:${2*h/1.12*100}%`;$('#zone2').style.cssText=`left:${(.12-gh)/1.12*100}%;width:${2*gh/1.12*100}%`;{const q=perfHalf(h);$('#zoneP').style.cssText=`left:${(.12-q)/1.12*100}%;width:${2*q/1.12*100}%`}
   $('#items').innerHTML=Object.entries(ITEMS).map(([k,o])=>`<button data-k="${k}" aria-pressed="${!!M.use[k]}" ${SAVE.items[k]>0?'':'disabled'} title="${o.name}: ${o.desc}" aria-label="${o.name}">${icon('item',k)}${kbdOf(k)}<i>${SAVE.items[k]||0}</i></button>`).join('');$('#itemsBox').hidden=!!M.fair||!isMe(p);
   const d=$('#spin i');d.style.left=50+M.spin[0]*36+'%';d.style.top=50-M.spin[1]*36+'%';gauge()}
 // 숫자 1~8: 1~7은 그 클럽, 8은 퍼터(퍼터를 쓸 수 있을 때만 togglePutter 규칙). 퍼팅 중에는 1~6이 퍼터 거리 단계
@@ -160,12 +160,13 @@ addEventListener('keydown',e=>{if(!$('#keys').hidden)return grabKey(e);
   if(a||/^(Space|Arrow.*)$/.test(c)){e.preventDefault();const f=document.activeElement;if(f&&f!=document.body&&f.id!='spin')f.blur()}
   if(e.repeat)return;if(pick){const b=$('#pop').children[(+c.slice(-1)+9)%10];if(b)b.click();return}
   const dg=/^Digit([1-8])$/.exec(c);if(dg&&!a&&!e.ctrlKey&&!e.metaKey&&!e.altKey)return setClub(+dg[1]);
+  if(/^Key[WASD]$/.test(c)&&!a&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!keys[c])keys[c]=performance.now();return}
   const hk=holdOf(a,c);if(hk&&!keys[hk])keys[hk]=performance.now();
   if(k=='Escape'){if(!$('#pop').hidden)closePops();else cancelGauge()}
   else if(a=='shot')tap();
   else if(a=='left'||a=='right'||a=='up'||a=='down'){if(M.top&&(a=='left'||a=='right'||/^Arrow/.test(c)))topTap(a,e.shiftKey);else if(a=='left'||a=='right')nudge((a=='right'?1:-1)*(e.shiftKey?.02:.1));else pickClub(a=='up'?-1:1)}
   else if(a=='putt')togglePutter();else if(a=='top')$('#topv').click();else if(a=='emo')$('#emo').click();else if(a=='mute')$('.mute').click();else if(a=='quit')$('#quit').click();else if(ITEMS[a])useItem(a)});
-addEventListener('keyup',e=>{const c=codeOf(e),a=actK(c),hk=holdOf(a,c);if(hk)keys[hk]=false;if(e.key=='Shift')keys.Shift=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+addEventListener('keyup',e=>{const c=codeOf(e),a=actK(c),hk=holdOf(a,c);if(hk)keys[hk]=false;if(/^Key[WASD]$/.test(c))keys[c]=false;if(e.key=='Shift')keys.Shift=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('click',e=>{const q=e.target.closest('[data-shop]');if(q){sfx('click');return shop(q.dataset.shop)}const b=e.target.closest('[data-go]');if(!b)return;sfx('click');const g=b.dataset.go;({home:()=>{lob.try={};home();dressLobby()},cpu:()=>setup('cpu'),local:()=>setup('local'),solo:()=>setup('solo'),shop:()=>shop(),pet:petRoom,resume:resumeRound,mission:mis,help:()=>show('help'),net:()=>{setup('net');show('netP');netUI()},begin,make:()=>netJoin(true),join:()=>netJoin(false),leave:async()=>{await netLeave();netMsg('');netUI()},start:hostStart}[g]||(()=>{}))()});
 $('#quit').onclick=()=>{const q=$('#ask');q.hidden=false;$('#yes').focus()};$('#yes').onclick=()=>{$('#ask').hidden=true;if(M&&M.mode=='net')netLeave();lobby()};$('#no').onclick=()=>$('#ask').hidden=true;
 const speedUI=()=>['#spd','#spd2'].forEach(i=>seg(i,Object.entries(SPEEDS).map(([k,v])=>[k,v[0]]),SAVE.speed,k=>{SAVE.speed=k;save();speedUI()}));speedUI();

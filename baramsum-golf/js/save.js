@@ -16,7 +16,7 @@ const SAVE={coin:600,own:{},eq:{...EQD},items:{calm:2,power:2,wide:2,magnet:1},f
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in SAVE)if(d[k]!=null&&(typeof d[k]==typeof SAVE[k]))SAVE[k]=k!='trip'&&k!='round'&&typeof SAVE[k]=='object'&&SAVE[k]?{...SAVE[k],...d[k]}:d[k]}catch(e){}
 for(const c in EQD)if(!okEq(c,SAVE.eq[c]))SAVE.eq[c]=EQD[c];for(const c in SAVE.eq)if(!(c in EQD))delete SAVE.eq[c];
 // 단축키: 바꾼 것만 저장
-const ACTS={shot:['샷','Space'],left:['왼쪽으로 겨누기','ArrowLeft'],right:['오른쪽으로 겨누기','ArrowRight'],up:['더 긴 클럽','Comma'],down:['더 짧은 클럽','Period'],putt:['퍼터로 바꾸기','KeyP'],top:['멀리 보기','KeyM'],emo:['감정표현','KeyE'],mute:['소리 끄기, 켜기','KeyS'],quit:['나가기','KeyQ'],calm:['바람 잠재우기','KeyZ'],power:['파워 드링크','KeyX'],wide:['넓은 임팩트','KeyC'],magnet:['자석 홀컵','KeyV']};
+const ACTS={shot:['샷','Space'],left:['왼쪽으로 겨누기','ArrowLeft'],right:['오른쪽으로 겨누기','ArrowRight'],up:['더 긴 클럽','Comma'],down:['더 짧은 클럽','Period'],putt:['퍼터로 바꾸기','KeyP'],top:['멀리 보기','KeyM'],emo:['감정표현','KeyE'],mute:['소리 끄기, 켜기','KeyN'],quit:['나가기','KeyQ'],calm:['바람 잠재우기','KeyZ'],power:['파워 드링크','KeyX'],wide:['넓은 임팩트','KeyC'],magnet:['자석 홀컵','KeyV']};
 const KEYNAME={Space:'스페이스',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backquote:'`'};
 const keyName=c=>KEYNAME[c]||(/^(Key[A-Z]|Digit[0-9])$/.test(c)?c.slice(-1):'');
 const codeOf=e=>/^Numpad[0-9]$/.test(e.code)?'Digit'+e.code.slice(-1):e.code;
