@@ -103,8 +103,8 @@ function headExtra(e){const P=[];
   if(gl=='shades')for(const x of[-1,1])P.push([G.sph(.052),'#26303a',[x*.054,.006,.148],[1,.82,.4],[0,x*.25,0]],[G.box(.012,.012,.14),'#d8573d',[x*.135,.012,.085]]);
   if(gl=='goggle')P.push([G.box(.24,.1,.05),'#d8573d',[0,.01,.142]],[G.box(.2,.07,.02),'#9fdcec',[0,.01,.168]],[G.tor(.168,.014),'#2f3f5a',[0,.01,-.005],[.98,1,1.6],[PI/2,0,0]]);
   if(gl=='monocle')P.push([G.tor(.044,.006),'#e8b83f',[.054,.006,.163],[1,1,1],[0,.22,0]],[G.cyl(.002,.002,.16,5),'#e8b83f',[.1,-.09,.14],[1,1,1],[0,0,.1]]);
-  const L=P.splice(0),q=e.hat;
-  if(q=='cap')P.push([G.half(.182),'#fdfbf4',[0,.045,-.015],[.97,.95,1]],[G.cyl(.15,.16,.014,24),'#fdfbf4',[0,.062,.14],[.95,1,.95],[.12,0,0]],[G.tor(.176,.012),'#3f8f8d',[0,.052,-.015],[.97,1,1.5],[PI/2,0,0]],[star(),'#d8573d',[0,.125,.145],[.35,.35,.5],[-.4,0,0]]);
+  if(GLX[gl])P.push(...GLX[gl]());const L=P.splice(0),q=e.hat;
+  if(HATX[q])P.push(...HATX[q]());if(q=='cap')P.push([G.half(.182),'#fdfbf4',[0,.045,-.015],[.97,.95,1]],[G.cyl(.15,.16,.014,24),'#fdfbf4',[0,.062,.14],[.95,1,.95],[.12,0,0]],[G.tor(.176,.012),'#3f8f8d',[0,.052,-.015],[.97,1,1.5],[PI/2,0,0]],[star(),'#d8573d',[0,.125,.145],[.35,.35,.5],[-.4,0,0]]);
   if(q=='straw')P.push([G.half(.18),'#e2c078',[0,.05,-.012],[.97,.92,1]],[G.cyl(.33,.345,.014,30),'#ecd092',[0,.062,-.01],[1,1,1],[-.05,0,0]],[G.cyl(.181,.184,.045,24),'#c9543c',[0,.085,-.012],[.97,1,1]]);
   if(q=='beanie')P.push([G.half(.19),'#b93a3a',[0,.03,-.015],[.97,1.05,1]],[G.tor(.183,.028),'#fbf7ee',[0,.045,-.015],[.97,1,1.4],[PI/2,0,0]],[G.sph(.05),'#fbf7ee',[0,.25,-.015]]);
   if(q=='beret')P.push([G.sph(.2),'#8a3b46',[.035,.125,-.03],[1,.42,1],[0,0,-.18]],[G.cyl(.008,.01,.04,6),'#8a3b46',[.05,.215,-.03]]);
@@ -114,13 +114,13 @@ function headExtra(e){const P=[];
   return{glass:L,hat:P}}
 // 등과 목 액세서리. 원점은 가슴뼈, 옛 기준 높이(허리 .965)를 어깨 높이에 맞춤
 function bodyExtra(e,J,m){const P=[];
-  const b=e.back;
+  const b=e.back;if(BACKX[b])P.push(...BACKX[b]());
   if(b=='bag')P.push([G.cyl(.075,.085,.52,16),'#3f8f8d',[.03,.16,-.2],[1,1,1],[.05,0,-.25]],[G.cyl(.08,.08,.04,16),'#f7ecd0',[.093,.41,-.187],[1,1,1],[.05,0,-.25]],...[0,1,2].map(i=>[G.sph(.03),['#9a5f38','#dfe6ea','#d8573d'][i],[.08+i*.035,.49+i*.02,-.2+(i%2)*.03]]),[G.box(.022,.42,.012),'#6b4632',[-.03,.22,.1],[1,1,1],[-.08,0,.65]]);
   if(b=='pack')P.push([G.box(.21,.27,.11),'#8a6a44',[0,.24,-.165]],[G.box(.16,.11,.04),'#a5855a',[0,.18,-.23]],[G.cyl(.04,.04,.24,12),'#5f8f6a',[0,.405,-.165],[1,1,1],[0,0,PI/2]],...[-1,1].map(x=>[G.box(.025,.3,.014),'#6b4f33',[x*.085,.28,.095],[1,1,1],[-.1,0,0]]));
   if(b=='wings')for(const x of[-1,1])for(let i=0;i<5;i++)P.push([G.sph(.06,10,8),i%2?'#f3f0ff':'#ffffff',[x*(.09+i*.055),.36+i*.035-(i>3?.03:0),-.14-i*.012],[.55,1.7-i*.18,.25],[0,x*.3,x*-(.7-i*.12)]]);
   if(b=='cape')P.push([lathe([[.075,.44],[.17,.36],[.21,.1],[.27,-.3],[.31,-.55]],14),'#b93a3a',[0,0,-.03],[1,1,.55],[.08,PI,0]],[G.sph(.022),'#e8b83f',[0,.43,.1]]);
   if(b=='kite'){P.push([G.cyl(.008,.008,.55,6),'#8a5a3a',[.05,.36,-.15],[1,1,1],[0,0,-.2]]);for(let i=0;i<4;i++){const a=i*PI/2+.3;P.push([G.cone(.06,.15,3),['#d8573d','#f6c550','#3f8f8d','#f7ecd0'][i],[.105+Math.cos(a)*.07,.64+Math.sin(a)*.07,-.15],[1,1,.2],[0,0,a-PI/2+.5]])}}
-  const n=e.neck;
+  const n=e.neck;if(NECKX[n])P.push(...NECKX[n]());
   if(n=='scarf')P.push([G.tor(.07,.034),'#c9543c',[0,.455,.005],[1.1,1.1,1.1],[PI/2,0,0]],[G.box(.065,.24,.03),'#c9543c',[.055,.33,.115],[1,1,1],[-.1,0,.1]],[G.box(.066,.03,.034),'#f7ecd0',[.045,.25,.122]],[G.box(.066,.03,.034),'#f7ecd0',[.05,.32,.12]]);
   if(n=='medal')P.push([G.box(.022,.2,.01),'#3f6fa0',[-.03,.36,.1],[1,1,1],[-.12,0,.25]],[G.box(.022,.2,.01),'#3f6fa0',[.03,.36,.1],[1,1,1],[-.12,0,-.25]],[G.cyl(.042,.042,.014,20),'#e8b83f',[0,.25,.125],[1,1,1],[PI/2,0,0]],[star(),'#fff3c4',[0,.25,.132],[.18,.18,.2]]);
   if(n=='bow')for(const x of[-1,1])P.push([G.cone(.034,.065,10),'#b93a3a',[x*.035,.435,.09],[1,1,.6],[0,0,x*PI/2]]);if(n=='bow')P.push([G.sph(.016),'#8a2b2b',[0,.435,.095]]);
@@ -130,6 +130,7 @@ function limb(a,b,r,col,r2){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=
   return[G.cyl(r2||r,r,L,12),col,A.add(B).multiplyScalar(.5).toArray(),[1,1,1],[e.x,e.y,e.z]]}
 function clubParts(set,kind){const c=CLUBSETS[set]||CLUBSETS.wood,P=[],L=1,y=c.style;
   if(kind!='p'){
+   if(CLUBX[y])return CLUBX[y](c);
    if(y=='bat')return[[G.cyl(.024,.026,.3,10),c.grip,[0,-.1,0]],[G.sph(.042),c.grip,[0,.06,0],[1,.5,1]],[G.cyl(.026,.07,.6,14),c.head,[0,-.55,0]],[G.sph(.07),c.head,[0,-.86,0],[1,.9,1]],[G.cyl(.058,.062,.05,14),c.edge,[0,-.64,0]]];
    if(y=='fish')return[[G.cyl(.02,.02,.25,8),c.grip,[0,-.08,0]],[G.sph(.085),c.head,[0,-.6,0],[.55,4,1]],[G.sph(.07),c.edge,[0,-.62,.035],[.5,3.6,.7]],[G.cone(.1,.14,4),c.head,[0,-.24,0],[.3,1,1]],[G.sph(.014),'#26303a',[.04,-.86,.02]],[G.cone(.05,.12,4),c.grip,[0,-.55,-.1],[.3,1,1],[-1.2,0,0]]];
    if(y=='carrot')return[[G.cone(.075,.8,14),c.head,[0,-.52,0]],...[0,1,2,3].map(i=>[G.tor(.02+i*.014,.004),'#c96a26',[0,-.25-i*.17,0],[1,1,1],[PI/2,0,0]]),[G.sph(.074),c.head,[0,-.92,0],[1,.6,1]],...[-1,0,1].map(x=>[G.sph(.03),c.edge,[x*.03,-.98,0],[.6,1.8,.6],[0,0,x*.5]])];
@@ -138,7 +139,7 @@ function clubParts(set,kind){const c=CLUBSETS[set]||CLUBSETS.wood,P=[],L=1,y=c.s
   return P}
 const EQ0={hat:'none',glass:'none',back:'none',neck:'none'};
 // 펫
-const petHat=(k,y,r=1)=>({none:[],ribbon:[[G.cone(.08,.14,12),'#d8573d',[-.08,y+.04,.02],[1,1,.5],[0,0,-PI/2]],[G.cone(.08,.14,12),'#d8573d',[.08,y+.04,.02],[1,1,.5],[0,0,PI/2]],[G.sph(.035),'#b8432c',[0,y+.04,.03]]],
+const petHat=(k,y,r=1)=>PHATX[k]?PHATX[k](y,r):({none:[],ribbon:[[G.cone(.08,.14,12),'#d8573d',[-.08,y+.04,.02],[1,1,.5],[0,0,-PI/2]],[G.cone(.08,.14,12),'#d8573d',[.08,y+.04,.02],[1,1,.5],[0,0,PI/2]],[G.sph(.035),'#b8432c',[0,y+.04,.03]]],
  pcrown:[[G.cyl(.12,.105,.07,16),'#e8b83f',[0,y+.04,0]],...[0,1,2,3,4].map(i=>[G.cone(.03,.08,6),'#e8b83f',[Math.sin(i*1.257)*.11,y+.1,Math.cos(i*1.257)*.11]])],
  pstraw:[[G.cyl(.26,.27,.015,24),'#ecd092',[0,y,0]],[G.half(.15),'#e2c078',[0,y,0]],[G.cyl(.152,.154,.035,20),'#c9543c',[0,y+.02,0]]],
  party:[[G.cone(.11,.28,16),'#3f8f8d',[0,y+.12,0]],[G.sph(.035),'#f6c550',[0,y+.27,0]],[G.tor(.07,.012),'#f6c550',[0,y+.1,0],[1,1,1],[PI/2,0,0]]],
@@ -147,6 +148,7 @@ const petHat=(k,y,r=1)=>({none:[],ribbon:[[G.cone(.08,.14,12),'#d8573d',[-.08,y+
  phones:[[G.tor(.27*r,.022,PI),'#2f3f5a',[0,y-.17,0]],...[-1,1].map(x=>[G.cyl(.075,.075,.06,14),'#d8573d',[x*.27*r,y-.18,0],[1,1,1],[0,0,PI/2]])],
  pcap:[[G.half(.19),'#fdfbf4',[0,y-.05,0]],[G.cyl(.15,.16,.015,18),'#3f8f8d',[0,y-.045,.14],[.9,1,.9]]]}[k]||[]);
 function petParts(k){const eye=(x,y,z,r=.036)=>[[G.sph(r),'#2a2523',[x,y,z],[1,1.25,.6]],[G.sph(r*.35),'#ffffff',[x+.01,y+.016,z+r*.55]]],ey=(x,y,z,r)=>[...eye(-x,y,z,r),...eye(x,y,z,r)],blush=(x,y,z)=>[-1,1].map(s=>[G.sph(.04),'#f2a08a',[s*x,y,z],[1,.6,.4]]),ears=(x,y,c,c2,h=.18)=>[-1,1].flatMap(s=>[[G.cone(.08,h,8),c,[s*x,y,0],[1,1,.6],[0,0,-s*.25]],[G.cone(.045,h*.7,8),c2,[s*x,y-.01,.035],[1,1,.4],[0,0,-s*.25]]]),feet=(c)=>[-1,1].map(s=>[G.sph(.06),c,[s*.1,.04,.06],[1,.6,1.4]]);
+  if(PETX[k])return PETX[k](ey,blush,ears,feet,(p,r,c)=>[strand(p,r,.9),c]);
   return{
   chick:[[[G.sph(.3,22,16),'#f7cf4a',[0,.32,0],[1,.96,.95]],[G.sph(.17),'#fdf0bd',[0,.25,.16],[1,1,.8]],[G.cone(.065,.11,8),'#e98a3c',[0,.38,.31],[1,1,1],[PI/2,0,0]],...ey(.11,.44,.245),...blush(.19,.36,.21),[strand([[0,.58,0],[.03,.66,0],[.09,.68,.02]],.03),'#e0b02e'],...feet('#e98a3c')],.58,[[G.sph(.13),'#e9b936',[.04,-.07,-.02],[.45,1.1,.8]]],.28,.36],
   robot:[[[G.sph(.27,20,14),'#f3efe4',[0,.42,0],[1.1,.85,.9]],[G.sph(.23),'#2f4a52',[0,.43,.09],[1.02,.68,.75]],[G.sph(.036),'#9df0dc',[-.09,.45,.255],[1,1.4,.5]],[G.sph(.036),'#9df0dc',[.09,.45,.255],[1,1.4,.5]],[G.cyl(.15,.1,.2,16),'#d8705c',[0,.13,0]],[G.cyl(.012,.012,.13,6),'#8a9098',[0,.69,0]],[G.sph(.04),'#f6c550',[0,.77,0]]],.66,[[G.cyl(.06,.06,.06,12),'#d8705c',[0,0,0],[1,1,1],[0,0,PI/2]],[G.sph(.05),'#f3efe4',[.03,-.1,0]]],.31,.42],
@@ -193,12 +195,12 @@ function propGeo(k){
 
 // 상점 물건 그림에 쓰는 모형
 const ballTex={};
-function ballMat(k){if(ballTex[k])return ballTex[k];const b=BALLS[k]||BALLS.white,c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d'),R=rng(7);g.scale(8,8);g.fillStyle=b.a;g.fillRect(0,0,128,64);if(b.b){g.fillStyle=g.strokeStyle=b.b;if(b.p=='stripe')for(let i=0;i<8;i++)g.fillRect(i*16,0,6,64);if(b.p=='dot')for(let i=0;i<34;i++){g.beginPath();g.arc(R()*128,8+R()*48,k=='moon'?2+R()*4:2,0,7);g.fill()}if(b.p=='crack'){g.lineWidth=2.5;for(let i=0;i<9;i++){let x=R()*128,y=0;g.beginPath();g.moveTo(x,y);while(y<64){x+=R()*18-9;y+=9;g.lineTo(x,y)}g.stroke()}}}
+function ballMat(k){if(ballTex[k])return ballTex[k];const b=BALLS[k]||BALLS.white,c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d'),R=rng(7);g.scale(8,8);g.fillStyle=b.a;g.fillRect(0,0,128,64);if(b.draw)b.draw(g,R);if(b.b){g.fillStyle=g.strokeStyle=b.b;if(b.p=='stripe')for(let i=0;i<8;i++)g.fillRect(i*16,0,6,64);if(b.p=='dot')for(let i=0;i<34;i++){g.beginPath();g.arc(R()*128,8+R()*48,k=='moon'?2+R()*4:2,0,7);g.fill()}if(b.p=='crack'){g.lineWidth=2.5;for(let i=0;i<9;i++){let x=R()*128,y=0;g.beginPath();g.moveTo(x,y);while(y<64){x+=R()*18-9;y+=9;g.lineTo(x,y)}g.stroke()}}}
   // 딤플: 공 전체에 고르게, 위도에 따라 가로를 늘려 어디서나 동그랗게 보이게 함
-  g.setTransform(1,0,0,1,0,0);const N=210;for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,la=Math.acos(y),lo=(i*2.39996)%(2*PI),sx=1/Math.max(.12,Math.sin(la)),px=lo/(2*PI)*1024,py=la/PI*512,r=14;for(const ox of[-1024,0,1024]){if(px+ox<-r*sx||px+ox>1024+r*sx)continue;g.save();g.translate(px+ox,py);g.scale(sx,1);g.beginPath();g.arc(0,0,r,0,7);g.fillStyle='rgba(74,62,92,.17)';g.fill();g.beginPath();g.arc(1.6,2.4,r*.80,0,7);g.fillStyle='rgba(255,255,255,.34)';g.fill();g.restore()}}
+  g.setTransform(1,0,0,1,0,0);const N=b.draw?150:210;g.globalAlpha=b.draw?.6:1;for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,la=Math.acos(y),lo=(i*2.39996)%(2*PI),sx=1/Math.max(.12,Math.sin(la)),px=lo/(2*PI)*1024,py=la/PI*512,r=14;for(const ox of[-1024,0,1024]){if(px+ox<-r*sx||px+ox>1024+r*sx)continue;g.save();g.translate(px+ox,py);g.scale(sx,1);g.beginPath();g.arc(0,0,r,0,7);g.fillStyle='rgba(74,62,92,.17)';g.fill();g.beginPath();g.arc(1.6,2.4,r*.80,0,7);g.fillStyle='rgba(255,255,255,.34)';g.fill();g.restore()}}
   // 굴러가는 게 보이도록 정렬선 하나
-  if(!b.b){g.strokeStyle=k=='white'||k=='yellow'?'#d9583f':'#fff8e8';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(330,256);g.lineTo(700,256);g.stroke()}
-  const tx=new T.CanvasTexture(c);tx.wrapS=T.RepeatWrapping;tx.anisotropy=8;const mt=new T.MeshBasicMaterial({map:tx});
+  if(!b.b&&!b.draw){g.strokeStyle=k=='white'||k=='yellow'?'#d9583f':'#fff8e8';g.lineWidth=15;g.lineCap='round';g.beginPath();g.moveTo(300,256);g.lineTo(724,256);g.stroke();g.beginPath();g.moveTo(0,256);g.lineTo(60,256);g.moveTo(964,256);g.lineTo(1024,256);g.stroke();g.fillStyle=g.strokeStyle;for(const x of[150,874]){g.beginPath();g.ellipse(x,256,22,22,0,0,7);g.fill()}}
+  g.globalAlpha=1;const tx=new T.CanvasTexture(c);tx.wrapS=T.RepeatWrapping;tx.anisotropy=8;const mt=new T.MeshBasicMaterial({map:tx});
   // 명암은 그림처럼 두 단으로: 해 쪽은 밝게, 아래는 보랏빛 그늘과 잔디 반사
   mt.onBeforeCompile=s=>{s.vertexShader='varying vec3 vBN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBN=normalize(mat3(modelMatrix)*normal);');s.fragmentShader='varying vec3 vBN;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
     vec3 bn=normalize(vBN);float bl=dot(bn,normalize(vec3(.45,.80,.40)));
@@ -214,7 +216,7 @@ function shopModel(cat,k){const g=new T.Group(),E={...SAVE.eq};
   if(cat=='caddy'){const c=makeCaddy(k,'none');c.update(0);c.g.scale.setScalar(['chick','robot','ghost','dragon'].includes(k)?1.9:2);c.g.position.y=['chick','robot','ghost','dragon'].includes(k)?-1.75:-.95;c.g.rotation.y=.25;g.add(c.g)}
   if(cat=='pethat'){const m=mesh([...petHat(k,.1),[G.sph(.24),'#fdf3df',[0,-.14,0],[1,.8,1]]]);m.scale.setScalar(2.6);m.rotation.set(.2,.3,0);g.add(m)}
   if(cat=='ball'){const m=new T.Mesh(new T.SphereGeometry(.85,30,22),ballMat(k));m.rotation.set(.3,.5,.2);g.add(m)}
-  if(cat=='food'){const P={cookie:[[G.cyl(.7,.7,.2,24),'#d9a860',[0,0,0]],...[0,1,2,3,4,5].map(i=>[G.sph(.09),'#7a4f33',[Math.sin(i*1.9)*.4,.11,Math.cos(i*1.9)*.4],[1,.6,1]])],grill:[[G.sph(.32),'#c98a4c',[0,.1,0],[2.2,.7,1]],[G.cone(.3,.35,4),'#a86a36',[-.85,.1,0],[1,1,.4],[0,0,-PI/2]],[G.sph(.05),'#2a2523',[.5,.18,.24]],...[-.2,.05,.3].map(x=>[G.box(.05,.3,.5),'#7a4a28',[x,.17,.08],[1,1,1],[.2,0,.3]]),[G.cyl(1,.8,.1,26),'#fdf8ee',[0,-.2,0],[1,1,.65]]],cake:[...['#d8573d','#f0a04c','#f6d765','#7db553','#5fa8c0'].map((c,i)=>[G.cyl(.62,.62,.17,24),c,[0,-.4+i*.17,0]]),[G.cyl(.64,.64,.08,24),'#fffaf0',[0,.41,0]],[G.sph(.12),'#d8573d',[0,.52,0]]]}[k],m=mesh(P);m.rotation.set(.55,.3,0);m.scale.setScalar(1.15);g.add(m)}
+  if(cat=='food'){const P={cookie:[[G.cyl(.7,.7,.2,24),'#d9a860',[0,0,0]],...[0,1,2,3,4,5].map(i=>[G.sph(.09),'#7a4f33',[Math.sin(i*1.9)*.4,.11,Math.cos(i*1.9)*.4],[1,.6,1]])],grill:[[G.sph(.32),'#c98a4c',[0,.1,0],[2.2,.7,1]],[G.cone(.3,.35,4),'#a86a36',[-.85,.1,0],[1,1,.4],[0,0,-PI/2]],[G.sph(.05),'#2a2523',[.5,.18,.24]],...[-.2,.05,.3].map(x=>[G.box(.05,.3,.5),'#7a4a28',[x,.17,.08],[1,1,1],[.2,0,.3]]),[G.cyl(1,.8,.1,26),'#fdf8ee',[0,-.2,0],[1,1,.65]]],cake:[...['#d8573d','#f0a04c','#f6d765','#7db553','#5fa8c0'].map((c,i)=>[G.cyl(.62,.62,.17,24),c,[0,-.4+i*.17,0]]),[G.cyl(.64,.64,.08,24),'#fffaf0',[0,.41,0]],[G.sph(.12),'#d8573d',[0,.52,0]]]}[k]||X3[k],m=mesh(P);m.rotation.set(.55,.3,0);m.scale.setScalar(1.15);g.add(m)}
   if(cat=='trail'||cat=='celeb'){const d=(cat=='trail'?TRAILS:CELEBS)[k],P=[];const sh=d.shape;const one=(c,p,s,a)=>sh==1?[star(),c,p,[s*1.5,s*1.5,s*1.5],[0,0,a]]:sh==2?[G.sph(.1),c,p,[s*1.5,s*.8,s*.3],[0,0,a]]:sh==4?[G.box(.16,.1,.02),c,p,[s,s,s],[a,a,a]]:[G.sph(.1),c,p,[s,s,s]];
     if(cat=='trail'){for(let i=0;i<16;i++){const u=i/16;P.push(one(d.cols[k=='rainbow'?Math.min(5,(u*6)|0):i%d.cols.length],[-.95+u*1.6,-.6+Math.sin(u*2.1)*1.05+(sh?((i*7)%5-2)*.05:0),0],.35+u*1.05,i))}P.push([G.sph(.24),'#ffffff',[.78,.3,.05]])}
     else for(let i=0;i<26;i++){const a=i*2.4,r=.17*Math.sqrt(i)+.1;P.push(one(d.cols[i%d.cols.length],[Math.cos(a)*r,Math.sin(a)*r,(i%3)*.1],.75+(i%3)*.3,i))}
@@ -222,7 +224,7 @@ function shopModel(cat,k){const g=new T.Group(),E={...SAVE.eq};
   if(cat=='item'){const P={calm:[[G.sph(.36),'#dff6ff',[-.3,-.1,0]],[G.sph(.45),'#ffffff',[.12,.05,0]],[G.sph(.3),'#dff6ff',[.52,-.12,0]],[G.sph(.04),'#2a4a66',[0,.06,.44],[1.8,.5,1]],[G.sph(.04),'#2a4a66',[.28,.06,.42],[1.8,.5,1]],[G.tor(.05,.015,PI),'#2a4a66',[.14,-.08,.45],[1,1,1],[0,0,PI]]],
       power:[[G.cyl(.36,.36,1.1,20),'#ff5a5f',[0,-.1,0]],[G.cyl(.37,.37,.35,20),'#ffd23f',[0,-.1,0]],[G.cyl(.28,.36,.12,20),'#dfe6ee',[0,.5,0]],[star(),'#ffffff',[0,-.1,.38],[2,2,1.5]]],
       wide:[[G.cyl(.7,.7,.12,28),'#ffffff',[0,0,0],[1,1,1],[PI/2,0,0]],[G.cyl(.52,.52,.14,28),'#ff5a5f',[0,0,.01],[1,1,1],[PI/2,0,0]],[G.cyl(.34,.34,.16,28),'#ffffff',[0,0,.02],[1,1,1],[PI/2,0,0]],[G.cyl(.18,.18,.18,28),'#ffd23f',[0,0,.03],[1,1,1],[PI/2,0,0]]],
-      magnet:[[G.tor(.42,.17,PI),'#ff5a5f',[0,.05,0]],[G.cyl(.17,.17,.35,14),'#ff5a5f',[-.42,-.1,0]],[G.cyl(.17,.17,.35,14),'#ff5a5f',[.42,-.1,0]],[G.cyl(.175,.175,.2,14),'#eef3f8',[-.42,-.36,0]],[G.cyl(.175,.175,.2,14),'#eef3f8',[.42,-.36,0]]]}[k];g.add(mesh(P));g.rotation.y=.25}
+      magnet:[[G.tor(.42,.17,PI),'#ff5a5f',[0,.05,0]],[G.cyl(.17,.17,.35,14),'#ff5a5f',[-.42,-.1,0]],[G.cyl(.17,.17,.35,14),'#ff5a5f',[.42,-.1,0]],[G.cyl(.175,.175,.2,14),'#eef3f8',[-.42,-.36,0]],[G.cyl(.175,.175,.2,14),'#eef3f8',[.42,-.36,0]]]}[k]||X3[k];g.add(mesh(P));g.rotation.y=.25}
   if(cat=='emote'){const c=makeChar(E);c.pose=EMOTES[k].pose;c.t=k=='spin'?.62:k=='bow'?.7:.3;c.update(0);c.g.position.y=-1.1;c.g.scale.setScalar(1.12);g.add(c.g)}
   return g}
 let _star;function star(){if(_star)return _star;const s=new T.Shape();for(let i=0;i<10;i++){const a=i/10*PI*2+PI/2,r=i%2?.055:.13;s[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}return _star=new T.ExtrudeGeometry(s,{depth:.03,bevelEnabled:false})}

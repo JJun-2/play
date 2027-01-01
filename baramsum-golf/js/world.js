@@ -35,7 +35,7 @@ function initWorld(canvas){W.low=innerWidth<760||matchMedia('(pointer:coarse)').
    if(q.z<.5)a*=smoothstep(1.,.55,r);else if(q.z<1.5){float t=atan(p.y,p.x);a*=smoothstep(.04,-.04,r-(.62+.34*cos(t*5.)));}else if(q.z<2.5){a*=smoothstep(1.,.85,length(p*vec2(1.,2.)));k=mix(k,vec3(1.),.35*(p.x+.5));}
    else if(q.z<3.5){a*=smoothstep(1.,.92,r)*(.18+smoothstep(.68,.95,r)*.8+smoothstep(.25,.1,length(p-vec2(-.4,-.4))));}else if(q.z<4.5)a*=step(abs(p.x),.8)*step(abs(p.y),.45);else if(q.z<5.5)a*=.5*smoothstep(.07,.03,abs(p.x));else if(q.z<6.5)a*=.15*smoothstep(1.,.0,r);else{float w=abs(p.x);a*=smoothstep(.10,.05,abs(p.y+.1-(.5+.3*sin(q.w*2.6))*w*(1.25-w)))*step(w,.92);k=mix(k,vec3(.45,.5,.58),smoothstep(.55,.8,w));}
    if(a<.01)discard;gl_FragColor=vec4(k,a);}`}));W.pts.frustumCulled=false;W.scene.add(W.pts);
-  fxInit();gfxInit();landInit();resize();addEventListener('resize',resize)}
+  fxInit();splInit();gfxInit();landInit();resize();addEventListener('resize',resize)}
 function resize(){const w=innerWidth,h=innerHeight;W.r.setPixelRatio(Math.min(devicePixelRatio||1,W.dpr||(W.low?1.5:1.75)));W.r.setSize(w,h,false);W.cam.aspect=w/h;W.cam.fov=w<h?62:50;W.cam.updateProjectionMatrix();W.pts.material.uniforms.k.value=h*W.r.getPixelRatio();gfxSize();gfxPts()}
 const _c=()=>W.col||(W.col=new T.Color());
 function puff(x,y,z,o={}){const P=W.P,i=P.i=(P.i+1)%W.N,sp=o.sp||0;P.p.set([x+(Math.random()-.5)*(o.j||0),y+(Math.random()-.5)*(o.j||0),z+(Math.random()-.5)*(o.j||0)],i*3);
@@ -91,8 +91,8 @@ function buildHole(ck,idx){
 W.skyU.a.value.set(p.sky[0]);W.skyU.b.value.set(p.sky[1]);W.scene.fog=new T.Fog(p.fog,...(C.near||[260,1500]));W.seaU.deep.value.set(p.sea);W.seaU.shal.value.set(p.shallow);W.seaU.fogc.value.set(p.fog);
   const px=Math.min(4,2040/Math.max(H.w,H.l)),tex=groundTex(H,H.x0,H.z0,H.w,H.l,px);W.map=tex;
   {const gm0=groundMat(tex);LF.tex=gm0.map;G0.add(gridMesh(H,H.x0,H.z0,H.w,H.l,H.nx,H.nz,tinted(gm0),0))}
-  const gr=H.o.gr*1.36+4.5,gx=H.gc.x-gr,gz=H.gc.z-gr,n=W.low?81:97;const gm=gridMesh(H,gx,gz,gr*2,gr*2,n,n,tinted(groundMat(groundTex(H,gx,gz,gr*2,gr*2,W.low?20:24,1))),.012);G0.add(gm);
-  const tm=gridMesh(H,-9,-9,18,18,31,31,tinted(groundMat(groundTex(H,-9,-9,18,18,36,1))),.012);G0.add(tm);
+  const gr=H.o.gr*1.36+4.5,gx=H.gc.x-gr,gz=H.gc.z-gr,n=W.low?81:97;const gmm=groundMat(groundTex(H,gx,gz,gr*2,gr*2,W.low?20:24,1)),tmm=groundMat(groundTex(H,-9,-9,18,18,36,1));LF.fine=[[gmm.map,gx,gz,gr*2],[tmm.map,-9,-9,18]];const gm=gridMesh(H,gx,gz,gr*2,gr*2,n,n,tinted(gmm),.012);G0.add(gm);
+  const tm=gridMesh(H,-9,-9,18,18,31,31,tinted(tmm),.012);G0.add(tm);
   const hd=new Uint8Array(H.nx*H.nz*4);for(let i=0;i<H.nx*H.nz;i++){hd[i*4]=clamp((H.g[i]+5)/5,0,1)*255;hd[i*4+3]=255}const ht=new T.DataTexture(hd,H.nx,H.nz);ht.minFilter=ht.magFilter=T.LinearFilter;ht.needsUpdate=true;if(W.seaU.h.value)W.seaU.h.value.dispose();W.seaU.h.value=ht;W.seaU.box.value.set(H.x0,H.z0,H.w,H.l);
   // 나무
     const dm=new T.Object3D(),FP=W.FP=W.FP||{},keep=(k,f)=>FP[k]||(FP[k]=f());

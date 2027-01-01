@@ -45,11 +45,20 @@ function landTick(){if(!LF.g)return;const on=W.sky.visible;for(const[i,g]of LF.g
 const cloudU={ct:{value:0},ck:{value:.8}},CLOUD='uniform float ck;\n',CLOUDF='\nfloat cloudSh(vec2 p){vec2 q=p+vec2(ct*3.1,ct*1.7);return smoothstep(.47,.6,texture2D(nT,q*.0017).b*.62+texture2D(nT,q*.0049+.37).b*.38);}\n';
 function groundArt(s,white){Object.assign(s.uniforms,{aT:art('turf',1),aM:art('meadow',1),aS:art(white?'snow':'sand',1),aR:art('rock',1),mM:mMap,hB:hBox,aK:{value:new T.Color(W.H?W.H.C.p.rock:'#888')},aB:{value:new T.Color(W.H?W.H.C.p.bunk:'#fff')},sn:gndU.sn});
   Object.assign(s.uniforms,cloudU);s.fragmentShader=CLOUD+'uniform sampler2D aT,aM,aS,aR,mM;uniform vec4 hB;uniform float sn;uniform vec3 aK,aB;\nvec3 tw(sampler2D t,vec2 p,float k){vec2 q=mat2(.8,.6,-.6,.8)*p;return texture2D(t,p*.45).rgb*.6*k+texture2D(t,q*.083).rgb*(1.-.6*k);}\n'+s.fragmentShader;
-  return s.fragmentShader=s.fragmentShader.replace('//ART',`{vec3 bc=diffuseColor.rgb,wn=normalize(vec3(dot(viewMatrix[0].xyz,vNormal),dot(viewMatrix[1].xyz,vNormal),dot(viewMatrix[2].xyz,vNormal)));wn=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz);
+  return s.fragmentShader=s.fragmentShader.replace('//ART',`float hg_=.5,hk_=0.,bk_=0.,gs_=0.;{vec3 bc=diffuseColor.rgb,wn=normalize(vec3(dot(viewMatrix[0].xyz,vNormal),dot(viewMatrix[1].xyz,vNormal),dot(viewMatrix[2].xyz,vNormal)));wn=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz);
    vec3 uc=bc/max(diffuse,vec3(.05));float near=1.-smoothstep(12.,90.,wd),gr=smoothstep(-.11,-.04,uc.g-uc.r*.97)*step(uc.b,uc.g*.79),ln=texture2D(mM,(wp-hB.xy)/hB.zw).r;if(sn>.5)gr=smoothstep(.015,.07,uc.g-max(uc.r,uc.b));
-   vec3 k=vec3(.5);float mw=smoothstep(.16,.4,ln);if(gr>.01){if(mw<.99)k=tw(aT,wp*1.5,near);if(mw>.01)k=mix(k,tw(aM,wp,near),mw);}if(gr<.99)k=mix(tw(aS,wp*.8,near),k,gr);
+   vec3 k=vec3(.5);float mw=smoothstep(.16,.4,ln);if(gr>.01){if(mw<.99)k=tw(aT,wp*1.5,near);if(mw>.01)k=mix(k,tw(aM,wp,near),mw);}if(gr<.99){vec3 sd;if(sn>.5)sd=tw(aS,wp*.8,near);else{vec2 wq=wp+(texture2D(nT,wp*.017).xy-.5)*9.+(texture2D(nT,wp*.006+.3).xy-.5)*16.;float ca=texture2D(nT,wp*.011+.6).b;sd=mix(texture2D(aS,wq*.15).rgb,texture2D(aS,mat2(.8,.6,-.6,.8)*wq*.062+.3).rgb,mix(.3,.75,smoothstep(.4,.6,ca)*.6+(1.-near)*.4));}k=mix(sd,k,gr);}
    float rk=smoothstep(.87,.7,wn.y);if(rk>.0){bc=mix(bc,aK*diffuse,smoothstep(.1,.4,rk)*max(texture2D(mM,(wp-hB.xy)/hB.zw).b,1.-smoothstep(.16,.34,distance(uc,aB))));vec2 w=abs(wn.xz);w/=w.x+w.y+1e-4;vec3 r=tw(aR,vec2(wp.y,gp.y)*.42,near)*w.x+tw(aR,vec2(wp.x,gp.y)*.42,near)*w.y;k=mix(k,(r-.5)*1.25+.5,rk);}
-   diffuseColor.rgb=bc*mix(vec3(1.),clamp(k*2.,0.,2.2),.92)*mix(1.,.9,smoothstep(.08,.5,ln)*gr);
+   // 벙커와 모래밭: 갈퀴로 고른 결과 바람 물결, 눈: 완만한 눈 물결
+   float bm=texture2D(mM,(wp-hB.xy)/hB.zw).b*(1.-gr)*(1.-rk),op=(1.-gr)*(1.-rk),n1=texture2D(nT,wp*.05).b,n2=texture2D(nT,wp*.21+.4).b;bk_=bm;gs_=op;
+   float rw=sin((wp.x*.78+wp.y*.62+n1*5.+n2*1.3)*15.)*smoothstep(.3,.62,texture2D(nT,wp*.11+.2).b),sw=sin((wp.x*.35-wp.y*.94+n1*7.+n2*1.1)*4.6);float rf=1.-smoothstep(14.,48.,wd);
+   float ripple=mix(sw*.5,rw*.16*rf,bm)*op*near*(1.-sn*.35);
+   vec2 gc_=floor(wp*34.);float gn=mix(.5,fract(sin(dot(gc_,vec2(12.9898,78.233)))*43758.5453),1.-smoothstep(7.,22.,wd));k*=1.+ripple*mix(.075,.05,sn)+(gn-.5)*.3*op*rf*(1.-sn*.5);
+   hg_=dot(k,vec3(.333))+ripple*.085;hk_=mix(mix(.055,.045,op),.13,rk)*near;
+   k=mix(vec3(.5),k,mix(1.,1.28,near));
+   // 밝은 모래가 하얗게 날아가지 않게 누름
+   bc*=mix(vec3(1.),vec3(.93,.85,.7),op*(1.-sn)*smoothstep(.55,.85,dot(uc,vec3(.333))));
+   diffuseColor.rgb=bc*mix(vec3(1.),clamp(k*2.,0.,2.2),.95)*mix(1.,.9,smoothstep(.08,.5,ln)*gr);
    // 넓은 얼룩: 마른 곳과 무성한 곳, 언덕의 햇빛과 그늘, 흘러가는 구름 그림자
    float mv=texture2D(nT,wp*.0043).b*.6+texture2D(nT,wp*.013+.3).b*.4;diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.8,.94,.78),vec3(1.05,1.01,.86),smoothstep(.36,.64,mv)),gr*mix(.85,.3,sn));
    float hs=dot(wn,vec3(.42,.84,.33))/.84;diffuseColor.rgb*=clamp(1.+(hs-1.)*.85,.68,1.2);
@@ -67,7 +76,8 @@ function groves(H,G0,hero){const C=H.C,R=rng(H.o.seed*71),p=C.p,o=H.o,L=[],I=[],
   // 그림체가 다른 나무는 같은 그림 나무로 세움
   for(const t of H.art||[])L.push([t.x,t.y-.25,t.z,-(t.pk?7.4:9.2)*t.s*(.94+t.k*.14),hash2(t.x,t.z),t.pk?hash2(t.z,t.x)*.6:hash2(t.z,t.x)]);
   // 숲 바닥과 소품 밑 그늘
-  {const c=LF.tex.image,g=c.getContext('2d'),px=c.width/H.w;g.setTransform(px,0,0,px,-H.x0*px,-H.z0*px);g.globalCompositeOperation='multiply';for(const q of[...L,...(H.ps||[]).filter(q=>q[3]!='balloon').map(q=>[q[0],0,q[1],q[2]*1.9])]){const s=Math.abs(q[3]),x=q[0]-s*.2,z=q[2]-s*.12,G=g.createRadialGradient(0,0,0,0,0,1);g.save();g.translate(x,z);g.scale(s*.78,s*.56);const k=C.white?'150,172,214':H.th=='desert'?'186,128,112':'104,136,112';G.addColorStop(0,`rgba(${k},.95)`);G.addColorStop(.55,`rgba(${k},.6)`);G.addColorStop(1,`rgba(${k},0)`);g.fillStyle=G;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()}g.globalCompositeOperation='source-over';g.setTransform(1,0,0,1,0,0)}
+  // 큰 땅 그림뿐 아니라 그린·티 둘레의 고운 그림에도 같은 그늘을 넣어 경계가 네모나게 보이지 않게 함
+  for(const[tx,X0,Z0,w0]of[[LF.tex,H.x0,H.z0,H.w],...LF.fine]){const c=tx.image,g=c.getContext('2d'),px=c.width/w0;g.setTransform(px,0,0,px,-X0*px,-Z0*px);g.globalCompositeOperation='multiply';for(const q of[...L,...(H.ps||[]).filter(q=>q[3]!='balloon').map(q=>[q[0],0,q[1],q[2]*1.9])]){const s=Math.abs(q[3]),x=q[0]-s*.2,z=q[2]-s*.12,G=g.createRadialGradient(0,0,0,0,0,1);g.save();g.translate(x,z);g.scale(s*.78,s*.56);const k=C.white?'150,172,214':H.th=='desert'?'186,128,112':'104,136,112';G.addColorStop(0,`rgba(${k},.95)`);G.addColorStop(.55,`rgba(${k},.6)`);G.addColorStop(1,`rgba(${k},0)`);g.fillStyle=G;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()}g.globalCompositeOperation='source-over';g.setTransform(1,0,0,1,0,0)}
   // 바다 건너 작은 섬들
   const g=new T.IcosahedronGeometry(1,W.low?4:6),cx=H.pin.x/2,cz=H.pin.z/2,V=[],K=[],NN=[],rk=new T.Color(p.rock),gn=new T.Color(C.white?'#e8eff6':mixc(p.rough,C.leaf,.35)),col=new T.Color(),n0=W.low?9:16;
   if(!C.cloud)for(let i=0,t=0;i<n0&&t<90;t++){const a=(i+R()*.8)/n0*6.283,r=24+R()*46,d=Math.max(H.w*.5+r+50,(Math.abs(Math.cos(a))*H.l*.5+r+40))+R()*260,x=cx+Math.sin(a)*d,z=cz-Math.cos(a)*d;if(x>H.x0-r&&x<H.x0+H.w+r&&z>H.z0-r&&z<H.z0+H.l+r)continue;i++;const h=5+R()*13,q=g.attributes.position,ry=.55+R()*.5,S=R()*90,top=(u,v)=>{const l=Math.hypot(u,v)*(1+noise(u*2.1+S,v*2.1)*.35);return h*smooth((1-l)/.42)*(.72+.38*noise(u*2.6+S,v*2.6+3)+.12*noise(u*8+S,v*8))-1.6};

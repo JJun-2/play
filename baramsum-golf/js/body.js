@@ -3,6 +3,7 @@
 const SKINS=window.SKINS=window.SKINS||{},BODY=window.BODY=window.BODY||{},skinT={},skinWait={};
 // 그림은 필요할 때 script로 불러옴 (파일을 바로 열어도 동작하게)
 function skinTex(n){if(skinT[n])return skinT[n];const t=skinT[n]=new T.Texture();t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;t.ready=false;t.cbs=[];
+  const V=skinVar(n);if(V){const b=skinTex(V[0]),f=()=>{if(!b.image)return;t.image=recolor(b.image,V[1]);t.needsUpdate=true;t.ready=true;for(const q of t.cbs.splice(0))q()};b.ready?f():b.cbs.push(f);return t}
   const go=()=>{const i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true;t.ready=true;for(const f of t.cbs.splice(0))f()};i.onerror=()=>t.cbs.length=0;i.src=SKINS[n];delete SKINS[n]};
   if(SKINS[n])go();else{const s=document.createElement('script');s.src='js/skin/'+n+'.js?v=7';s.onload=go;document.head.append(s)}return t}
 const skinReady=n=>new Promise(r=>{const t=skinTex(n);t.ready?r():t.cbs.push(r)});
@@ -240,7 +241,7 @@ function makeChar(eq){
   // 안경과 모자: 얼굴 그림이 방향을 바꾸는 만큼 같이 돌려 눈·이마에 붙어 있게 함
   {const ex=headExtra(e),F=hd.fit,put=(L,p,s)=>{if(!L.length)return;const o=mesh(L);o.position.set(...p);o.scale.set(...s);o.traverse(q=>{if(q.isMesh&&!h3){q.frustumCulled=false;q.onBeforeRender=(_,__,cam)=>snapHead(q,head,cam,hd.ax)}});head.add(o)};
     put(ex.glass,[0,F.eye-.008*F.g,F.fz-.158*F.g-(h3?.021:0)],[F.g,F.g,F.g]);
-    if(ex.hat.length){const sx=F.rx*1.05/.172,sz=F.rz*1.05/.172,sy=(F.top-F.brim)*1.12/.165,crown=e.hat=='crown';put(ex.hat,[0,F.brim-.052*sy-(crown?.02:0),F.oz+.015*sz],[sx,sy,sz]);if(h3&&e.hat=='beret'){const o=head.children[head.children.length-1];o.scale.multiplyScalar(1.13);o.position.y-=.004;h3.clip.value=onH(F.brim+(F.top-F.brim)*.50)+J.neck[1]}if('cap straw beanie witch'.includes(e.hat)){hm.material.userData.clip.value=F.brim+.012;if(h3)h3.clip.value=onH(F.brim+.012)+J.neck[1]}}}
+    if(ex.hat.length){const sx=F.rx*1.05/.172,sz=F.rz*1.05/.172,sy=(F.top-F.brim)*1.12/.165,crown=e.hat=='crown'||e.hat=='halo';put(ex.hat,[0,F.brim-.052*sy-(crown?.02:0),F.oz+.015*sz],[sx,sy,sz]);if(h3&&e.hat=='beret'){const o=head.children[head.children.length-1];o.scale.multiplyScalar(1.13);o.position.y-=.004;h3.clip.value=onH(F.brim+(F.top-F.brim)*.50)+J.neck[1]}if(HATCLIP.includes(e.hat)){hm.material.userData.clip.value=F.brim+.012;if(h3)h3.clip.value=onH(F.brim+.012)+J.neck[1]}}}
   const be=fitExtra(bodyExtra(e,J,m),e,k,bn,J,bg,m);if(be.length){const q=mesh(be,true,toon2);q.position.set(0,-J.chest[1],-J.chest[2]);B.chest.add(q)}
   // 손: 왼손은 장갑
   const hands={};for(const[s,n,q]of[[-1,'handR',col],[1,'handL','#f7f6f1']]){const a=mesh(handParts(q,s,0)),b=mesh(handParts(q,s,1));const sc=m?1.12:.98;for(const h of[a,b]){h.scale.setScalar(sc);h.position.y=.012;B[n].add(h)}hands[n]=[a,b]}
