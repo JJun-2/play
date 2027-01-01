@@ -4,7 +4,7 @@ const SKINS=window.SKINS=window.SKINS||{},BODY=window.BODY=window.BODY||{},skinT
 // 그림은 필요할 때 script로 불러옴 (파일을 바로 열어도 동작하게)
 function skinTex(n){if(skinT[n])return skinT[n];const t=skinT[n]=new T.Texture();t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;t.ready=false;t.cbs=[];
   const go=()=>{const i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true;t.ready=true;for(const f of t.cbs.splice(0))f()};i.onerror=()=>t.cbs.length=0;i.src=SKINS[n];delete SKINS[n]};
-  if(SKINS[n])go();else{const s=document.createElement('script');s.src='js/skin/'+n+'.js?v=5';s.onload=go;document.head.append(s)}return t}
+  if(SKINS[n])go();else{const s=document.createElement('script');s.src='js/skin/'+n+'.js?v=6';s.onload=go;document.head.append(s)}return t}
 const skinReady=n=>new Promise(r=>{const t=skinTex(n);t.ready?r():t.cbs.push(r)});
 // 앞·뒤 그림과 옆 그림을 표면 방향에 따라 섞고, 살색은 캐릭터 피부색으로 바꿈
 const skinMats={};
@@ -81,7 +81,7 @@ function buildBody(n){if(bodyGeo[n])return bodyGeo[n];const d=BODY[n],D=dims(d),
     if(Y>J.spine[1]){const k=sst(J.spine[1],J.chest[1],Y);return[[I.spine,1-k],[I.chest,k]]}if(Y>J.pelvis[1]){const k=sst(J.pelvis[1],J.spine[1],Y);return[[I.pelvis,1-k],[I.spine,k]]}
     // 골반 아래: 두 허벅지를 따라감. 긴 치마는 정강이도 조금
     const f=d.skirt?sst(hipY+.05,hipY-.16,Y)*.8:sst(hipY+.07,hipY-.10,Y)*.85,q=sst(-.075,.075,p.x),sh=d.skirt?sst(J.knee[1]+.1,J.knee[1]-.25,Y)*.62:0;return[[I.pelvis,1-f],[I.thighL,f*q*(1-sh)],[I.thighR,f*(1-q)*(1-sh)],[I.shinL,f*q*sh],[I.shinR,f*(1-q)*sh]]};
-  const inset=4.5*U,yc=d.bust?y(d.ct+46):9,uvT=(r,X,a,f,p)=>{if(p.y>yc){const ck=d.ck||[.45,.55],w=sst(ck[0],ck[0]+.07,Math.abs(a))*sst(yc,yc+10*U,p.y),zc=r.c.z,q=r.ux+spread(X,a)*Math.max(.01,r.ua-inset);return[(f>0?D.uF:D.uB)(q,p.y),[...D.uS(p.z>zc?zc+(p.z-zc)*ck[1]:p.z,p.y),w]]}const q=r.ux+spread(X,a)*Math.max(.01,r.ua*(d.skirt&&p.y<J.pelvis[1]?.90:1)-inset);return[(f>0?D.uF:D.uB)(q,p.y),seam(D,f,q,p.y,a)]};
+  const inset=4.5*U,yc=d.bust?y(d.ct+46):9,uvT=(r,X,a,f,p)=>{if(p.y>yc){const ck=d.ck||[2,.55],w=sst(ck[0],ck[0]+.07,Math.abs(a))*sst(yc,yc+10*U,p.y),zc=r.c.z,q=r.ux+spread(X,a)*Math.max(.01,r.ua-inset);return[(f>0?D.uF:D.uB)(q,p.y),[...D.uS(p.z>zc?zc+(p.z-zc)*ck[1]:p.z,p.y),w]]}const q=r.ux+spread(X,a)*Math.max(.01,r.ua*(d.skirt&&p.y<J.pelvis[1]?.90:1)-inset);return[(f>0?D.uF:D.uB)(q,p.y),seam(D,f,q,p.y,a)]};
   // 맨 위와 맨 아래 구멍은 안쪽으로 오므려 막음
   const top=rows[0],cap={...top,c:top.c.clone().add(V(0,.005,0)),a:top.a*.80,b:top.b*.82},cap2={...top,c:top.c.clone().add(V(0,-.012,0)),a:top.a*.4,b:top.b*.4};const lip=(f,dy)=>({...top,c:top.c.clone().add(V(0,dy,0)),a:top.a*f,b:top.b*f});S.tube(d.bust?[lip(.86,-.028),lip(.90,-.006),lip(.955,.0035),...rows]:[cap2,cap,...rows],14,(r,X,a,f,p)=>uvT(r==cap||r==cap2?top:r,X,a,f,{y:Math.min(p.y,top.y),z:p.z}),wT,2.5);
   if(d.skirt){const l=rows[rows.length-1],inn=[{...l,a:l.a*.985,b:l.b*.985},{...l,c:l.c.clone().add(V(0,.12,0)),a:l.a*.8,b:l.b*.8}];S.tube(inn,14,(r,X,a,f)=>[(f>0?D.uF:D.uB)(l.ux+spread(X,a)*(l.ua-inset)*.9,l.y+.012),none3],wT,2.5,true)}
@@ -130,6 +130,67 @@ const LIFT={sera:.022};
 const h3Geo={};
 // 다른 옷을 입을 때 목 앞면이 옷깃 앞선보다 뒤에 있으면 머리째 앞으로 옮길 거리
 function neckFwd(k,bn,J){if(k==bn||!window.HEAD3||!HEAD3[k])return 0;const d=BODY[k],h=d.h3,D=dims(d),j=Math.max(0,h.S.y.findIndex(y=>y>=d.chin+4)),z=D.z(d.h5.z0+h.oz)+h.S.r[j*h.NT+h.NT/2]/10*D.U+J.neck[2]-joints(d).neck[2];return clamp(dims(BODY[bn]).z(trimTop(BODY[bn])[0][4])-z,0,.1)}
+// 옷깃을 목에 맞춰 오므림: 윗단은 목 둘레에서 조금 띄우고 아래로 갈수록 원래 모양으로. 고개를 숙이면 목과 함께 움직임
+const hugG={};
+function neckRing(k,bn,J){const d=BODY[bn],D=dims(d),U=D.U,N=BODY[k].h3.NT,G=solidGeo(k,bn,J,'S'),q=G.attributes.position,w=G.attributes.skinWeight,R=[];
+  for(let j=1;j<=BODY[k].h3.S.n;j++){const o=j*(N+1);let x0=9,x1=-9,z0=9,z1=-9;for(let i=0;i<N;i++){const x=q.getX(o+i),z=q.getZ(o+i);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}const cx=(x0+x1)/2,cz=(z0+z1)/2,a=[];for(let i=0;i<N;i++){const x=q.getX(o+i)-cx,z=q.getZ(o+i)-cz;a.push([Math.atan2(x,z),Math.hypot(x,z)])}a.sort((u,v)=>u[0]-v[0]);R.push({y:q.getY(o),cx,cz,a,w:w.getX(o)})}
+  const rad=(r,t)=>{const a=r.a,n=a.length;let i=a.findIndex(v=>v[0]>=t);if(i<0)i=0;const A=a[(i+n-1)%n],B=a[i];let s=B[0]-A[0],u=t-A[0];if(s<=0)s+=2*PI;if(u<0)u+=2*PI;return lerp(A[1],B[1],clamp(u/s,0,1))},at=Y=>{let i=R.findIndex(r=>r.y<=Y);if(i<0)i=R.length-1;const A=R[Math.max(0,i-1)],B=R[i],u=A.y==B.y?0:clamp((A.y-Y)/(A.y-B.y),0,1);return{f:t=>lerp(rad(A,t),rad(B,t),u),cx:lerp(A.cx,B.cx,u),cz:lerp(A.cz,B.cz,u),w:lerp(A.w,B.w,u)}};
+  return at}
+function hugGeo(k,bn,J,g0){const id=k+bn;if(hugG[id])return hugG[id];const d=BODY[bn],D=dims(d),U=D.U,at=neckRing(k,bn,J);
+  const g=g0.clone(),p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,yt=D.y(d.ct),H=(d.ct-d.chin<8?20:34)*U;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(y<yt-H||Math.abs(x)>70*U)continue;const arm=[0,1,2,3].some(c=>[BI.armL,BI.armR].includes(si.array[i*4+c])&&sw.array[i*4+c]>.3);if(arm)continue;
+    const Y=Math.min(y,yt),m=smooth(clamp((Y-yt+H)/(H-4*U),0,1)),s=at(Y),dx=x-s.cx,dz=z-s.cz,r=Math.hypot(dx,dz),t=Math.atan2(dx,dz),e=s.f(t)+lerp(9,4.5,m)*U,r2=lerp(r,Math.min(r,Math.max(e,.01)),m);
+    if(r>1e-4){p.setX(i,s.cx+dx*r2/r);p.setZ(i,s.cz+dz*r2/r)}
+    const nw=s.w*.9*m;let k0=0;for(let c=0;c<4;c++)if(si.array[i*4+c]==BI.neck)k0=sw.array[i*4+c];const W=[[BI.neck,Math.max(nw,k0*(1-m))]];let rest=0;for(let c=0;c<4;c++)if(si.array[i*4+c]!=BI.neck){W.push([si.array[i*4+c],sw.array[i*4+c]]);rest+=sw.array[i*4+c]}W.sort((a,b)=>b[1]-a[1]);
+    const nk=Math.max(nw,k0*(1-m));for(let c=0;c<4;c++){const v=W[c]||[0,0];si.array[i*4+c]=v[0];sw.array[i*4+c]=v[0]==BI.neck&&v[1]==nk?nk:v[1]*(1-nk)/(rest||1)}}
+  // 모양이 바뀌었으니 법선을 다시 계산하고 앞뒤 경계의 겹친 점을 합침
+  g.computeVertexNormals();const n=g.attributes.normal,M=new Map(),key=i=>Math.round(p.getX(i)*4e3)+','+Math.round(p.getY(i)*4e3)+','+Math.round(p.getZ(i)*4e3);for(let i=0;i<n.count;i++){const c=key(i),v=M.get(c)||M.set(c,new T.Vector3()).get(c);v.x+=n.getX(i);v.y+=n.getY(i);v.z+=n.getZ(i)}for(let i=0;i<n.count;i++){const v=M.get(key(i)),l=v.length()||1;n.setXYZ(i,v.x/l,v.y/l,v.z/l)}
+  return hugG[id]=g}
+// 입체 옷깃: 그림 속 옷깃과 같은 자리에 목 뒤에서 앞 끝까지 한 장으로 두름. c 색, s 줄무늬, x 가운데, i 안쪽 아래 모서리, t 뾰족한 끝, o 바깥 위, h 뒤 높이, up 옷선보다 위로 올라온 만큼 (모두 그림 px)
+const COLLAR={yuna:{c:'#e2929a',x:-6.5,i:[17,29],t:[45,46],o:[45,13]},haneul:{c:'#6fb0a8',s:'#eef4ee',i:[16,29],t:[47,46],o:[46,14]},musoe:{c:'#3f5375',i:[19,26],t:[53,42],o:[52,13]},bori:{c:'#f3e9cb',i:[16,31],t:[43,46],o:[43,16]},
+ taeo:{c:'#f3f4f4',i:[20,24],t:[51,41],o:[51,12]},gangto:{c:'#bb4f3e',i:[24,24],t:[53,39],o:[52,12]},sera:{c:'#62b0a9',i:[15,13],t:[46,38],o:[44,12],h:12,up:13},kai:{c:'#3e7072',i:[19,25],t:[53,39],o:[52,12]},mir:{c:'#47506b',s:'#dfe6ee',i:[16,31],t:[46,46],o:[45,14]},solmi:{c:'#f7f2e6',i:[4,18],t:[25,38],o:[36,20]},
+ // 상점 옷: 어깨 윗면에서 그림이 늘어나 번지던 자리를 같은 색 옷깃으로 덮음
+ farm_f:{c:'#cf6a58',s:'#f5dcc0',i:[16,30],t:[43,46]},farm_m:{c:'#cf6a58',s:'#f5dcc0',i:[20,26],t:[50,42]},chef_f:{c:'#b5303c',i:[12,32],t:[34,44],h:16},chef_m:{c:'#b5303c',i:[14,30],t:[38,42],h:16},explorer_f:{c:'#d8c9a8',i:[16,34],t:[46,48]},explorer_m:{c:'#d8c9a8',i:[19,28],t:[52,42]},summer_f:{c:'#4b86b0',s:'#e8eee6',i:[16,32],t:[45,47]},summer_m:{c:'#4b86b0',s:'#e8eee6',i:[20,28],t:[52,42]}};
+const colG={},colT={};
+function collarTex(c,s){const id=c+s;if(colT[id])return colT[id];const v=document.createElement('canvas');v.width=4;v.height=64;const x=v.getContext('2d');x.fillStyle=c;x.fillRect(0,0,4,64);x.fillStyle='rgba(60,30,40,.13)';x.fillRect(0,0,4,9);if(s){x.fillStyle=s;x.fillRect(0,47,4,6)}const t=new T.CanvasTexture(v);t.flipY=false;t.anisotropy=4;return colT[id]=t}
+const PULL=z=>'#include <project_vertex>\n{vec4 b_=projectionMatrix*(mvPosition+vec4(0.,0.,'+z+',0.));gl_Position.z=b_.z/b_.w*gl_Position.w;}',lineCol=new T.MeshBasicMaterial({color:0x4a3730,side:T.BackSide});lineCol.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.0034;').replace('#include <beginnormal_vertex>','vec3 objectNormal=normal;').replace('#include <project_vertex>',PULL(.018))};lineCol.customProgramCacheKey=()=>'collarL';
+function collarGeo(k,bn,J,q){const id=k+bn;if(colG[id])return colG[id];const d=BODY[bn],D=dims(d),U=D.U,at=neckRing(k,bn,J),yt=D.y(d.ct),H=(d.ct-d.chin<8?20:34)*U,T0=trimTop(d).map(r=>({y:D.y(r[0]),cx:(D.x(r[1])+D.x(r[2]))/2,cz:(D.z(r[3])+D.z(r[4]))/2,a:(r[2]-r[1])/2*U,b:(r[4]-r[3])/2*U*.97}));
+  // 오므린 옷 겉면에서 방향 f, 깊이 h(px)인 자리
+  const surf=(f,h)=>{const y=yt-h*U,Y=Math.min(y,yt),i=Math.max(1,T0.findIndex(r=>r.y<=Y)),A=T0[i-1],B=T0[i],u=A.y==B.y?0:clamp((A.y-Y)/(A.y-B.y),0,1),L=n=>lerp(A[n],B[n],u),cx=L('cx'),cz=L('cz'),a=L('a'),b=L('b'),s=at(Y),s2=h<0?at(y):s,X=Math.sin(f),Z=Math.cos(f);let lo=0,hi=.4;for(let n=0;n<22;n++){const r=(lo+hi)/2;Math.pow(Math.abs(s.cx+X*r-cx)/a,2.5)+Math.pow(Math.abs(s.cz+Z*r-cz)/b,2.5)>1?hi=r:lo=r}
+    const m=smooth(clamp((Y-yt+H)/(H-4*U),0,1)),e=s2.f(f)+lerp(9,4.5,m)*U,r=h<0?e:lerp(lo,Math.min(lo,Math.max(e,.01)),m);return{x:s2.cx,z:s2.cz,r,w:s2.w*.9*m,X,Z,y}};
+  const find=(x,h)=>{let lo=0,hi=1.5;const sg=Math.sign(x)||1,v=Math.abs(x)*U;for(let n=0;n<20;n++){const f=(lo+hi)/2,s=surf(f*sg,h);(s.x+s.X*s.r)*sg<v?lo=f:hi=f}return lo*sg};
+  const NU=34,P=[],uv=[],si=[],sw=[],I=[],cols=[];
+  for(const sg of[-1,1])for(let j=0;j<=NU;j++){const jj=sg<0?NU-j:j;if(sg>0&&!j)continue;const u=jj/NU,X=x=>sg*x+(q.x||0),fi=Math.abs(find(X(27),0));let a,b;
+    const ft=Math.abs(find(X(q.t[0]),q.t[1])),fn=Math.abs(find(X(q.i[0]),q.i[1])),v=clamp((u-.55)/.45,0,1);
+    // 안쪽 선은 목을 따라오다 앞에서 V자로 내려가고, 바깥선은 뒤에서 끝까지 한 번에 부드럽게 이어짐
+    a=[(u<.55?lerp(PI,fi,u/.55):lerp(fi,fn,v))*sg,lerp(-(q.up||0),q.i[1],Math.pow(v,1.15))];b=[lerp(PI,ft,Math.pow(u,.92))*sg,lerp(q.h||13,q.t[1],Math.pow(clamp((u-.3)/.7,0,1),1.5))];cols.push({a,b})}
+  cols.unshift({...cols[0],end:1});cols.push({...cols[cols.length-1],end:1});
+  const V=[[-.02,-2.2,5],[0,.6,0],[.1,2.6,0],[.3,3.6,0],[.55,3.8,0],[.8,3.5,0],[1,2.8,0],[1,-.6,0]];
+  // 실제 옷 면까지의 거리를 재서(가로로 쏜 선이 닿는 가장 바깥) 그 면에 수직으로 띄움
+  const G0=hugGeo(k,bn,J,buildBody(bn).g),q0=G0.attributes.position,ix=G0.index.array,F=[];for(let i=0;i<ix.length;i+=3){const t=[0,1,2].map(c=>[q0.getX(ix[i+c]),q0.getY(ix[i+c]),q0.getZ(ix[i+c])]);if(t.some(v=>v[1]>yt-75*U)&&t.every(v=>Math.abs(v[0])<95*U))F.push(t)}
+  const hit=s=>{let m=0;for(const t of F){const L=[];for(let c=0;c<3;c++){const a=t[c],b=t[(c+1)%3];if((a[1]<=s.y)!=(b[1]<=s.y)){const u=(s.y-a[1])/(b[1]-a[1]);L.push([lerp(a[0],b[0],u)-s.x,lerp(a[2],b[2],u)-s.z])}}if(L.length<2)continue;const[a,b]=L,ca=s.X*a[1]-s.Z*a[0],cb=s.X*b[1]-s.Z*b[0];if((ca>0)==(cb>0))continue;const u=ca/(ca-cb),r=s.X*lerp(a[0],b[0],u)+s.Z*lerp(a[1],b[1],u);if(r>m&&r<s.r+14*U)m=r}return Math.max(m,s.r)};
+  const SF=cols.map(c=>V.map(([v])=>{const v0=Math.max(0,v);return surf(lerp(c.a[0],c.b[0],v0),lerp(c.a[1],c.b[1],v0))}));
+  // 잰 차이는 이웃의 큰 값으로 넓힌 뒤 여러 번 고르게 펴서 씀
+  let X0=SF.map(r=>r.map(s=>s.y>yt-2*U?0:hit(s)-s.r));const nb=(A,i,j,f)=>{const L=[];for(let a=-2;a<=2;a++)for(let b=-1;b<=1;b++){const r=A[clamp(i+a,0,A.length-1)];L.push(r[clamp(j+b,0,r.length-1)])}return f(L)};X0=X0.map((r,i)=>r.map((_,j)=>nb(X0,i,j,L=>Math.max(...L))));for(let n=0;n<4;n++)X0=X0.map((r,i)=>r.map((_,j)=>nb(X0,i,j,L=>L.reduce((a,b)=>a+b,0)/L.length)));
+  const B=SF.map((r,i)=>r.map((s,j)=>{const q=s.r+X0[i][j];return new T.Vector3(s.x+s.X*q,s.y,s.z+s.Z*q)})),e1=new T.Vector3(),e2=new T.Vector3(),nC=cols.length,nV=V.length;
+  cols.forEach((c,i)=>{V.forEach(([v,o,dn],j)=>{const jj=clamp(j,1,nV-2),p=B[i][j];e1.subVectors(B[Math.min(nC-2,i+1)][jj],B[Math.max(1,i-1)][jj]);e2.subVectors(B[i][Math.min(nV-2,jj+1)],B[i][Math.max(1,jj-1)]);e1.cross(e2).normalize();const h=surf(Math.atan2(p.x,p.z),0);if(e1.x*(p.x-h.x)+e1.z*(p.z-h.z)<0)e1.negate();const k2=(c.end?Math.min(o,-.6):o)*U;P.push(p.x+e1.x*k2,p.y+e1.y*k2-dn*U,p.z+e1.z*k2);uv.push(.5,Math.max(0,v));si.push(BI.neck,BI.chest,0,0);sw.push(1,0,0,0)});if(i)for(let j=0;j<nV-1;j++){const a=(i-1)*nV+j,b=a+nV;I.push(a,b,a+1,a+1,b,b+1)}});
+  const g=new T.BufferGeometry(),A=(m,a,s)=>g.setAttribute(m,new T.Float32BufferAttribute(a,s));A('position',P,3);A('uv',uv,2);g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));A('skinWeight',sw,4);g.setIndex(I);g.computeVertexNormals();
+  // 바로 밑 옷감 네 점의 움직임을 섞어 그대로 따라가게 함 (어깨를 들어도 옷이 옷깃을 뚫고 나오지 않음)
+  const G=hugGeo(k,bn,J,buildBody(bn).g),gp=G.attributes.position,gi=G.attributes.skinIndex.array,gw=G.attributes.skinWeight.array,L=[];for(let i=0;i<gp.count;i++){let aw=0;for(let c=0;c<4;c++)if(gi[i*4+c]==BI.armL||gi[i*4+c]==BI.armR)aw+=gw[i*4+c];if(aw<.55&&gp.getY(i)>yt-90*U&&Math.abs(gp.getX(i))<90*U)L.push(i)}
+  const S4=g.attributes.skinIndex.array,W4=g.attributes.skinWeight.array;for(let i=0;i<P.length/3;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],near=L.map(j=>[(gp.getX(j)-x)**2+(gp.getY(j)-y)**2+(gp.getZ(j)-z)**2,j]).sort((a,b)=>a[0]-b[0]).slice(0,10),W={};for(const[d2,j]of near)for(let c=0;c<4;c++)W[gi[j*4+c]]=(W[gi[j*4+c]]||0)+gw[j*4+c]/(d2+(7*U)**2)**2;const E=Object.entries(W).sort((a,b)=>b[1]-a[1]).slice(0,4),t=E.reduce((a,e)=>a+e[1],0);for(let c=0;c<4;c++){S4[i*4+c]=E[c]?+E[c][0]:0;W4[i*4+c]=E[c]?E[c][1]/t:0}}
+  return colG[id]=g}
+// 목·등 장식을 지금 몸의 실제 겉면 위로 옮김 (옛 몸 치수로 만든 것이라 그대로 두면 옷에 파묻힘)
+function fitExtra(L,e,k,bn,J,g,m){if(!L.length||!(window.HEAD3&&HEAD3[k]))return L;const q=g.attributes.position,dy=J.neck[1]-(m?.50:.475),d=BODY[bn],yt=dims(d).y(d.ct),V=[];for(let i=0;i<q.count;i++)if(Math.abs(q.getX(i))<.2&&q.getY(i)>dy-.05)V.push([q.getX(i),q.getY(i),q.getZ(i)]);
+  const front=(x,y)=>V.reduce((a,v)=>Math.abs(v[0]-x)<.04&&Math.abs(v[1]-y)<.04?Math.max(a,v[2]):a,-9);
+  const top=(x,z)=>V.reduce((a,v)=>Math.abs(v[0]-x)<.035&&Math.abs(v[2]-z)<.04?Math.max(a,v[1]):a,-9),ring=neckRing(k,bn,J)(yt);let nl=0;
+  return L.map((o,i)=>{let[g0,c,p,s=[1,1,1],r]=o;p=[...p];s=[...s];
+    if(e.neck=='scarf'&&c=='#c9543c'&&r&&r[0]>1.5){const a=ring,R=Math.max(a.f(0),a.f(PI/2)),t=Math.max(1.15,R/.038);return[g0,c,[a.cx,yt+.016,a.cz],[t,t,1.15],r]}
+    if(e.neck=='scarf'&&p[2]>J.sz+.05&&/c9543c|f7ecd0/.test(c)){p[1]+=yt-dy-.452;p[2]=Math.max(ring.cz+ring.f(0)+.035,front(p[0],p[1])+.014);return[g0,c,p,s,r]}
+    // 꽃목걸이: 뒤와 옆은 어깨 위에 얹고 앞은 가슴으로 늘어뜨림
+    if(e.neck=='lei'&&i>=L.length-16){const a=nl++/16*2*PI,C=Math.cos(a),x=Math.sin(a)*(.1+.02*(C>0));if(C>.3){const y=yt-.03-C*.1;return[g0,c,[x,y,Math.max(ring.cz+C*.1,front(x,y)+.014)],s,r]}const z=ring.cz+C*(ring.f(PI)+.03);return[g0,c,[x,Math.max(yt-.05,Math.min(yt+.02,top(x,z)+.014)),z],s,r]}
+    if(e.back=='cape'&&c=='#b93a3a'&&!i){let w=0,z=0;for(const v of V){const h=v[1]-dy;if(h<.02||h>.44)continue;const R=h>.36?lerp(.17,.075,(h-.36)/.08):lerp(.21,.17,(h-.1)/.26);if(h<.34)w=Math.max(w,Math.abs(v[0])/R);z=Math.min(z,v[2]+R*s[2]*Math.sqrt(Math.max(0,1-(v[0]/Math.max(R,.2))**2))-p[2])}s[0]=Math.max(1,Math.min(1.25,w));p[2]+=Math.max(-.12,z-.012);p[1]+=.055;return[g0,c,p,s,r]}
+    if(p[2]>J.sz+.05){const f=front(p[0],p[1]);if(f>-9)p[2]=Math.max(p[2],f+.012)}return[g0,c,p,s,r]})}
+function collar(k,bn,J,rig){const q=COLLAR[bn];if(!q)return;const g=collarGeo(k,bn,J,q),m=new T.MeshToonMaterial({map:collarTex(q.c,q.s||''),gradientMap:ramp,color:SUNFIX,side:T.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>',PULL(.022));s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>',LITFIX)};m.customProgramCacheKey=()=>'collar';for(const mt of[m,lineCol]){const o=new T.SkinnedMesh(g,mt);o.frustumCulled=false;o.castShadow=o.receiveShadow=mt==m;rig.root.add(o);o.bind(rig.skel,new T.Matrix4())}}
 function solidGeo(k,bn,J,part){const id=k+bn+part;if(h3Geo[id])return h3Geo[id];const d=BODY[k],h=d.h3,g3=h[part],D=dims(d),E=BODY[bn],De=dims(E),N=h.NT,P=[],uv=[],si=[],sw=[],I=[],c0=d.chin,skin=part=='S',dy=De.y(E.ct)-D.y(d.ct),up=skin?De.y(E.chin)-D.y(d.chin):0,fw=skin?J.neck[2]-joints(d).neck[2]+neckFwd(k,bn,J):0;
   const tr=r=>{const T0=E.torso,i=Math.max(1,T0.findIndex(q=>q[0]>=r)),a=T0[i-1],b=T0[i],u=clamp((r-a[0])/(b[0]-a[0]),0,1);return a.map((v,j)=>lerp(v,b[j],u))};
   const ang=i=>{const u=(i/N-.5)*2*PI;return u-(g3.w||0)*Math.sin(u)},y0=g3.y0,yy=j=>g3.y?g3.y[j]:y0+j*g3.dy,n=g3.n,row=(Y,f,j,v)=>{for(let i=0;i<=N;i++){const a=ang(i),r=g3.r[j*N+i%N]/10*f;let X=Math.sin(a)*r*D.U,Z=D.z(d.h5.z0+h.oz)+Math.cos(a)*r*D.U+fw,Q=D.y(Y)+up;
@@ -158,11 +219,12 @@ function solidHead(k,bn,J,rig,tone){const clip={value:9},hairMat=(line)=>{const 
       s.fragmentShader='uniform float uClip;varying float vY;\n'+s.fragmentShader.replace('#include <map_fragment>','vec4 hc=texture2D(map,vUv);if(texture2DLodEXT(map,vUv,0.).a<.5||vY>uClip)discard;'+(line?'':'diffuseColor.rgb*=hc.rgb*(gl_FrontFacing?1.:.86);'))};m.extensions={shaderTextureLOD:true};m.customProgramCacheKey=()=>'hair3'+!!line;return m};
   const S=solidGeo(k,bn,J,'S'),R=window.HAIR3D&&(HAIR3D[k]||window.BALD)?null:solidGeo(k,bn,J,'R'),L=[[S,new T.MeshToonMaterial({map:skinTex(k+'S'),gradientMap:ramp,color:SUNFIX})],[S,lineMap('','nl','0.')],...(window.BALD?[]:window.HAIR3D&&HAIR3D[k]?hairMeshes(k,bn,rig,clip):[[R,hairMat()],...[0,1,2,3,4,5].map(q=>[R,rimMat(k,q,clip)])])].map(([g,m],i)=>{const o=new T.SkinnedMesh(g,m);o.frustumCulled=false;o.castShadow=i==0||i==2;rig.root.add(o);o.bind(rig.skel,new T.Matrix4());return o});return{clip,L}}
 // 캐릭터: +z를 바라보고, +x가 공을 보내는 방향. 키 약 1.86
+const LITFIX='float wL=dot(outgoingLight,vec3(.333))/max(.01,dot(diffuseColor.rgb,vec3(.333)));outgoingLight*=max(wL,.76+.24*wL)/max(wL,.15);\n#include <output_fragment>';
 function makeChar(eq){
   const e={...EQ0,...eq},k=has(CHARS,e.char)&&BODY[e.char]?e.char:'haneul',m=!!CHARS[k].man,ok=has(OUTFITS,e.outfit)?e.outfit:'basic',set=has(CLUBSETS,e.club)?e.club:'wood',on=ok+(m?'_m':'_f'),bn=ok!='basic'&&BODY[on]?on:k,c=CHARS[k];
-  const{g:bg,J}=buildBody(bn),hd=BODY[k].h5?buildHead5(k):buildHead(k),g=new T.Group(),club=new T.Group(),rig=makeRig(J,club),face=new T.Vector3(),ballAt=new T.Vector3(.15,.045,1.1);g.add(rig.root);const{B}=rig,tone=bn!=k&&BODY[bn].skin?toneOf(BODY[k].skin||c.skin,BODY[bn].skin):null;
+  const{g:bg0,J}=buildBody(bn),bg=window.HEAD3&&HEAD3[k]?hugGeo(k,bn,J,bg0):bg0,hd=BODY[k].h5?buildHead5(k):buildHead(k),g=new T.Group(),club=new T.Group(),rig=makeRig(J,club),face=new T.Vector3(),ballAt=new T.Vector3(.15,.045,1.1);g.add(rig.root);const{B}=rig,tone=bn!=k&&BODY[bn].skin?toneOf(BODY[k].skin||c.skin,BODY[bn].skin):null;
   // 진짜 입체 머리는 목둘레를 뚫은 옷 그림(이름+C)을 씀
-  const tx=window.HEAD3&&HEAD3[k]&&bn!=k?bn+'C':bn,body=new T.SkinnedMesh(bg,skinMat(tx,tone)),ln=new T.SkinnedMesh(bg,BODY[bn].bust?lineMap(tx,'normal','.3'):line2);for(const q of[body,ln]){q.frustumCulled=false;rig.root.add(q);q.bind(rig.skel,new T.Matrix4())}body.castShadow=true;
+  const tx=window.HEAD3&&HEAD3[k]&&bn!=k?bn+'C':bn,body=new T.SkinnedMesh(bg,skinMat(tx,tone)),ln=new T.SkinnedMesh(bg,BODY[bn].bust?lineMap(tx,'normal','.3'):line2);for(const q of[body,ln]){q.frustumCulled=false;rig.root.add(q);q.bind(rig.skel,new T.Matrix4())}body.castShadow=true;if(window.HEAD3&&HEAD3[k]&&e.neck!='scarf')collar(k,bn,J,rig);
   // 머리와 목은 머리뼈에
   const head=new T.Group(),neckG=new T.Group();B.neck.add(head,neckG);const v6=window.HEAD3&&HEAD3[k],hs=v6&&v6.hs||1,cy=J.chin-J.neck[1],onH=y=>cy+(y-cy)*hs;if(v6){head.scale.setScalar(hs);head.position.set(0,cy*(1-hs),hd.ax*(1-hs)+neckFwd(k,bn,J))}else head.position.y=LIFT[k]||0;const h3=v6?head3d(k,bn,J,rig):BODY[k].h3&&BODY[bn].bust?solidHead(k,bn,J,rig,tone):null,hm=v6?new T.Mesh(hd.g,new T.MeshBasicMaterial()):new T.Mesh(hd.g,hd.five?headMat(k,hd.long,hd.ax):skinMat(k));if(v6)hm.material.userData.clip={value:9};hm.castShadow=true;if(!hd.five&&!v6)hm.add(new T.Mesh(hd.g,line2));if(!h3)head.add(hm);
   // 긴 머리: 턱 아래는 보는 쪽을 향하는 판에 같은 방향의 그림을 비춤. 아래로 갈수록 고개가 아니라 등을 따라감
@@ -179,7 +241,7 @@ function makeChar(eq){
   {const ex=headExtra(e),F=hd.fit,put=(L,p,s)=>{if(!L.length)return;const o=mesh(L);o.position.set(...p);o.scale.set(...s);o.traverse(q=>{if(q.isMesh&&!h3){q.frustumCulled=false;q.onBeforeRender=(_,__,cam)=>snapHead(q,head,cam,hd.ax)}});head.add(o)};
     put(ex.glass,[0,F.eye-.008*F.g,F.fz-.158*F.g-(h3?.021:0)],[F.g,F.g,F.g]);
     if(ex.hat.length){const sx=F.rx*1.05/.172,sz=F.rz*1.05/.172,sy=(F.top-F.brim)*1.12/.165,crown=e.hat=='crown';put(ex.hat,[0,F.brim-.052*sy-(crown?.02:0),F.oz+.015*sz],[sx,sy,sz]);if(h3&&e.hat=='beret'){const o=head.children[head.children.length-1];o.scale.multiplyScalar(1.13);o.position.y-=.004;h3.clip.value=onH(F.brim+(F.top-F.brim)*.50)+J.neck[1]}if('cap straw beanie witch'.includes(e.hat)){hm.material.userData.clip.value=F.brim+.012;if(h3)h3.clip.value=onH(F.brim+.012)+J.neck[1]}}}
-  const be=bodyExtra(e,J,m);if(be.length){const q=mesh(be,true,toon2);q.position.set(0,-J.chest[1],-J.chest[2]);B.chest.add(q)}
+  const be=fitExtra(bodyExtra(e,J,m),e,k,bn,J,bg,m);if(be.length){const q=mesh(be,true,toon2);q.position.set(0,-J.chest[1],-J.chest[2]);B.chest.add(q)}
   // 손: 왼손은 장갑
   const hands={};for(const[s,n,q]of[[-1,'handR',col],[1,'handL','#f7f6f1']]){const a=mesh(handParts(q,s,0)),b=mesh(handParts(q,s,1));const sc=m?1.12:.98;for(const h of[a,b]){h.scale.setScalar(sc);h.position.y=.012;B[n].add(h)}hands[n]=[a,b]}
   let kind='',last='',prev=0,min=0,T0=0;const api={g,root:rig.root,head,rig,pose:'idle',t:Math.random()*9,swing:0,get kind(){return kind},
