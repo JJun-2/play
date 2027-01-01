@@ -14,39 +14,6 @@ const THEMES={
  cherry:{name:'벚꽃 계곡',desc:'분홍 꽃과 맑은 물',hill:1.2,trees:170,pal:{sky:['#7fb4e6','#fbe3e6'],fog:'#f0e1e2',rough:'#789a45',rough2:'#9fb854',fair:'#b6cd72',fair2:'#a5be63',green:'#bfd67c',green2:'#afc86d',sand:'#eedbb3',bunk:'#f8ecd0',sea:'#4b93b8',shallow:'#9ad8da',rock:'#9b8c7e'}},
  desert:{name:'사막 협곡',desc:'붉은 바위와 오아시스',hill:1.7,trees:90,pal:{sky:['#3fa9c9','#f8e3b4'],fog:'#f1ddb9',rough:'#c9975c',rough2:'#e0b676',fair:'#a7bf5d',fair2:'#96ae50',green:'#b3ca68',green2:'#a2ba59',sand:'#e9c188',bunk:'#f7e0b2',sea:'#3a8fa4',shallow:'#7cc8c4',rock:'#b5613d'}},
  volcano:{name:'화산섬',desc:'검은 바위와 노을',hill:2.1,trees:130,pal:{sky:['#5a5f9c','#f6a26a'],fog:'#e0a988',rough:'#74863a',rough2:'#98a042',fair:'#b4b84c',fair2:'#a2a744',green:'#bdc254',green2:'#acb24a',sand:'#a98d74',bunk:'#efcfa0',sea:'#3a6284',shallow:'#8fb0ac',rock:'#554547'}}};
-const SHAPES={straight:'직선',left:'왼쪽 커브',right:'오른쪽 커브',s:'S자 커브',island:'섬 그린'};
-const FIX={'40-11':1}; // 시험에서 다시 뽑은 홀: '코스-홀': 새 번호
-// 코스 번호와 홀 번호로 언제나 같은 홀을 설계
-function design(ci,hi){const C=COURSE_LIST[ci],st=C.s,D=STARS[st],LK=C.L,LD=LANDS[LK],R=rng(ci*7919+hi*104729+17+(FIX[ci+'-'+hi]||0)*31337),pick=(a)=>lerp(a[0],a[1],R());
-  const pars=(()=>{const r=rng(ci*331+5),a=[3,3,5,5,4,4,4,4,4],f=()=>{const b=[...a];for(let i=8;i>0;i--){const j=r()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}if(b[0]==3){const j=b.findIndex(x=>x==4);[b[0],b[j]]=[b[j],b[0]]}return b};return[...f(),...f()]})(),par=pars[hi],L=pick(D['par'+par]);
-  let shape;if(par==3)shape=R()<(LK=='bay'||LK=='isles'||LK=='marsh'?.2+st*.1:LK=='canyon'||LK=='valley'||LK=='ridge'||LK=='terrace'?0:st*.07)?'island':'straight';else{const q=R(),sr=C.ave=='palm'?.7:[.5,.42,.3,.22,.16][st-1],sp=par==5?.32:.06+st*.03;shape=q<sr?'straight':q<sr+sp?'s':R()<.5?'left':'right'}
-  const dir=shape=='left'?-1:shape=='right'?1:R()<.5?-1:1,B=pick(D.bend)*(par==5?1.25:1),h0=LD[2]+R()*2.6,hz=LD[1]*(1.1+st*.36),hs=[h0+R()*hz*2,h0+(R()-.3)*hz,h0+(R()-.3)*hz,h0+R()*hz].map(v=>Math.max(LD[2]-.6,v)),n=par==3?3:9,path=[];
-  const X=t=>shape=='straight'?Math.sin(t*3)*(par==3?3:7)*dir:shape=='island'?dir*t*6:shape=='s'?Math.sin(t*6.283)*B*.52*dir:dir*B*Math.pow(clamp((t-.28)/.72,0,1),1.7);
-  // 휜 만큼 앞뒤 길이를 줄여 표시 거리와 실제 길이를 맞춤
-  let zl=L;for(let k=0;k<4;k++){let s=0,px=0,pz=0;for(let i=1;i<=24;i++){const x=X(i/24),z=zl*i/24;s+=Math.hypot(x-px,z-pz);px=x;pz=z}zl*=L/s}
-  const x0=X(0);for(let i=0;i<=n;i++){const t=i/n,q=t*3,j=Math.min(2,q|0);path.push([+(X(t)-x0).toFixed(1),+(-zl*t).toFixed(1),+lerp(hs[j],hs[j+1],smooth(q-j)).toFixed(2)])}
-  const gr=pick(D.gr),fw=par==3?0:pick(D.fw),e=path[n],p=path[n-1],pin=[e[0],e[1]],a=R()*6.28,sl=D.sl*(.65+R()*.5),o={par,shape,path,fw,gr,pin,land:D.land+R()*8,slope:[Math.cos(a)*sl,Math.sin(a)*sl],bunk:[],pond:[],seed:ci*18+hi+3,L:Math.round(L)};
-  const at=t=>{const q=clamp(t,0,.9999)*n,j=q|0;return[lerp(path[j][0],path[j+1][0],q-j),lerp(path[j][1],path[j+1][1],q-j)]};
-  if(shape=='island'){const g=Math.min(zl-44,36+R()*(25+st*10)),z1=-(zl-gr-g-16);o.isl=[[[0,8,path[0][2]],[0,Math.min(-14,z1),path[0][2]]],[[e[0]-1,e[1]+gr*.35,e[2]],[e[0]+1,e[1]-gr*.35,e[2]]]];o.land=Math.min(o.land,gr+20);o.sea=1}
-  else if(R()<D.pond){const t=par==3?.55:.5+R()*.22,[x,z]=at(t);if(st<3||R()<.45){const s=R()<.5?-1:1,rx=12+R()*9;o.pond.push([x+s*(Math.max(fw,8)+rx*.75),z,rx,14+R()*12])}else o.pond.push([x,z,30+R()*10,7+st+R()*4])}
-  if(st>3&&par==5&&R()<.5){const[x,z]=at(.34);const s=R()<.5?-1:1;o.pond.push([x+s*(fw+13),z,16,20])}
-  // 땅 모양마다 다른 물길과 섬
-  const far=Math.max(fw,8),hAt=t=>{const q=clamp(t,0,.9999)*n,j=q|0;return lerp(path[j][2],path[j+1][2],q-j)},sd=R()<.5?-1:1;o.side=sd;
-  if(LK=='lake'){const t=.45+R()*.25,[x,z]=at(t),rx=26+R()*10;o.pond.push([x+sd*(far+rx*.82),z,rx,34+R()*18])}
-  if(LK=='marsh'){const m=9+st*2;for(let i=0;i<m;i++){const[x,z]=at(.16+.72*(i+R()*.6)/m),s=i%2?1:-1,q=4.5+R()*3.5;o.pond.push([x+s*(far+q*.35+R()*16),z,q,q*(.8+R()*.6)])}}
-  if(LK=='crater'&&C.high){const[x,z]=at(.5);o.pond.push([x+sd*(far+30),z,31,Math.min(62,zl*.2)])}
-  if(LK=='rings'){const w=R()*6.28,d=gr+17;o.pond.push([pin[0]+Math.cos(w)*d,pin[1]+Math.sin(w)*d,8.5,7])}
-  // 강: 페어웨이를 비스듬히 건너고 옆을 따라 흐름
-  if((LK=='river'||C.riv)&&!o.isl){const c=par==3?.55:.44+R()*.1,w=LK=='river'?6+st*.8:4.6+st*.4,rv=[];for(let i=0;i<=22;i++){const u=i/22,t=lerp(-.05,1.05,u),[x,z]=at(clamp(t,0,1)),k=Math.tanh((t-c)*(par==3?5:9));rv.push([x+sd*k*(far+17+4*Math.sin(u*9+hi)),z-(t<0?t:t>1?t-1:0)*zl,0])}o.riv={l:rv,w}}
-  if(LK=='isles'&&!o.isl){const seg=(a,b)=>{const l=[],m=Math.max(2,Math.round((b-a)*n)+1);for(let i=0;i<=m;i++){const t=lerp(a,b,i/m),[x,z]=at(t);l.push([+x.toFixed(1),+z.toFixed(1),+hAt(t).toFixed(2)])}return l},g=20+st*4,cut=[];
-    if(par==3)cut.push([.3,.3+Math.min(.34,(g+12)/L)]);else{cut.push([62/L,(62+g)/L]);if(par==5)cut.push([.56,.56+g/L]);if(st>3)cut.push([1-(gr+20+g)/L,1-(gr+20)/L])}
-    let a=0;o.isl=[];for(const[p,q]of cut){o.isl.push(seg(a,p));a=q}o.isl.push(seg(a,1));o.isl[0].unshift([0,9,path[0][2]]);o.land=Math.max(far+17,gr+16);o.gap=cut;o.sea=1}
-  // 바다 위의 작은 바위섬들(경치)
-  if(LK=='isles'||LK=='bay'||shape=='island'){o.islet=[];for(let i=0;i<14;i++){const[x,z]=at(R()),s=LK=='bay'?sd:R()<.5?-1:1,d=far+42+R()*40;o.islet.push([x+s*d,z-R()*30,8+R()*11,1.8+R()*5])}}
-  o.pond=o.pond.filter(q=>Math.hypot(q[0]-pin[0],q[1]-pin[1])>gr+(LK=='rings'?q[3]+1:Math.max(q[2]*.5,q[3])+7)&&q[1]+q[3]*.6<-38);
-  const nb=Math.round(pick(D.bunk));for(let i=0,g=0;i<nb&&g<40;g++){let b;if(i%2==0||par==3){const w=R()*6.28,r=4.5+R()*3.5;b=[pin[0]+Math.cos(w)*(gr+3.5+r),pin[1]+Math.sin(w)*(gr+3.5+r),r,r*(.8+R()*.6)]}else{const[x,z]=at(clamp((190+R()*50)/L+(i>3?.33:0),.2,.8)),s=R()<.5?-1:1,r=6+R()*4;b=[x+s*(fw+r*.45),z,r,r*(.9+R()*.5)]}
-    if(o.sea&&Math.hypot(b[0]-pin[0],b[1]-pin[1])>gr+11)b[2]=b[3]=4;if(o.bunk.some(q=>Math.hypot(q[0]-b[0],q[1]-b[1])<q[2]+b[2]+2)||o.pond.some(q=>Math.hypot(q[0]-b[0],q[1]-b[1])<Math.max(q[2],q[3])+b[2]))continue;o.bunk.push(b.map(v=>+v.toFixed(1)));i++}
-  return o}
 const COURSES={};COURSE_LIST.forEach((C,i)=>{let H=null;C.id='c'+(i+1);C.no=i+1;COURSES['c'+(i+1)]={name:C.n,star:C.s,theme:C.th,no:i+1,wind:STARS[C.s].wind,pal:C.p,cfg:C,land:LANDS[C.L][0],get holes(){return H||(H=Array.from({length:18},(_,h)=>design(i,h)))}}});
 
 // r: 무풍 평지 페어웨이에서 굴러간 거리까지 합한 비거리. 남자 아마추어 평균 측정값 기준, a: 발사각, s: 백스핀(분당 회전). 투어 측정값의 경향을 따름
@@ -57,72 +24,99 @@ const AK=.5*1.204*.001432/.04593*.9144,BR=.02135/.9144;
 const windAt=h=>Math.pow(clamp(h,.3,60)/11,.14); // 바람은 땅 가까이에서 약하고 높을수록 셈
 const SURF={green:{n:'그린',mu:0.62,mr:4.4,e:.34,t:.72,pw:1},fringe:{n:'프린지',mu:1.7,mr:6,e:.33,t:.68,pw:1},fair:{n:'페어웨이',mu:2.8,mr:9,e:.4,t:.7,pw:1},tee:{n:'티',mu:2.8,mr:9,e:.4,t:.7,pw:1},rough:{n:'러프',mu:6.5,mr:13,e:.24,t:.5,pw:.88},sand:{n:'모래밭',mu:14,mr:16,e:.08,t:.3,pw:.72},bunker:{n:'벙커',mu:18,mr:20,e:.04,t:.2,pw:.65},water:{n:'물',mu:20,mr:20,e:0,t:0,pw:.5}};
 
-function segNear(line,x,z){let D=1e18,h=0,I=0,T=0;
-  for(let i=0;i<line.length-1;i++){const p=line[i],q=line[i+1],dx=q[0]-p[0],dz=q[1]-p[1],t=clamp(((x-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz||1),0,1),ex=x-p[0]-dx*t,ez=z-p[1]-dz*t,d=ex*ex+ez*ez;if(d<D){D=d;I=i;T=t}}
-  h=lerp(line[I][2],line[I+1][2],T);return{d:Math.sqrt(D),h,i:I,t:T}}
+function segNear(line,x,z){let D=1e18,I=0,T=0;const n=line.length-1;
+  for(let i=0;i<n;i++){const p=line[i],q=line[i+1],px=p[0],pz=p[1],dx=q[0]-px,dz=q[1]-pz,X=x-px,Z=z-pz;let t=(X*dx+Z*dz)/(dx*dx+dz*dz||1);t=t<0?0:t>1?1:t;const ex=X-dx*t,ez=Z-dz*t,d=ex*ex+ez*ez;if(d<D){D=d;I=i;T=t}}
+  return{d:Math.sqrt(D),h:lerp(line[I][2],line[I+1][2],T),i:I,t:T}}
 
+
+const SNAMES=Object.keys(SURF);
 class Hole{
   constructor(ck,idx){
-    const c=this.c=COURSES[ck],o=this.o=c.holes[idx];this.ck=ck;this.idx=idx;this.th=c.theme;this.L=c.cfg.L;this.C=c.cfg;this.par=o.par;
+    const c=this.c=COURSES[ck],o=this.o=c.holes[idx];this.ck=ck;this.idx=idx;this.th=c.theme;this.L=o.lk;this.C=c.cfg;this.par=o.par;
     this.isl=o.isl||[[[0,10,o.path[0][2]],...o.path]];
-    this.teeH=this.isl[0][0][2]+.4;
-    this.pin={x:o.pin[0],z:o.pin[1]};this.ph=o.path[o.path.length-1][2]+.5;
+    this.teeH=this.isl[0][0][2]+(o.isl?.9:o.par==3?2.2:3.2);
+    this.pin={x:o.pin[0],z:o.pin[1]};this.gc={x:o.gc[0],z:o.gc[1]};this.ph=o.path[o.path.length-1][2]+.5;
     let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
     for(const l of this.isl)for(const p of l){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
     const m=o.land+30,s=this.s=2;this.x0=x0-m;this.z0=z0-m;this.nx=Math.ceil((x1-x0+2*m)/s)+1;this.nz=Math.ceil((z1-z0+2*m)/s)+1;
     this.w=(this.nx-1)*s;this.l=(this.nz-1)*s;
     const g=this.g=new Float32Array(this.nx*this.nz);
-    for(let j=0;j<this.nz;j++)for(let i=0;i<this.nx;i++)g[j*this.nx+i]=this.raw(this.x0+i*s,this.z0+j*s);
+    for(let j=0;j<this.nz;j++)for(let i=0;i<this.nx;i++)g[j*this.nx+i]=this.raw(this.x0+i*s,this.z0+j*s);this.ease();
     this.pin.y=this.H(this.pin.x,this.pin.z);
     this.tee={x:0,z:0,y:this.H(0,0)};
     this.len=o.L;
-    this.trees=[];this.plant()}
+    this.cart=this.cartWay();this.trees=[];this.plant()}
+  // 치는 길과 그린 둘레의 비탈이 너무 가파르지 않게 메움 (물과 물가는 그대로 둠)
+  ease(){const g=this.g,n=this.nx,m=this.nz,K=.5*this.s,K2=K*1.414,M=new Uint8Array(n*m),top=this.ph+1.5,o=this.o;
+    for(let j=1;j<m-1;j++)for(let i=1;i<n-1;i++){const k=j*n+i,y=g[k];if(y<1.5||y>top)continue;const x=this.x0+i*this.s,z=this.z0+j*this.s,d=this.gd(x,z);if(d<o.gr+30||this.cor(x,z)<5)M[k]=d<o.gr+2?2:1}
+    const go=(k,a,c)=>{if(M[a]){const v=g[a]-c;if(v>g[k])g[k]=v}};
+    for(let p=0;p<2;p++){for(let k=n+1;k<n*(m-1)-1;k++)if(M[k]==1){go(k,k-1,K);go(k,k-n,K);go(k,k-n-1,K2);go(k,k-n+1,K2)}
+      for(let k=n*(m-1)-2;k>n;k--)if(M[k]==1){go(k,k+1,K);go(k,k+n,K);go(k,k+n+1,K2);go(k,k+n-1,K2)}}}
   raw(x,z){const o=this.o,L=this.L,sd=o.seed;let b={d:1e9},bl;for(const l of this.isl){const r=segNear(l,x,z);if(r.d<b.d){b=r;bl=l}}
-    const gx=x-o.pin[0],gz=z-o.pin[1],gd=Math.hypot(gx,gz),td=Math.hypot(x,z),fw=o.fw||9,
-      q=Math.min((o.isl?segNear(o.path,x,z).d:b.d)-fw,gd-o.gr-2,td-9),out=(a,w)=>smooth((q-a)/w); // q: 치는 자리에서 벗어난 거리
+    const gx=x-o.gc[0],gz=z-o.gc[1],gd=this.gd(x,z),td=Math.hypot(x,z),
+      q0=Math.min(this.cor(x,z,o.isl?undefined:b.d),gd-o.gr-2,td-9),q=q0+8*noise(x/34+sd,z/34)*smooth((q0-3)/9),out=(a,w)=>smooth((q-a)/w); // q: 치는 자리에서 벗어난 거리
     let edge=o.land+noise(x/38+sd,z/38)*13,fall=24;
     if(L=='canyon')edge+=16;if(L=='cliff'){fall=8;edge-=6}if(L=='ridge')edge+=6;
-    if(L=='bay'){const p=bl[b.i],e=bl[b.i+1],s=(e[0]-p[0])*(z-p[1])-(e[1]-p[1])*(x-p[0]);if((s>0?1:-1)==o.side){const m=fw+13+noise(x/30,z/30+sd)*5;edge=lerp(edge,m,.92);fall=17}}
+    if(L=='bay'){const p=bl[b.i],e=bl[b.i+1],s=((e[0]-p[0])*(z-p[1])-(e[1]-p[1])*(x-p[0]))/(Math.hypot(e[0]-p[0],e[1]-p[1])||1)/(b.d+.01)*o.side,u=smooth(s*1.5);if(u>0){const m=o.hw+13+noise(x/30,z/30+sd)*5;edge=lerp(edge,m,.92*u);fall=lerp(24,17,u)}}
     const k=smooth((edge-b.d)/fall),away=clamp(b.d/30,.25,1.3);
-    let h=b.h,add=noise(x/26+sd*7,z/26)*1.5+noise(x/60,z/60+sd)*1.6;
+    const hi=this.C.high&&L=='crater';let h=b.h,add=noise(x/26+sd*7,z/26)*1.5+noise(x/60,z/60+sd)*1.6;
     if(L=='plain'||L=='marsh')add*=.4;
     if(L=='mounds')add+=7.5*Math.pow(Math.max(0,noise(x/15+sd,z/15)+.12),1.2)*out(0,13)+1.2*noise(x/21,z/21+sd);
     if(L=='dunes'){const u=x*.86+z*.5,v=z*.86-x*.5,w=Math.pow(Math.max(0,1-Math.abs(noise(u/21+sd,v/62))*1.9),1.6);add=add*.3+w*(1+8*out(0,16))}
     if(L=='canyon'){const H=(this.C.deep?30:19)+noise(x/34,z/34+sd)*5;add+=H*(.45*out(9,6)+.35*out(18,5)+.2*out(29,6))}
     if(L=='valley')add+=15*out(6,36)+4*noise(x/18,z/18+sd)*out(14,16);
-    if(L=='ridge'||this.C.high)add-=(h-5.5)*.85*out(3,this.C.high?30:24);
+    if(L=='ridge'||hi)add-=(h-5.5)*.85*out(3,hi?30:24);
     if(L=='plateau'){const m=noise(x/25+sd,z/25);add+=(8*smooth((m-.02)*8)+7*smooth((m-.34)*8))*out(9,6)}
     if(L=='cliff'){const m=noise(x/30+sd*3,z/30);add+=5*smooth((m-.1)*5)*out(8,8)}
-    if(L=='crater'&&!this.C.high)add+=15*Math.exp(-Math.pow((gd-o.gr-33)/10,2))*out(6,8)+5*Math.pow(Math.max(0,noise(x/19+sd,z/19)),1.2)*out(4,14);
+    if(L=='crater'&&!hi)add+=15*Math.exp(-Math.pow((gd-o.gr-33)/10,2))*out(6,8)+5*Math.pow(Math.max(0,noise(x/19+sd,z/19)),1.2)*out(4,14);
     if(L=='rings')add+=3.4*(Math.sin(gd/5.6)+.6)*out(4,9)*smooth((165-gd)/40);
-    let y=-5+(h+5)*k+k*add*(L=='plain'||L=='mounds'||L=='dunes'||L=='marsh'||L=='bay'||L=='isles'||L=='river'||L=='lake'?away:Math.max(away,.25+.75*out(0,10)));
+    add*=lerp(1,o.amp,out(0,8));if(add>1)add=1+(add-1)*(1-.9*(1-smooth((td-75)/65))*(1-smooth((b.d-15)/17))*smooth((6-z)/12));let y=-5+(h+5)*k+k*add*(L=='plain'||L=='mounds'||L=='dunes'||L=='marsh'||L=='bay'||L=='isles'||L=='river'||L=='lake'?away:Math.max(away,.25+.75*out(0,10)));
     if(L=='terrace'&&y>1){const s=3.3,f=y/s,i=Math.floor(f);y=lerp(y,s*(i+smooth((f-i-.3)/.4)),.92)}
     if(o.islet)for(const p of o.islet){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]+4){const e=smooth((p[2]-d+noise(x/6,z/6)*3)/7);y=Math.max(y,-5+(p[3]+5)*e)}}
-    for(const p of o.pond){const q=1-Math.hypot((x-p[0])/p[2],(z-p[1])/p[3]);if(q>-.25)y=lerp(y,-2.6,smooth((q+.25)*2.2))}
-    if(o.riv){const d=segNear(o.riv.l,x,z).d;if(d<o.riv.w+7)y=lerp(y,-2.3,smooth((o.riv.w+5-d)/7))}
-    for(const p of o.bunk){const q=1-Math.hypot((x-p[0])/p[2],(z-p[1])/p[3]);if(q>0)y-=1*smooth(q*2.4)}
+    for(const p of o.pond){const q=(1-blobR(p,x,z))*Math.min(p[2],p[3]);if(q>-4.5)y=lerp(y,-2.6,smooth((q+4.5)/8))}
+    for(const c of o.crk){const d=segNear(c.l,x,z).d+noise(x/8,z/8)*1.1;if(d<c.w+c.bk)y=lerp(y,-2.3,smooth((c.w+c.bk-2-d)/c.bk))}
+    if(o.dec){const g=o.dec.g,d=Math.hypot(x-g[0],z-g[1]),e=smooth((g[2]+7-d)/7);if(e>0&&y>.8)y=lerp(y,Math.max(2.6,this.decH??(this.decH=this.raw0(g))),e)}
     const gt=smooth((o.gr+11-gd)/10);
-    if(gt>0)y=lerp(y,this.ph+gx*o.slope[0]+gz*o.slope[1]+.13*Math.sin(gx*.23+sd)*Math.cos(gz*.2),L=='rings'&&y<0?gt*smooth((o.gr+4-gd)/3):gt);
-    const tt=smooth((10-td)/5);if(tt>0)y=lerp(y,this.teeH,tt);
+    if(gt>0)y=lerp(y,this.ph+gx*o.slope[0]+gz*o.slope[1]+greenLift(o,gx,gz,gd),L=='rings'&&y<0?gt*smooth((o.gr+4-gd)/3):gt);
+    const tt=smooth((o.isl?10-td:16-td)/(o.isl?5:10.5));if(tt>0)y=lerp(y,this.teeH,tt);for(const[a,b]of o.tees){const e=smooth((8-Math.max(Math.abs(x-a),Math.abs(z-b)))/3.5);if(e>0)y=lerp(y,this.teeH-1.5,e)}
+    // 벙커: 가장자리에 풀 턱을 살짝 세우고 안쪽을 팜
+    for(const p of o.bunk){const q=(1-blobR(p,x,z))*Math.min(p[2],p[3]);if(q>-3.8&&y>.6){const g=smooth((gd-o.gr-.4)/1.6);const l=Math.hypot(x-p[0],z-p[1])||1,bk=p[8]||gd<o.gr+9?0:Math.max(0,((x-p[0])*p[0]+(z-p[1])*p[1])/l/(Math.hypot(p[0],p[1])||1)),e=q+.9;if(bk>0&&q<2)y+=1.15*bk*Math.max(0,1-Math.abs(e)/2.9);y+=g*(q>0?-Math.min(p[7],Math.min(p[2],p[3])*.24)*smooth(q/Math.min(3,p[3]*.6)):0)+g*(p[8]?0:.22)*Math.max(0,1-Math.abs(q+.6)/1.4)}}
     return y}
+  // 카트길: 페어웨이 옆을 따라 티에서 그린까지, 벙커와 물을 비켜 감
+  cartWay(){const o=this.o,l=[],s=o.cs;if(o.isl)return[];for(let d=-1;d<=o.L+6;d+=9){let b=null;for(let m=5;m<24;m+=3){const q=this.side(Math.max(0,d),s,m);if(this.sandGap(q[0],q[1])>2.2&&this.gd(q[0],q[1])>o.gr+4&&this.free2(q[0],q[1])>1&&(b=b||q,this.H(q[0],q[1])>1.3)){b=q;break}}if(b)l.push(b)}
+    l.unshift([l[0][0],12]);for(let k=0;k<3;k++)for(let i=1;i<l.length-1;i++)l[i]=[(l[i-1][0]+l[i][0]*2+l[i+1][0])/4,(l[i-1][1]+l[i][1]*2+l[i+1][1])/4];return l.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2),0])}
+  cartD(x,z){return this.cart.length?segNear(this.cart,x,z).d:99}
+  raw0(g){const d=this.o.dec;this.o.dec=null;const y=this.raw(g[0],g[1]);this.o.dec=d;return y}
   H(x,z){let u=(x-this.x0)/this.s,v=(z-this.z0)/this.s;if(u<0||v<0||u>=this.nx-1||v>=this.nz-1)return -5;
     const i=u|0,j=v|0,g=this.g,n=this.nx;u-=i;v-=j;const a=g[j*n+i],b=g[j*n+i+1],c=g[j*n+n+i],d=g[j*n+n+i+1];
     return u+v<1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v)}
   grad(x,z,e=.7){return[(this.H(x+e,z)-this.H(x-e,z))/(2*e),(this.H(x,z+e)-this.H(x,z-e))/(2*e)]}
-  fairD(x,z){return this.o.fw?segNear(this.o.path,x,z).d:1e9}
-  surf(x,z){const o=this.o,h=this.H(x,z);if(h<0)return'water';
-    const d=Math.hypot(x-o.pin[0],z-o.pin[1]);if(d<o.gr)return'green';if(d<o.gr+2)return'fringe';
-    for(const p of o.bunk)if(Math.hypot((x-p[0])/p[2],(z-p[1])/p[3])<.92)return'bunker';
+  // 페어웨이 가장자리(음수면 안쪽), 그린 중심에서 잰 거리(모양을 반영), 치는 길에서 벗어난 거리
+  fairE(x,z){let d=1e9;for(const l of this.o.fws)d=Math.min(d,laneD(l,x,z));return d}
+  gd(x,z){const o=this.o,a=x-o.gc[0],b=z-o.gc[1];const d=Math.sqrt(a*a+b*b);return d>o.gr*1.5+30?d:d-greenR(o,Math.atan2(b,a))+o.gr}
+  cor(x,z,d){d=d??segNear(this.o.path,x,z).d;return d>this.o.hw+24?d-9:Math.min(this.fairE(x,z),d-9)}
+  // 옆 홀(경치)에서 떨어진 거리
+  free2(x,z){const d=this.o.dec;return d?Math.min(laneD(d.l,x,z),Math.hypot(x-d.g[0],z-d.g[1])-d.g[2]):99}
+  sandGap(x,z){let d=1e9;for(const b of this.o.bunk)d=Math.min(d,blobGap(b,x,z));return d}
+  // 1야드 칸마다 네 귀퉁이가 같은 바닥이면 기억해 두고, 경계 칸만 정확히 계산
+  surf(x,z){const i=Math.floor(x-this.x0),j=Math.floor(z-this.z0),n=Math.ceil(this.w);if(i<0||j<0||i>=n||j>=this.l)return'water';const S=this.sc||(this.sc=new Uint8Array(n*(Math.ceil(this.l)+1))),k=j*n+i,N=SNAMES;let c=S[k];
+    if(!c){const X=this.x0+i,Z=this.z0+j,a=this.surf1(X+.5,Z+.5);c=a==this.surf1(X,Z)&&a==this.surf1(X+1,Z)&&a==this.surf1(X,Z+1)&&a==this.surf1(X+1,Z+1)?N.indexOf(a)+1:99;S[k]=c}return c<99?N[c-1]:this.surf1(x,z)}
+  surf1(x,z){const o=this.o,h=this.H(x,z);if(h<0)return'water';
+    const d=this.gd(x,z);if(d<o.gr)return'green';if(d<o.gr+2)return'fringe';if(o.dec){const g=o.dec.g;if(Math.hypot(x-g[0],z-g[1])<g[2])return'fringe';if(laneD(o.dec.l,x,z)<0&&this.sandGap(x,z)>0)return'fair'}
+    for(const p of o.bunk)if(blobR(p,x,z)<.95)return p[8]?'sand':'bunker';
     if(Math.abs(x)<4&&Math.abs(z)<4)return'tee';
-    if(this.fairD(x,z)<o.fw&&z<-22)return'fair';
+    if(o.fws.length&&z<-22&&this.fairE(x,z)<0)return'fair';
     return h<1.3?'sand':'rough'}
-  plant(){const r=rng(this.o.seed*991),C=this.C,n=C.d,o=this.o,add=(x,z,h,i,s)=>{const q=KIND[C.tr[i].split(':')[0]];this.trees.push({x,z,y:h,s,k:r(),a:r()*6.3,v:i,r:q[2]*s,b:q[0]*s,t:q[1]*s})};
+  // 티에서 d야드 간 곳의 옆자리: 페어웨이 가장자리에서 m야드 밖
+  side(d,s,m){const P=this.o.path,q=clamp(d/this.o.L,0,.9999)*(P.length-1),j=q|0,a=P[j],b=P[j+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=lerp(a[0],b[0],q-j),z=lerp(a[1],b[1],q-j),u=-s*(b[1]-a[1])/l,v=s*(b[0]-a[0])/l;let f=4;while(f<90&&this.cor(x+u*f,z+v*f)<m)f+=1;return[x+u*f,z+v*f]}
+  plant(){const r=rng(this.o.seed*991),C=this.C,o=this.o,n=Math.round((o.kind=='chute'||o.kind=='dbl'?Math.max(C.d,C.bare?30:100):C.d)*o.dn*Math.min(1.45,o.land/62)),add=(x,z,h,i,s)=>{const q=KIND[C.tr[i].split(':')[0]];this.trees.push({x,z,y:h,s,k:r(),a:r()*6.3,v:i,r:q[2]*s,b:q[0]*s,t:q[1]*s})};
+    for(const[x,z]of o.sol){const h=this.H(x,z);if(h>1.6)add(x,z,h,r()*C.tr.length|0,1.35)}
     // 가로수
-    if(C.ave=='palm'&&o.fw)for(let d=42;d<o.L-o.gr-24;d+=21)for(const s of[-1,1]){const t=d/o.L*9,j=Math.min(8,t|0),p=o.path[j],e=o.path[j+1],x=lerp(p[0],e[0],t-j),z=lerp(p[1],e[1],t-j),l=Math.hypot(e[0]-p[0],e[1]-p[1])||1,X=x-s*(e[1]-p[1])/l*(o.fw+7),Z=z+s*(e[0]-p[0])/l*(o.fw+7),h=this.H(X,Z);if(h>1.6)add(X,Z,h,0,1.25)}
+    if(C.ave=='palm'&&o.fw)for(let d=42;d<o.L-o.gr-24;d+=21)for(const s of[-1,1]){const[X,Z]=this.side(d,s,7),h=this.H(X,Z);if(h>1.6&&this.sandGap(X,Z)>1.5)add(X,Z,h,0,1.25)}
     for(let i=0;i<n*7&&this.trees.length<n;i++){const x=this.x0+r()*this.w,z=this.z0+r()*this.l,h=this.H(x,z);
-      if(h<1.5||segNear(o.path,x,z).d<(o.fw||10)+9||Math.hypot(x-this.pin.x,z-this.pin.z)<o.gr+9)continue;
+      if(h<1.5||this.cartD(x,z)<3.2||this.free2(x,z)<5||this.cor(x,z)<o.cl||this.gd(x,z)<o.gr+9)continue;
       if(Math.abs(x)<10&&z<14&&z>-60||z>-6&&Math.abs(x)<9)continue;const g=this.grad(x,z,2);if(Math.hypot(g[0],g[1])>.8)continue;
-      if(o.bunk.some(p=>Math.hypot(x-p[0],z-p[1])<Math.max(p[2],p[3])+4)||this.trees.some(t=>Math.hypot(t.x-x,t.z-z)<4))continue;
+      if(this.sandGap(x,z)<3.5||this.trees.some(t=>Math.hypot(t.x-x,t.z-z)<4))continue;
       const v=r()*C.tr.length|0;add(x,z,h,v,(.75+r()*.7)*(C.tr[v].startsWith('bigmush')?1.15:1))}}
 }
 
@@ -184,26 +178,38 @@ function puttNeed(H,f){const p=H.pin,d=Math.hypot(p.x-f.x,p.z-f.z),n=Math.max(4,
 function cupWord(o){const a=Math.abs(o),k=a/(CUP*2);if(k<.25)return'';const w=k<.75?'반 컵':k<1.25?'한 컵':k<1.75?'한 컵 반':k<4.5&&a<.75?['두','세','네'][Math.round(k)-2]+' 컵':(()=>{const h=Math.max(2,Math.round(a*2)),n=h>>1,N=['','한','두','세','네','다섯','여섯'];return(N[n]||n)+' 클럽'+(h%2?' 반':'')})();return(o<0?'왼쪽':'오른쪽')+'으로 '+w}
 
 // 다음에 노릴 지점
-function goal(H,pos){const d=Math.hypot(pos.x-H.pin.x,pos.z-H.pin.z);if(d<228)return{x:H.pin.x,z:H.pin.z,pin:true};
-  const P=H.o.path;let best=null;
-  for(let i=0;i<P.length-1;i++)for(let t=0;t<=1;t+=.05){const x=lerp(P[i][0],P[i+1][0],t),z=lerp(P[i][1],P[i+1][1],t),r=Math.hypot(x-pos.x,z-pos.z);if(r<208&&z<pos.z&&r>60)best={x,z}}
+// k: 이 사람이 이 자리에서 낼 수 있는 거리 비율. 물과 모래를 피해 안전하면서 멀리 가는 자리를 고름
+function goal(H,pos,k){k=clamp(k||SURF[lieOf(H,pos)].pw,.45,1.1);const d=Math.hypot(pos.x-H.pin.x,pos.z-H.pin.z);if(d<(k<.95?200:228)*k||d<70)return{x:H.pin.x,z:H.pin.z,pin:true};
+  const o=H.o,P=o.path,ot=q=>{const r=segNear(P,q.x,q.z);return(r.i+r.t)/(P.length-1)*o.L},t0=ot(pos);let best=null,bs=1e9;
+  for(const l of o.fws.length?o.fws:[P])for(let i=0;i<l.length-1;i++)for(let t=0;t<1;t+=.34){const x=lerp(l[i][0],l[i+1][0],t),z=lerp(l[i][1],l[i+1][1],t),r=Math.hypot(x-pos.x,z-pos.z);if(r>210*k||r<55)continue;const g=ot({x,z});if(g<t0+30)continue;
+    let c=o.L-g;const cs={water:400,bunker:60,sand:40,rough:22}[H.surf(x,z)]||0;c+=cs;for(let a=0;a<12;a++){const R=a<6?8:15,s=H.surf(x+Math.cos(a*1.047)*R,z+Math.sin(a*1.047)*R);c+=(s=='water'?30:s=='bunker'?9:s=='sand'?6:0)*(a<6?1:.55)}
+    if(c<bs){bs=c;best={x,z}}}
   return best||{x:H.pin.x,z:H.pin.z}}
 function lieOf(H,pos){return H.surf(pos.x,pos.z)}
 // 바람·경사까지 시뮬레이션해서 좋은 샷을 찾음 (컴퓨터와 캐디가 사용)
-function solve(H,pos,wind,opt={}){
+function solve(H,pos,wind,opt){const g=solveG(H,pos,wind,opt);let r;do r=g.next();while(!r.done);return r.value}
+// 화면이 멈추지 않도록 한 번에 조금씩 계산. 끝나면 done(결과)
+function solveLater(H,pos,wind,opt,done,live=()=>true){const g=solveG(H,pos,wind,opt),f=()=>{if(!live())return;const t=performance.now();let r;do r=g.next();while(!r.done&&performance.now()-t<3.5);r.done?done(r.value):requestAnimationFrame(f)};requestAnimationFrame(f)}
+function*solveG(H,pos,wind,opt={}){
   const lie=lieOf(H,pos),pd=Math.hypot(pos.x-H.pin.x,pos.z-H.pin.z);
   if(opt.putt||lie=='green'||(lie=='fringe'&&pd<25)){
     const need=Math.max(.3,puttNeed(H,pos)),a0=aimTo(pos,H.pin);let best=null,ca=0,cd=need,sa=Math.min(.45,2.4/pd+.12),sd=need*.45+.4;
-    for(let pass=0;pass<3;pass++){const b0=best;const A=b0?b0.oa:ca,D=b0?b0.d:cd+.35;
-      for(let i=-6;i<=6;i++)for(let j=-5;j<=5;j++){const oa=A+i/6*sa,d=D+j/5*sd;if(d<.15||d>140)continue;
+    for(let pass=0;pass<3;pass++){const b0=best,I=pass?4:6,J=pass?3:5;const A=b0?b0.oa:ca,D=b0?b0.d:cd+.35;
+      for(let i=-I;i<=I;i++)for(let j=-J;j<=J;j++){const oa=A+i/I*sa,d=D+j/J*sd;if(d<.15||d>140)continue;yield;
         const s={a:a0+oa,v:puttV(d),th:0,side:0,top:0,putt:1},r=simulate(H,pos,s,wind),cost=r.res=='in'?-1+Math.abs(d-need-.6)*.08+Math.abs(oa)*.3+r.rim*.5:r.left;
         if(!best||cost<best.cost)best={cost,oa,d,shot:s,r}}
       sa/=4;sd/=4}
     return{putt:true,...best}}
-  const g=goal(H,pos),d=Math.hypot(g.x-pos.x,g.z-pos.z),a0=aimTo(pos,g),pw=SURF[lie].pw,mul=opt.mul||1,hw=-(wind.x*Math.sin(a0)-wind.z*Math.cos(a0)),need=d*(1+hw*(hw>0?.019:.012))+(H.H(g.x,g.z)-H.H(pos.x,pos.z))*.9;let best=null;
-  let list=CLUBS.slice(0,7).filter(c=>c.r*mul*pw>=need*.95);list=list.length?list.slice(-2):[CLUBS[0]];if(lie=='bunker'||lie=='sand')list=list.filter(c=>'wfp'.indexOf(c.k)<0).length?list.filter(c=>'wfp'.indexOf(c.k)<0):[CLUBS[2]];
-  for(const c of list)for(let i=-6;i<=6;i++)for(let j=0;j<8;j++){const p=clamp(need/(c.r*mul*pw)*(.72+j*.05),.05,1),oa=i*.03;
-    const s=lofted(CLUBS.indexOf(c),c.r*mul*pw*p,a0+oa,{lie}),r=simulate(H,pos,s,wind);
-    let cost=Math.hypot(r.x-g.x,r.z-g.z)+(r.res=='water'?300:0)+(r.res=='in'?-50:0)+({bunker:14,sand:10,rough:5}[H.surf(r.x,r.z)]||0);
-    if(!best||cost<best.cost)best={cost,oa,p,club:c,shot:s,r}}
+  const g=goal(H,pos,(opt.mul||1)*SURF[lie].pw),d=Math.hypot(g.x-pos.x,g.z-pos.z),a0=aimTo(pos,g),pw=SURF[lie].pw,mul=opt.mul||1,hw=-(wind.x*Math.sin(a0)-wind.z*Math.cos(a0)),need=d*(1+hw*(hw>0?.019:.012))+(H.H(g.x,g.z)-H.H(pos.x,pos.z))*.9;let best=null;
+  let list=CLUBS.slice(0,7).filter(c=>c.r*mul*pw>=need*.95);list=list.length?list.slice(-2):[CLUBS[0]];if(lie=='bunker'||lie=='sand')list=lie=='sand'?CLUBS.slice(2,5):CLUBS.slice(2,7);
+  const top=[],PN={bunker:14,sand:10,rough:5},put=(c,p,oa,ct)=>{const s=lofted(CLUBS.indexOf(c),c.r*mul*pw*p,a0+oa,{lie}),r=simulate(H,pos,s,wind),q={cost:ct(r)+(r.res=='water'?300:0)+(r.res=='in'?-50:0)+(PN[H.surf(r.x,r.z)]||0),oa,p,club:c,shot:s,r};top.push(q);if(!best||q.cost<best.cost)best=q},
+    near=r=>Math.hypot(r.x-g.x,r.z-g.z);
+  for(const c of list)for(let i=-6;i<=6;i+=2)for(let j=0;j<8;j++){put(c,clamp(need/(c.r*mul*pw)*(.72+j*.05),.05,1),i*.03,near);yield}
+  {const b=best;for(const i of[-1,0,1])for(const j of[-.025,0,.025])if(i||j){put(b.club,clamp(b.p+j*need/(b.club.r*mul*pw),.05,1),b.oa+i*.03,near);yield}}
+  // 막힌 자리: 높이 띄우는 채로 옆이나 뒤로도 빼내 봄
+  const esc=best.cost>24;if(esc){top.length=0;best=null;const far=r=>{const m=Math.hypot(r.x-pos.x,r.z-pos.z),e=H.grad(r.x,r.z,1.5);return Math.hypot(r.x-H.pin.x,r.z-H.pin.z)+(m<8?60:0)+22*Math.max(0,Math.hypot(e[0],e[1])-.3)};
+    for(const c of lie=='tee'||lie=='fair'||lie=='rough'?CLUBS.slice(0,7):CLUBS.slice(2,7))for(const i of[0,.1,.25,.5,.9,1.4,2.2,3.1])for(const s of i?[-i,i]:[0])for(const p of[.2,.35,.5,.7,.85,1]){put(c,p,s,far);yield}}
+  // 조금 빗나가도 물에 빠지지 않는 쪽을 고름
+  top.sort((x,y)=>x.cost-y.cost);let bs=1e9;const c0=top[0].cost;
+  for(const q of top.slice(0,esc?16:7)){let w=0;for(const[e,v]of[[-.045,1],[.045,1],[0,.955],[0,1.045]]){const r=simulate(H,pos,{...q.shot,a:q.shot.a+e,v:q.shot.v*v},wind);if(r.res=='water')w++;yield}const k=q.cost-c0+w*(esc?45:28);if(k<bs){bs=k;best=q}if(!w)break}
   return best}

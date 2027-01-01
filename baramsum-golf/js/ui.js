@@ -4,9 +4,9 @@ const lob={try:{},z:0},keys={};
 const PLAY={course:'c1',tier:'easy',len:'1',hole:0,level:'easy',mode:'cpu',p2:'chorong',holes(){const r=(a,n)=>Array.from({length:n},(_,i)=>a+i);return{1:[this.hole],3:r(Math.min(15,this.hole),3),f:r(0,9),b:r(9,9),18:r(0,18)}[this.len]}};
 const hasArt=k=>!!(ART[k+'Face']&&ART[k+'Full']);
 const icon=(cat,k)=>{if(cat=='char'&&hasArt(k))return`<img class="face" src="${ART[k+'Face']}" alt="">`;const id=thumbId(cat,k);return thumbs[id]?`<img src="${thumbs[id]}" alt="">`:`<img data-th="${cat}|${k}" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">`};
-{const st=document.createElement('style');st.textContent=Object.keys(COURSES).map(k=>`.art-${k}{background-image:url(img/${k}.webp?v=13)!important}`).join('');document.head.append(st)}
+{const st=document.createElement('style');st.textContent=Object.keys(COURSES).map(k=>`.art-${k}{background-image:url(img/${k}.webp?v=14)!important}`).join('');document.head.append(st)}
 function setArt(k){$('#art').className='art-'+k}
-function splash(i){const e=$('#splash'),o=W.H.o;e.className='art-'+M.course;e.innerHTML=`<b>${COURSES[M.course].name} <span class="st">${'★'.repeat(COURSES[M.course].star)}</span></b><strong>${i+1}번 홀</strong><span>파 ${W.H.par} · ${W.H.len}야드 · ${SHAPES[o.shape]}</span>`;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(splash.t);splash.t=setTimeout(()=>e.hidden=true,1900)}
+function splash(i){const e=$('#splash'),o=W.H.o;e.className='art-'+M.course;e.innerHTML=`<b>${COURSES[M.course].name} <span class="st">${'★'.repeat(COURSES[M.course].star)}</span></b><strong>${i+1}번 홀</strong><span>파 ${W.H.par} · ${W.H.len}야드 · ${o.nm}</span>`;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(splash.t);splash.t=setTimeout(()=>e.hidden=true,1900)}
 function show(id){$('#poster').hidden=true;$$('.panel').forEach(p=>p.hidden=p.id!=id);$('#menu').hidden=!id;closePops()}
 function lobby(){document.body.classList.remove('cine');sfx('click');BGM.play('opening');const wasNet=M&&M.mode=='net';if(M&&M.gone)clearTimeout(M.gone);M=null;if(wasNet&&NET.host)NET.start=null,pub({start:null});$('#hud').hidden=$('#sheet').hidden=true;document.body.classList.remove('playing');if(!W.H)buildHole(PLAY.course,0);menuStage(true);setArt(PLAY.course);$('#splash').hidden=true;
   W.balls.forEach(b=>b.visible=false);['aim','rec','pinB','aimLine','putt','blob'].forEach(k=>W[k].visible=false);W.windS=2.5;W.windA=.4;cam.mode='menu';cam.snap=true;lob.try={};shiftView();dressLobby();home()}
@@ -29,7 +29,7 @@ function picker(sf,draw){const C=COURSES[PLAY.course],starOf=s=>`<span class="st
     // 같은 코스를 빠르게 두 번 누르면 바로 시작
     if(twice){picker.k='';if(sf=='2'){if(NET.other)hostStart();else toast('친구가 들어오면 시작할 수 있어요')}else begin();return}draw()};
   seg('#len'+sf,[['1','1홀'],['3','3홀'],['f','전반 9홀'],['b','후반 9홀'],['18','18홀']],PLAY.len,k=>{PLAY.len=k;draw()});
-  const hb=$('#hb'+sf),s=$('#hole'+sf);hb.hidden=!['1','3'].includes(PLAY.len);s.innerHTML=C.holes.map((h,i)=>`<option value="${i}" ${i==PLAY.hole?'selected':''}>${i+1}번 홀 · 파 ${h.par} · ${h.L}야드 · ${SHAPES[h.shape]}</option>`).join('');s.onchange=()=>{PLAY.hole=+s.value}}
+  const hb=$('#hb'+sf),s=$('#hole'+sf);hb.hidden=!['1','3'].includes(PLAY.len);s.innerHTML=C.holes.map((h,i)=>`<option value="${i}" ${i==PLAY.hole?'selected':''}>${i+1}번 홀 · 파 ${h.par} · ${h.L}야드 · ${h.nm}</option>`).join('');s.onchange=()=>{PLAY.hole=+s.value}}
 function setup(mode){PLAY.mode=mode;$('#setT').textContent={cpu:'컴퓨터와 대전',local:'한 컴퓨터로 둘이',solo:'혼자 연습',net:''}[mode];
   const draw=()=>{picker(mode=='net'?'2':'',draw);$('#lvBox').hidden=mode!='cpu';$('#contL').hidden=mode=='solo';$('#p2Box').hidden=mode!='local';seg('#lv',Object.entries(LEVELS).map(([k,l])=>[k,l.n]),PLAY.level,k=>{PLAY.level=k;draw()});
     seg('#p2',Object.entries(CHARS).filter(([k])=>owned('char',k)).map(([k,c])=>[k,c.name,icon('char',k)]),PLAY.p2,k=>{PLAY.p2=k;draw()})};PLAY.star=COURSES[PLAY.course].star;draw();if(mode!='net'){show('setup');showCourse('')}}
@@ -211,7 +211,7 @@ $$('.fsb').forEach(b=>{b.hidden=!fsOK;b.onclick=()=>{try{const p=fsOn()?(documen
 document.addEventListener('fullscreenchange',fsUI);document.addEventListener('webkitfullscreenchange',fsUI);fsUI();
 $('#nick').value=SAVE.nick;$('#nick').oninput=e=>{SAVE.nick=cleanNick(e.target.value);save();if(NET.r)pub({nick:SAVE.nick})};
 // 시작
-let last=0;function loop(t){requestAnimationFrame(loop);if(!M||M.state!='fly'){for(const im of document.querySelectorAll('img[data-th]')){const[c,k]=im.dataset.th.split('|'),u=thumb(c,k);if(u){im.removeAttribute('data-th');im.src=u;break}}}const dt=Math.min(.05,(t-last)/1000||.016);last=t;frame(dt)}
+let last=0;function loop(t){requestAnimationFrame(loop);if(!M||M.state!='fly'){for(const im of document.querySelectorAll(M?'#hud img[data-th],.sheet:not([hidden]) img[data-th]':'img[data-th]')){const[c,k]=im.dataset.th.split('|'),u=thumb(c,k);if(u){im.removeAttribute('data-th');im.src=u;break}}}const dt=Math.min(.05,(t-last)/1000||.016);last=t;frame(dt)}
 function frame(dt){update(dt);if(!M&&lob.trail){const q=lob.trail;q.t+=dt;const y=W.H.tee.y;for(let i=0;i<3;i++){const u=q.t/1.6;puff(-1.4+u*2.8,y+.4+Math.sin(u*PI)*1.7,-.5,{c:q.d.cols[Math.random()*q.d.cols.length|0],s:.13,l:1.3,sp:.25,shape:q.d.shape})}if(q.t>1.6)lob.trail=null}gfxRender(dt)}
 if(!window.THREE)$('#boot').textContent='3D 파일을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
 else Promise.all([SAVE.eq.char,SAVE.eq.char+'D',SAVE.eq.char+'S',SAVE.eq.outfit+(CHARS[SAVE.eq.char].man?'_mC':'_fC')].filter(k=>BODY[k.replace(/[CDS]$/,'')]).map(skinReady)).then(()=>{try{initWorld($('#cv'));addEventListener('resize',shiftView);keysUI();coins();lobby();$('#boot').remove();requestAnimationFrame(loop);window.golf={get M(){return M},W,SAVE,PLAY,frame,NET}}catch(e){console.error(e);$('#boot').textContent='이 브라우저에서는 3D 화면(WebGL)을 켤 수 없어요. 다른 브라우저로 열어 주세요.'}});

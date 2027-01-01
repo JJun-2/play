@@ -16,9 +16,11 @@ const wkOf=p=>(M.use.calm?.1:1)*(1-p.st.wind),lieP=p=>1-(1-SURF[p.lie].pw)*(1-p.
 function startMatch(cfg){M={...cfg,h:(cfg.h0||0)-1,cur:0,n:0,state:'load',netQ:{},earned:0,g:{s:'',u:0},spin:[0,0],use:{}};if(W.actor)W.actor.g.visible=false;if(W.cad)W.cad.g.visible=false;W.balls.forEach(b=>b.visible=false);bgmPlay();show('');$('#hud').hidden=false;document.body.classList.add('playing');menuStage(false);shiftView();$('#itemsBox').hidden=!!M.fair;for(const p of M.pl)loadVoice(p.eq.char);nextHole()}
 function nextHole(){M.h++;$('#sheet').hidden=true;if(M.h>=M.holes.length)return finish();
   const i=M.holes[M.h];buildHole(M.course,i);M.wr=rng(M.seed+M.h*977+13);M.pl.forEach(p=>{p.pos={x:0,z:0};p.n=0;p.done=false;p.fresh=true;p.saved=false});M.pl.forEach((p,i)=>{let k=p.eq.ball||'white';if(i&&k==(M.pl[0].eq.ball||'white'))k=k=='yellow'?'white':'yellow';W.balls[i].material=ballMat(k)});M.windBase=[M.wr()*PI*2,lerp(...COURSES[M.course].wind,M.wr())];
-  bgmPlay();drawMap();M.keep=-1;M.state='intro';M.it=-1.1;splash(i);cam.mode='intro';cam.snap=true;hidePlay();cards()}
+  bgmPlay();drawMap();M.keep=-1;M.state='intro';M.it=-1.1;splash(i);cam.mode='intro';cam.snap=true;hidePlay();cards();warm()}
+// 차례가 바뀔 때 멈칫하지 않게 이번 홀에 나올 사람과 재질을 미리 준비
+function warm(){try{for(const p of M.pl){for(const a of[actorOf(p.eq),petActor(p.eq)]){a.g.visible=false;a.g.traverse(o=>{for(const m of o.material?[].concat(o.material):[])if(m.map&&m.map.image&&!m.map.userData.up){m.map.userData.up=1;W.r.initTexture(m.map)}})}}const r=W.r;r.setRenderTarget(GFX.on&&GFX.q>0&&GFX.rt?GFX.rt[0]:null);r.compile(W.scene,W.cam);r.setRenderTarget(null)}catch(e){W.r.setRenderTarget(null)}}
 // 그린에서는 퍼팅 곡, 그 밖에는 코스 테마 곡
-const bgmPlay=()=>BGM.play(M.putt?'putt':'play',{theme:COURSES[M.course].theme});
+const bgmPlay=()=>BGM.play(M.putt?'putt':'play',{theme:COURSES[M.course].theme,course:M.course});
 function windFor(n){const r=rng(M.seed*7+M.h*131+n*17),a=M.windBase[0]+(r()-.5)*.9,s=clamp(M.windBase[1]+(r()-.5)*1.6,.4,9);return{x:Math.sin(a)*s,z:-Math.cos(a)*s,a,s}}
 function nextTurn(){if(!M)return;document.body.classList.remove('cine');cam.low=0;const act=M.pl.map((p,i)=>i).filter(i=>!M.pl[i].done);if(!act.length)return holeEnd();
   const o=M.pl.map((p,i)=>(i+M.h)%M.pl.length),f=o.find(i=>M.pl[i].fresh&&!M.pl[i].done);
@@ -26,7 +28,7 @@ function nextTurn(){if(!M)return;document.body.classList.remove('cine');cam.low=
   M.cur=go?M.keep:f!=null?f:act.sort((a,b)=>distPin(M.pl[b].pos)-distPin(M.pl[a].pos)||a-b)[0];M.keep=-1;const p=cur();
   M.free=null;M.cin=null;M.wind=windFor(M.n);W.windS=M.wind.s;W.windA=PI/2-M.wind.a;p.lie=lieOf(W.H,p.pos);M.use={};M.spin=[0,0];M.g={s:'',u:0};M.rec=null;M.recP=null;
   const y=W.H.H(p.pos.x,p.pos.z);M.pan=[0,0];M.zoom=1;M.yaw=0;M.pitch=TOPP0;M.greenLie=p.lie=='green'||p.lie=='fringe'&&distPin(p.pos)<18;M.balls=M.pl.map(q=>q.done||q.fresh&&q!==p?null:{x:q.pos.x,y:W.H.H(q.pos.x,q.pos.z),z:q.pos.z});
-  M.putt=M.greenLie;bgmPlay();const g=goal(W.H,p.pos);M.aim=aimTo(p.pos,M.putt?W.H.pin:g);M.goal=g;
+  M.putt=M.greenLie;bgmPlay();const g=goal(W.H,p.pos,p.st.far*lieP(p));M.aim=aimTo(p.pos,M.putt?W.H.pin:g);M.goal=g;
   const d=Math.hypot(g.x-p.pos.x,g.z-p.pos.z),e=p.st.far*lieP(p);let ci=CLUBS.slice(0,7).map(c=>c.r*e>=d*.985).lastIndexOf(true);if(ci<0)ci=0;if((p.lie=='bunker'||p.lie=='sand')&&ci<2)ci=2;M.iron=ci;M.club=M.putt?7:ci;if(M.putt)fitPutt();
   dress(p);sunAt(p.pos.x,y,p.pos.z);M.state='aim';M.st=0;cam.mode='aim';cam.snap=true;M.top=false;cards();
   if(human(p)){sfx('turn');if(M.pl.length>1)banner(go?'이어서 퍼팅':(isMe(p)?'내':esc(p.name))+' 차례',M.putt?'퍼팅 준비':SURF[p.lie].n+' · 핀까지 '+Math.round(distPin(p.pos))+'야드',1300);
@@ -35,7 +37,7 @@ function nextTurn(){if(!M)return;document.body.classList.remove('cine');cam.low=
   deck();sendAim(true)}
 function fitPutt(){const p=cur();M.need=puttNeed(W.H,p.pos);M.pr=PUTR.find(r=>r>=M.need*1.12)||PUTR[PUTR.length-1]}
 // 캐디에게 묻기: 퍼팅 읽기는 모든 캐디가, 긴 샷 추천은 삐약만
-function askCaddy(){const p=cur(),pt=M.putt;M.rec=null;if(!pt&&p.st.skill!='aim')return;setTimeout(()=>{if(M&&M.state=='aim'&&cur()==p&&M.putt==pt){{const f=1-p.st.wind;M.rec=solve(W.H,p.pos,{x:M.wind.x*f,z:M.wind.z*f},{mul:p.st.far*lieP(p)/SURF[p.lie].pw,putt:pt})};paintRec();deck()}},60)}
+function askCaddy(){const p=cur(),pt=M.putt;M.rec=null;if(!pt&&p.st.skill!='aim')return;const m=M,ps=p.pos,ok=()=>M==m&&M.state=='aim'&&cur()==p&&M.putt==pt&&p.pos==ps;setTimeout(()=>{if(!ok())return;const f=1-p.st.wind;solveLater(W.H,ps,{x:M.wind.x*f,z:M.wind.z*f},{mul:p.st.far*lieP(p)/SURF[p.lie].pw,putt:pt},r=>{M.rec=r;paintRec();deck()},ok)},60)}
 function togglePutter(){const p=cur();if(!M||M.state!='aim'||!human(p)||M.g.s||M.greenLie||!nearPin(p))return;M.putt=!M.putt;M.top=false;M.spin=[0,0];if(M.putt){M.club=7;M.aim=aimTo(p.pos,W.H.pin);fitPutt()}else M.club=M.iron;bgmPlay();sfx('click');place();askCaddy();deck();sendAim(true)}
 function dress(p){if(W.actor)W.actor.g.visible=false;if(W.cad)W.cad.g.visible=false;const a=W.actor=actorOf(p.eq);a.g.visible=true;a.pose='address';a.swing=0;a.g.scale.setScalar(1);const c=W.cad=petActor(p.eq);c.g.scale.setScalar(.85);c.g.visible=true;place()}
 function place(){const p=cur(),H=W.H;if(!p||!W.actor)return;const A=M.aim,rx=Math.cos(A),rz=Math.sin(A),fx=Math.sin(A),fz=-Math.cos(A),x=p.pos.x-rx*1.1-fx*.15,z=p.pos.z-rz*1.1-fz*.15;
@@ -141,8 +143,8 @@ function update(dt){
       if(human(p)){if(M.top&&!g.s)topKeys(dt);const kt=keys.ArrowLeft||keys.ArrowRight;if(kt&&!g.s){const h=(performance.now()-kt)/1000-.35;if(h>0){const v=keys.Shift?.5:Math.min(M.putt?5:11,.6+h*h*3);M.aim+=(keys.ArrowRight?1:-1)*dt*v*PI/180;place();deck(1);sendAim()}}
         const sp=SPEEDS[SAVE.speed]?SPEEDS[SAVE.speed][1]:.4;if(g.s=='up'){g.u+=g.d*dt*sp;if(g.u>=1){g.u=1;g.d=-1}else if(g.u<=0){g.u=0;g.d=1}}else if(g.s=='down'){g.u+=g.d*dt*sp*.95;if(g.u<=-.12){g.u=-.12;g.d=1}else if(g.u>=.34&&g.d>0)g.d=-1}
         if(g.s=='down'){M.bt=(M.bt||0)+dt;W.actor.swing=-topOf(g.p)*smooth(clamp(M.bt/BACKT,0,1))}else if(!g.s&&W.actor.swing<0)W.actor.swing=Math.min(0,W.actor.swing+dt*6);else if(g.s=='up')W.actor.swing=0;if(g.s)gauge()}
-      else if(p.kind=='cpu'){M.think-=dt;if(M.think<.8&&!M.plan){M.plan=solve(W.H,p.pos,M.wind,{mul:p.st.far});M.aim=M.plan.shot.a;M.club=M.plan.putt?7:CLUBS.indexOf(M.plan.club);place();cam.snap=false}
-        if(M.think<0){const L=LEVELS[M.level],s={...M.plan.shot},g2=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5;s.a+=g2()*(s.putt?L.pa:L.a)*1.5;s.v*=1+g2()*(s.putt?L.pp:L.p);s.c=M.club;s.im=Math.random()<(M.level=='hard'?.7:M.level=='normal'?.4:.15)?2:1;M.plan=null;strike(s)}}
+      else if(p.kind=='cpu'){M.think-=dt;if(M.think<1.1&&!M.plan&&M.planP!=p.pos){const m=M,ps=M.planP=p.pos;solveLater(W.H,ps,M.wind,{mul:p.st.far},r=>{M.plan=r;M.think=Math.max(M.think,.45);M.aim=r.shot.a;M.club=r.putt?7:CLUBS.indexOf(r.club);place();cam.snap=false},()=>M==m&&M.state=='aim'&&cur()==p&&p.pos==ps)}
+        if(M.think<0&&M.plan){const L=LEVELS[M.level],s={...M.plan.shot},g2=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5;s.a+=g2()*(s.putt?L.pa:L.a)*1.5;s.v*=1+g2()*(s.putt?L.pp:L.p);s.c=M.club;s.im=Math.random()<(M.level=='hard'?.7:M.level=='normal'?.4:.15)?2:1;M.plan=M.planP=null;strike(s)}}
       else if(p.kind=='net'){const q=M.netQ[M.n];if(q&&M.st>.7){M.club=q.s.c;M.putt=!!q.s.putt;M.aim=q.s.a;place();strike(q.s,q)}}}
     else if(M.state=='swing'){const pt=M.club==7,own=human(p),back=pt?-.5:-2.3,t=M.st,A=W.actor;
       const dn=pt?.2:.23,C=M.cin,ac=q=>Math.pow(clamp(q,0,1),1.45); // 내려올수록 빨라지는 다운스윙

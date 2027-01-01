@@ -10,11 +10,11 @@ function grassMask(H){const C=H.C,o=H.o,px=Math.min(2,1020/Math.max(H.w,H.l)),c=
   const k=C.white?0:H.th=='desert'?.0:C.bare?.45:1;
   for(let j=0;j<bh;j++)for(let i=0;i<bw;i++){const x=H.x0+(i+.5)*q,z=H.z0+(j+.5)*q,y=H.H(x,z),[a,d]=H.grad(x,z,2),n=noise(x/11,z/11)*.5+noise(x/37,z/37)*.5+.5;let v=(.5+.5*n)*k;if(H.th=='desert')v=Math.max(0,noise(x/13,z/13)-.32)*1.5;v*=smooth((y-1.75)/.6)*(1-smooth((Math.hypot(a,d)-.55)*3));im.data.set([v*255,v*255,0,255],(j*bw+i)*4)}
   bg.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(b,0,0,c.width,c.height);g.setTransform(px,0,0,px,-H.x0*px,-H.z0*px);g.lineCap=g.lineJoin='round';const G=v=>`rgb(${v},${v},${v})`;
-  g.save();g.beginPath();g.rect(H.x0,H.z0,H.w,-20-H.z0);g.clip();if(o.fw)for(const[w,v]of[[o.fw*2+5,92],[o.fw*2+1.4,58],[o.fw*2-.6,40]]){g.globalCompositeOperation='darken';g.strokeStyle=G(v);g.lineWidth=w;g.beginPath();o.path.forEach(p=>g.lineTo(p[0],p[1]));g.stroke()}g.restore();
-  g.globalCompositeOperation='darken';const C2=(r,v)=>{g.fillStyle=G(v);g.beginPath();g.arc(o.pin[0],o.pin[1],r,0,7);g.fill()};C2(o.gr+3.4,52);C2(o.gr+1.6,26);C2(o.gr,0);
-  o.bunk.forEach((b,i)=>{g.fillStyle='#000';wobble(g,b[0],b[1],b[2]*.97,b[3]*.97,i*2.1+o.seed);g.fill()});
-  if(o.fw){g.strokeStyle='#000';g.lineWidth=2.1;g.beginPath();g.moveTo(5.4,1);g.bezierCurveTo(9,-14,o.path[1][0]+13,-22,o.path[1][0]+o.fw*.45,-40);g.stroke()}
-  g.fillStyle=G(36);g.fillRect(-4.6,-4.6,9.2,9.2);g.fillStyle=G(20);g.fillRect(-3.9,-3.9,7.8,7.8);g.globalCompositeOperation='lighter';g.fillStyle=g.strokeStyle='#0000ff';g.lineWidth=5;o.bunk.forEach((b,i)=>{wobble(g,b[0],b[1],b[2],b[3],i*2.1+o.seed);g.fill();g.stroke()});return c}
+  if(o.fws.length||o.dec)for(const[w,v]of[[2.5,92],[.7,58],[-.3,40]]){g.globalCompositeOperation='darken';g.fillStyle=G(v);fairPath(g,o,w);g.fill()}
+  g.globalCompositeOperation='darken';const C2=(r,v)=>{g.fillStyle=G(v);greenPath(g,o,r);g.fill()};C2(3.4,52);C2(1.6,26);C2(0,0);if(o.dec){const q=o.dec.g;g.fillStyle=G(20);g.beginPath();g.arc(q[0],q[1],q[2]+1,0,7);g.fill()}
+  o.bunk.forEach((b,i)=>{g.fillStyle='#000';blobPath(g,b,.98);g.fill()});
+  if(H.cart.length){g.strokeStyle='#000';g.lineWidth=2.7;g.beginPath();H.cart.forEach(q=>g.lineTo(q[0],q[1]));g.stroke()}for(const[x,z]of o.tees){g.fillStyle=G(28);g.fillRect(x-4,z-4,8,8)}
+  g.fillStyle=G(36);g.fillRect(-4.6,-4.6,9.2,9.2);g.fillStyle=G(20);g.fillRect(-3.9,-3.9,7.8,7.8);g.globalCompositeOperation='lighter';g.fillStyle=g.strokeStyle='#0000ff';g.lineWidth=5;o.bunk.forEach((b,i)=>{blobPath(g,b);g.fill();g.stroke()});return c}
 const GR_V=`attribute vec4 sd;uniform sampler2D hM,gM,mM;uniform vec4 hB,gC,gB,lay;uniform vec2 hS;uniform vec3 wd;uniform float gt;varying vec3 gc;varying float gy;`;
 function grassMat(lay){const m=new T.MeshLambertMaterial({side:T.DoubleSide});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{hM:hMap,gM:gMap,mM:mMap,hB:hBox,hS:hN,gC:gCam,gB:gBall,wd:gWind,gt:W.seaU.t,lay:{value:lay},nT:{value:noiseTex}});
    s.vertexShader=GR_V+'uniform sampler2D nT;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',`
@@ -45,7 +45,7 @@ function groundArt(s,white){Object.assign(s.uniforms,{aT:art('turf',1),aM:art('m
   s.fragmentShader='uniform sampler2D aT,aM,aS,aR,mM;uniform vec4 hB;uniform vec3 aK,aB;\nvec3 tw(sampler2D t,vec2 p,float k){vec2 q=mat2(.8,.6,-.6,.8)*p;return texture2D(t,p*.45).rgb*.6*k+texture2D(t,q*.083).rgb*(1.-.6*k);}\n'+s.fragmentShader;
   return s.fragmentShader=s.fragmentShader.replace('//ART',`{vec3 bc=diffuseColor.rgb,wn=normalize(vec3(dot(viewMatrix[0].xyz,vNormal),dot(viewMatrix[1].xyz,vNormal),dot(viewMatrix[2].xyz,vNormal)));wn=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz);
    vec3 uc=bc/max(diffuse,vec3(.05));float near=1.-smoothstep(12.,90.,wd),gr=smoothstep(-.11,-.04,uc.g-uc.r*.97)*step(uc.b,uc.g*.79),ln=texture2D(mM,(wp-hB.xy)/hB.zw).r;
-   vec3 k=gr>.01?mix(tw(aT,wp*1.5,near),tw(aM,wp,near),smoothstep(.16,.4,ln)):vec3(.5);k=mix(tw(aS,wp*.8,near),k,gr);
+   vec3 k=vec3(.5);float mw=smoothstep(.16,.4,ln);if(gr>.01){if(mw<.99)k=tw(aT,wp*1.5,near);if(mw>.01)k=mix(k,tw(aM,wp,near),mw);}if(gr<.99)k=mix(tw(aS,wp*.8,near),k,gr);
    float rk=smoothstep(.87,.7,wn.y);if(rk>.0){bc=mix(bc,aK*diffuse,smoothstep(.1,.4,rk)*max(texture2D(mM,(wp-hB.xy)/hB.zw).b,1.-smoothstep(.16,.34,distance(uc,aB))));vec2 w=abs(wn.xz);w/=w.x+w.y+1e-4;vec3 r=tw(aR,vec2(wp.y,gp.y)*.42,near)*w.x+tw(aR,vec2(wp.x,gp.y)*.42,near)*w.y;k=mix(k,(r-.5)*1.25+.5,rk);}
    diffuseColor.rgb=bc*mix(vec3(1.),clamp(k*2.,0.,2.2),.92)*mix(1.,.9,smoothstep(.08,.5,ln)*gr);}`)}
 // 잎 그림: 세밀한 가지 그림에 코스의 잎 색을 입혀 바꿔 끼움
@@ -56,8 +56,8 @@ function leafArt(t,k,cols,keep){const u=art(k),go=im=>{const[c,g]=cv(W.low?256:5
 // 숲 띠에서 잘라 낸 나무 무리를 카메라를 향해 세움
 const GAP={"g_palm":[0.221,0.637,0.37,0.553,0.834,0.006],"g_oak":[0.948,0.629,0.229,0.388,0.03,0.314],"g_fir":[0.375,0.679,0.181,0.794,0.976,0.88],"g_park":[0.351,0.06,0.438,0.832,0.986,0.721],"g_dry":[0.471,0.567,0.092,0.014,0.641,0.168],"g_ash":[0.5,0.331,0.575,0.134,0.418,0.25]};
 const GROVE={beach:'g_palm',forest:'g_oak',snow:'g_fir',cherry:'g_park',desert:'g_dry',volcano:'g_ash'},FARK={isles:['f_isles',6],hills:['f_hills',5],peaks:['f_alps',4],mesa:['f_mesa',5],dunes:['f_dunes',6],volcano:['f_volcano',4],pyramids:['f_dunes',6]};
-function groves(H,G0,hero){const C=H.C,R=rng(H.o.seed*71),p=C.p,o=H.o,L=[],I=[],far=Math.max(o.fw||0,9),clr=(x,z)=>segNear(o.path,x,z).d-far,ok=(x,z,m)=>H.H(x,z)>1.9&&clr(x,z)>m&&Math.hypot(x-H.pin.x,z-H.pin.z)>o.gr+20&&!(z>-30&&Math.abs(x)<15)&&!(hero&&Math.hypot(x-hero.x,z-hero.z)<hero.r+9);
-  const N=C.bare?22:C.high?36:W.low?55:120;for(let i=0;i<2600&&L.length<N;i++){const x=H.x0+R()*H.w,z=H.z0+R()*H.l;if(!ok(x,z,C.bare?16:11)||L.some(q=>Math.hypot(q[0]-x,q[2]-z)<5.5))continue;const[a,b]=H.grad(x,z,3);if(Math.hypot(a,b)>.7)continue;const s=8.5+R()*5.5;L.push([x,H.H(x,z)-.5-Math.hypot(a,b)*2,z,s,R(),R()])}
+function groves(H,G0,hero){const C=H.C,R=rng(H.o.seed*71),p=C.p,o=H.o,L=[],I=[],clr=(x,z)=>Math.min(H.cor(x,z),H.free2(x,z)+4,H.cartD(x,z)+6),ok=(x,z,m)=>H.H(x,z)>1.9&&clr(x,z)>m&&H.gd(x,z)>o.gr+20&&!(z>-30&&Math.abs(x)<15)&&!(hero&&Math.hypot(x-hero.x,z-hero.z)<hero.r+9);
+  const N=(C.bare?22:C.high?36:W.low?60:130)*clamp(o.dn,.5,1.35);for(let i=0;i<2600&&L.length<N;i++){const x=H.x0+R()*H.w,z=H.z0+R()*H.l;if(!ok(x,z,C.bare?16:11)||L.some(q=>Math.hypot(q[0]-x,q[2]-z)<5.5))continue;const[a,b]=H.grad(x,z,3);if(Math.hypot(a,b)>.7)continue;const s=8.5+R()*5.5;L.push([x,H.H(x,z)-.5-Math.hypot(a,b)*2,z,s,R(),R()])}
   // 바다 건너 작은 섬들
   const g=new T.IcosahedronGeometry(1,W.low?4:6),cx=H.pin.x/2,cz=H.pin.z/2,V=[],K=[],NN=[],rk=new T.Color(p.rock),gn=new T.Color(C.white?'#e8eff6':mixc(p.rough,C.leaf,.35)),col=new T.Color(),n0=W.low?9:16;
   if(!C.cloud)for(let i=0,t=0;i<n0&&t<90;t++){const a=(i+R()*.8)/n0*6.283,r=24+R()*46,d=Math.max(H.w*.5+r+50,(Math.abs(Math.cos(a))*H.l*.5+r+40))+R()*260,x=cx+Math.sin(a)*d,z=cz-Math.cos(a)*d;if(x>H.x0-r&&x<H.x0+H.w+r&&z>H.z0-r&&z<H.z0+H.l+r)continue;i++;const h=5+R()*13,q=g.attributes.position,ry=.55+R()*.5,S=R()*90,top=(u,v)=>{const l=Math.hypot(u,v)*(1+noise(u*2.1+S,v*2.1)*.35);return h*smooth((1-l)/.42)*(.72+.38*noise(u*2.6+S,v*2.6+3)+.12*noise(u*8+S,v*8))-1.6};
