@@ -35,7 +35,7 @@ function initWorld(canvas){W.low=innerWidth<760||matchMedia('(pointer:coarse)').
    if(q.z<.5)a*=smoothstep(1.,.55,r);else if(q.z<1.5){float t=atan(p.y,p.x);a*=smoothstep(.04,-.04,r-(.62+.34*cos(t*5.)));}else if(q.z<2.5){a*=smoothstep(1.,.85,length(p*vec2(1.,2.)));k=mix(k,vec3(1.),.35*(p.x+.5));}
    else if(q.z<3.5){a*=smoothstep(1.,.92,r)*(.18+smoothstep(.68,.95,r)*.8+smoothstep(.25,.1,length(p-vec2(-.4,-.4))));}else if(q.z<4.5)a*=step(abs(p.x),.8)*step(abs(p.y),.45);else if(q.z<5.5)a*=.5*smoothstep(.07,.03,abs(p.x));else if(q.z<6.5)a*=.15*smoothstep(1.,.0,r);else{float w=abs(p.x);a*=smoothstep(.10,.05,abs(p.y+.1-(.5+.3*sin(q.w*2.6))*w*(1.25-w)))*step(w,.92);k=mix(k,vec3(.45,.5,.58),smoothstep(.55,.8,w));}
    if(a<.01)discard;gl_FragColor=vec4(k,a);}`}));W.pts.frustumCulled=false;W.scene.add(W.pts);
-  gfxInit();resize();addEventListener('resize',resize)}
+  gfxInit();landInit();resize();addEventListener('resize',resize)}
 function resize(){const w=innerWidth,h=innerHeight;W.r.setPixelRatio(Math.min(devicePixelRatio||1,W.dpr||(W.low?1.5:1.75)));W.r.setSize(w,h,false);W.cam.aspect=w/h;W.cam.fov=w<h?62:50;W.cam.updateProjectionMatrix();W.pts.material.uniforms.k.value=h*W.r.getPixelRatio();gfxSize()}
 const _c=()=>W.col||(W.col=new T.Color());
 function puff(x,y,z,o={}){const P=W.P,i=P.i=(P.i+1)%W.N,sp=o.sp||0;P.p.set([x+(Math.random()-.5)*(o.j||0),y+(Math.random()-.5)*(o.j||0),z+(Math.random()-.5)*(o.j||0)],i*3);
@@ -54,12 +54,12 @@ function groundTex(H,x0,z0,w,l,px,detail){const c=document.createElement('canvas
   g.setTransform(px,0,0,px,-x0*px,-z0*px);g.lineJoin=g.lineCap='round';const inV=(x,z,r)=>x>x0-r&&x<x0+w+r&&z>z0-r&&z<z0+l+r;
   // 붓 자국: 홀마다 한 번 정해 두어 가까운 그림과 먼 그림이 이어지게 함
   if(!H.dabs){const R=rng(H.o.seed*17),D=H.dabs=[],n=Math.min(17000,H.w*H.l/4);for(let i=0;i<n;i++){const x=H.x0+R()*H.w,z=H.z0+R()*H.l,y=H.H(x,z);if(y<-.4)continue;const e=y<1.7,v=noise(x/14,z/14)*.6+(R()-.5)*1.1;D.push([x,z,(.8+R()*1.9)*(e?.8:1),.22+R()*.5,noise(x/22,z/22)*2.4+R()*.7,e?(v>0?'rgba(255,248,222,.3)':mixc(p.sand,'#8a6a4a',.3)):v>.1?mixc(p.rough2,'#f4ecA0'.toLowerCase(),H.C.white?.05:.2+R()*.18):mixc(p.rough,H.C.white?mixc(p.rough,'#7f9cc4',.5):H.th=='desert'?'#94603c':'#33552f',.1+R()*.3),e?.35:.42+R()*.22])}}
-  for(const q of H.dabs)if(inV(q[0],q[1],5)){g.globalAlpha=q[6];g.fillStyle=q[5];g.beginPath();g.ellipse(q[0],q[1],q[2],q[3],q[4],0,7);g.fill()}g.globalAlpha=1;
+  for(const q of H.dabs)if(inV(q[0],q[1],5)){g.globalAlpha=q[6]*.42;g.fillStyle=q[5];g.beginPath();g.ellipse(q[0],q[1],q[2],q[3],q[4],0,7);g.fill()}g.globalAlpha=1;
   // 나무 그늘: 잎 사이로 빛이 새는 모양
   for(const t of H.trees)if(inV(t.x,t.z,9)){const R=rng(t.x*91+t.z*7|0);g.fillStyle=H.C.white?'rgba(92,122,168,.2)':H.th=='desert'?'rgba(110,55,45,.24)':'rgba(32,66,48,.24)';for(let i=0;i<8;i++){g.beginPath();g.ellipse(t.x-1.3*t.s+(R()-.5)*t.r*1.7,t.z+1.1*t.s+(R()-.5)*t.r*1.3,t.r*(.35+R()*.45),t.r*(.25+R()*.3),R()*3,0,7);g.fill()}}
   const band=(k,wd,col,al)=>{k.globalAlpha=al;k.lineWidth=wd;k.strokeStyle=col;k.beginPath();o.path.forEach(q=>k.lineTo(q[0],q[1]));k.stroke();k.globalAlpha=1};
   if(o.fw){const f=document.createElement('canvas');f.width=c.width;f.height=c.height;const k=f.getContext('2d');k.setTransform(px,0,0,px,-x0*px,-z0*px);k.lineJoin=k.lineCap='round';band(k,o.fw*2+5.5,mixc(p.rough2,p.fair,.5),.75);band(k,o.fw*2+.9,mixc(p.fair,'#4f6b34',.3),.7);band(k,o.fw*2-.3,p.fair,1);
-    k.globalCompositeOperation='source-atop';k.save();k.rotate(.32);k.fillStyle=p.fair2;for(let z=140;z>-760;z-=17){k.globalAlpha=.8;k.fillRect(-420,z,840,8.5);k.globalAlpha=.25;k.fillStyle='#fff6c4';k.fillRect(-420,z+8.5,840,.6);k.fillStyle=p.fair2}k.restore();k.globalAlpha=1;
+    k.globalCompositeOperation='source-atop';k.save();k.rotate(.32);k.fillStyle=p.fair2;for(let z=140;z>-760;z-=17){k.globalAlpha=.5;k.fillRect(-420,z,840,8.5);k.globalAlpha=.22;k.fillRect(-420,z-.7,840,9.9);k.fillStyle=p.fair2}k.restore();k.globalAlpha=1;
     for(let i=0;i<H.dabs.length;i+=1){const q=H.dabs[i];if(!inV(q[0],q[1],5))continue;k.globalAlpha=.16;k.fillStyle=i%2?'#eef0a4':'#5d7f38';k.beginPath();k.ellipse(q[0],q[1],q[2]*1.2,q[3]*.7,.32,0,7);k.fill()}k.globalAlpha=1;
     k.globalCompositeOperation='destination-out';k.fillRect(-300,-22,600,60);for(const q of o.pond){k.beginPath();k.ellipse(q[0],q[1],q[2],q[3],0,0,7);k.fill()}k.beginPath();for(const[x,z]of wet){k.moveTo(x+q*.8,z);k.arc(x,z,q*.8,0,7)}k.fill();g.setTransform(1,0,0,1,0,0);g.drawImage(f,0,0);g.setTransform(px,0,0,px,-x0*px,-z0*px);
     // 티에서 페어웨이로 가는 오솔길
@@ -76,7 +76,7 @@ let detTex,macTex;
 function groundMat(c){if(!detTex){const mk=(n,N,f)=>{const d=document.createElement('canvas');d.width=d.height=n;const g=d.getContext('2d');g.fillStyle='rgb(214,214,214)';g.fillRect(0,0,n,n);g.lineCap='round';const R=rng(3+n);for(let i=0;i<N;i++){const x=R()*n,y=R()*n;f(g,R,(ox,oy)=>[x+ox,y+oy]);}const t=new T.CanvasTexture(d);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t};
     detTex=mk(512,3600,(g,R,at)=>{const v=165+R()*90|0,h=9+R()*20,b=(R()-.5)*12,w=1.2+R()*2.4;g.strokeStyle=`rgba(${v},${v},${v-6},.8)`;g.lineWidth=w;for(const ox of[0,-512])for(const oy of[0,512]){const[x,y]=at(ox,oy);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+b*.3,y-h*.6,x+b,y-h);g.stroke()}});
     macTex=mk(256,420,(g,R,at)=>{const v=176+R()*76|0,a=5+R()*16,b=3+R()*7,q=R()*3;g.fillStyle=`rgba(${v},${v},${v},.4)`;for(const ox of[0,-256,256])for(const oy of[0,-256,256]){const[x,y]=at(ox,oy);g.beginPath();g.ellipse(x,y,a,b,q,0,7);g.fill()}})}
-  const t=new T.CanvasTexture(c);t.flipY=false;t.anisotropy=8;const m=new T.MeshLambertMaterial({map:t});m.onBeforeCompile=s=>{s.uniforms.dt={value:detTex};s.uniforms.mt={value:macTex};s.vertexShader='varying vec2 wp;varying float wd;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nwp=position.xz;wd=-mvPosition.z;');s.fragmentShader='varying vec2 wp;varying float wd;uniform sampler2D dt,mt;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat dk=texture2D(dt,wp*.19).r*1.19,mk=texture2D(mt,wp*.027).r*1.19;diffuseColor.rgb*=mix(1.,dk,.62*(1.-smoothstep(14.,120.,wd)))*mix(1.,mk,.5);');gfxGround(s)};return m}
+  const t=new T.CanvasTexture(c);t.flipY=false;t.anisotropy=8;const m=new T.MeshLambertMaterial({map:t});m.onBeforeCompile=s=>{s.uniforms.dt={value:detTex};s.uniforms.mt={value:macTex};s.vertexShader='varying vec2 wp;varying float wd;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nwp=position.xz;wd=-mvPosition.z;');s.fragmentShader='varying vec2 wp;varying float wd;uniform sampler2D mt;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat mk=texture2D(mt,wp*.027).r*1.19;diffuseColor.rgb*=mix(1.,mk,.38);\n//ART\n');gfxGround(s);groundArt(s,W.H&&W.H.C.white)};m.customProgramCacheKey=()=>'ground';return m}
 function gridMesh(H,x0,z0,w,l,nx,nz,mat,lift){const p=new Float32Array(nx*nz*3),n=new Float32Array(nx*nz*3),u=new Float32Array(nx*nz*2),ix=[];
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=x0+w*i/(nx-1),z=z0+l*j/(nz-1),[a,b]=H.grad(x,z,2),L=Math.hypot(a,1,b);p.set([x,H.H(x,z)+lift,z],k*3);n.set([-a/L,1/L,-b/L],k*3);u.set([i/(nx-1),j/(nz-1)],k*2);if(i<nx-1&&j<nz-1)ix.push(k,k+nx,k+1,k+1,k+nx,k+nx+1)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3));g.setAttribute('uv',new T.BufferAttribute(u,2));g.setIndex(ix);const m=new T.Mesh(g,mat);m.receiveShadow=true;return m}
@@ -91,7 +91,7 @@ function buildHole(ck,idx){
   U.m.value=skyFor(C);U.g.value={beach:.55,volcano:.95,forest:.82,snow:.82,cherry:.82,desert:.82}[C.sky]||1;U.sh.value=C.no*.37%2;{const t=U.tint.value.set(hx(p.sky[0],p.fog,.4)),l=t.r*.3+t.g*.59+t.b*.11;t.multiplyScalar(1/Math.max(.05,l))}if(S){U.sun.value.set(S[0],S[1],S[2],0);U.sunC.value.set(S[3])}else U.sun.value.set(0,0,0,0);U.rb.value=C.rainbow?1:0;W.seaU.foam.value.set(C.lava?'#3a1614':'#ffffff');
 W.skyU.a.value.set(p.sky[0]);W.skyU.b.value.set(p.sky[1]);W.scene.fog=new T.Fog(p.fog,...(C.near||[260,1500]));W.seaU.deep.value.set(p.sea);W.seaU.shal.value.set(p.shallow);W.seaU.fogc.value.set(p.fog);
   const px=Math.min(4,2040/Math.max(H.w,H.l)),tex=groundTex(H,H.x0,H.z0,H.w,H.l,px);W.map=tex;
-  G0.add(gridMesh(H,H.x0,H.z0,H.w,H.l,H.nx,H.nz,tinted(groundMat(tex)),0));
+  {const gm0=groundMat(tex);LF.tex=gm0.map;G0.add(gridMesh(H,H.x0,H.z0,H.w,H.l,H.nx,H.nz,tinted(gm0),0))}
   const gr=H.o.gr+5,gx=H.pin.x-gr,gz=H.pin.z-gr,n=81;const gm=gridMesh(H,gx,gz,gr*2,gr*2,n,n,tinted(groundMat(groundTex(H,gx,gz,gr*2,gr*2,26,1))),.012);G0.add(gm);
   const tm=gridMesh(H,-9,-9,18,18,31,31,tinted(groundMat(groundTex(H,-9,-9,18,18,36,1))),.012);G0.add(tm);
   const hd=new Uint8Array(H.nx*H.nz*4);for(let i=0;i<H.nx*H.nz;i++){hd[i*4]=clamp((H.g[i]+5)/5,0,1)*255;hd[i*4+3]=255}const ht=new T.DataTexture(hd,H.nx,H.nz);ht.minFilter=ht.magFilter=T.LinearFilter;ht.needsUpdate=true;if(W.seaU.h.value)W.seaU.h.value.dispose();W.seaU.h.value=ht;W.seaU.box.value.set(H.x0,H.z0,H.w,H.l);
@@ -107,14 +107,14 @@ W.skyU.a.value.set(p.sky[0]);W.skyU.b.value.set(p.sky[1]);W.scene.fog=new T.Fog(
    const view=(x,z)=>!(Math.abs(x)<8&&z>-55);many(keep('bush'+th,()=>bushParts(C)),any((th=='desert'||C.white?110:230)*(C.bare?.25:C.bushes||1)|0,6,view),put(.7,1.2),tint,1.9);
    // 티 앞 양옆은 원화처럼 덤불과 고사리로 감쌈
    const near=[];for(let i=0;i<(C.bare?14:C.white?26:46);i++){const s=i%2?-1:1,x=s*(8.5+R()*13),z=9-R()*42;if(free(x,z,2))near.push([x,z,R(),R()*6.28])}many(keep('bush'+th,()=>bushParts(C)),near,put(.5,.9),tint,1.9);
-   for(const[g,mt,sh]of keep('tuft'+th,()=>tufts(C))){const dn=C.bare?.45:1,l=any((W.low?900:2600)*sh*dn,1.5);for(let i=0;i<900*sh*dn;i++){const x=(R()-.5)*64,z=12-R()*62;if(free(x,z,1.5)&&(sh>.5||Math.abs(x)>8))l.push([x,z,R()*(Math.abs(x)<8?.4:1),R()*6.28])}many([[g,mt]],l,put(.75,.75),tint)}
+   for(const[g,mt,sh]of keep('tuft'+th,()=>tufts(C))){const dn=C.bare?.45:1,l=any((W.low?900:2600)*sh*dn,1.5);for(let i=0;i<900*sh*dn;i++){const x=(R()-.5)*64,z=12-R()*62;if(free(x,z,1.5)&&(sh>.5||Math.abs(x)>8))l.push([x,z,R()*(Math.abs(x)<8?.4:1),R()*6.28])}many([[g,mt]],l,put(.75,.75),tint,.9)}
    // 물가의 바위
    const rk=rkS;for(let i=0;i<5200&&rk.length<120;i++){const x=H.x0+R()*H.w,z=H.z0+R()*H.l,y=H.H(x,z);if(y>-.5&&y<.75&&noise(x/16,z/16)>.02&&Math.hypot(x-H.pin.x,z-H.pin.z)>H.o.gr+4)rk.push([x,z,R(),R()*6.28])}
    many(keep('shore'+th,()=>[[(()=>{const g=new T.IcosahedronGeometry(1,W.low?2:4),a=g.attributes.position;for(let i=0;i<a.count;i++){const X=a.getX(i),Y=a.getY(i),Z=a.getZ(i),q=.84+noise(X*1.7+4,Y*1.7+Z*2.3)*.2+noise(X*4.1+Z*3,Y*4.3)*.07;a.setXYZ(i,a.getX(i)*q*1.25,a.getY(i)*q*.8,a.getZ(i)*q)}g.computeVertexNormals();return g})(),paintMat(strataTex('sh'+th,[p.rock,mixc(p.rock,'#ffffff',.22),mixc(p.rock,'#2f2a35',.22),mixc(p.rock,'#f0d8b0',.3)]))]]),rk,t=>{dm.position.set(t[0],H.H(t[0],t[1])+.05,t[1]);dm.rotation.set(0,t[3],0);dm.scale.setScalar(.45+t[2]*1.5)},tint)}
   // 건물, 소품, 배
   W.fans=[];W.beams=[];placeProps(H,G0,hero,tinted);
   // 먼 산: 안개가 낀 붓그림 띠
-  {const g=new T.CylinderGeometry(1240,1240,215,72,1,true),m=new T.Mesh(g,new T.MeshBasicMaterial({map:farRing(C),transparent:true,side:T.BackSide,fog:false,depthWrite:false}));m.position.set(H.pin.x/2,98,H.pin.z/2);m.renderOrder=-1;m.userData.keep=m.userData.own=true;W.ring=m;G0.add(m)}
+  W.ring=ringMesh(C,H);G0.add(W.ring);groves(H,G0,hero);
   // 티 마커
   G0.add(mesh([[G.sph(.16),'#ff5a5f',[-3.2,H.tee.y+.12,0]],[G.sph(.16),'#ff5a5f',[3.2,H.tee.y+.12,0]]]));
   // 홀컵과 깃대
@@ -131,7 +131,7 @@ W.skyU.a.value.set(p.sky[0]);W.skyU.b.value.set(p.sky[1]);W.scene.fog=new T.Fog(
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pt,3));g.setAttribute('color',new T.Float32BufferAttribute(co,3));W.grid.add(new T.LineSegments(g,new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.85})));
     const D=W.dots=[];for(let a=-R0|0;a<R0;a++)for(let b=-R0|0;b<R0;b++)if(Math.hypot(a+.5,b)<R0-1){const x=H.pin.x+a+.5,z=H.pin.z+b,s=H.grad(x,z);D.push([x,z,s[0],s[1],Math.random()])}
     const dg=new T.BufferGeometry();dg.setAttribute('position',new T.BufferAttribute(new Float32Array(D.length*3),3));W.dotP=new T.Points(dg,new T.PointsMaterial({color:0xfff27a,size:4.5,sizeAttenuation:false}));W.dotP.frustumCulled=false;W.grid.add(W.dotP)}
-  W.shore=rkS;gfxHole(H);return H}
+  W.shore=rkS;gMap.value=LF.tex;landHole(H);gfxHole(H);return H}
 // 로비에서는 3D 코스를 숨기고 그림 배경 위에 캐릭터만 세움
 // 공 뒤 카메라와 공 사이를 막는 것은 잠깐 숨김
 function clearView(x,z,a){const s=Math.sin(a),c=-Math.cos(a),dm=new T.Object3D(),L=[[x-s*10,z-c*10,0],[x+s*5,z+c*5,0]],near=(px,pz,r)=>segNear(L,px,pz).d<r;for(const[m,r]of W.big||[])m.visible=!near(m.position.x,m.position.z,r);
