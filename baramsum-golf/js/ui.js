@@ -203,6 +203,12 @@ $('#klist').onclick=e=>{const b=e.target.closest('button');if(!b)return;kSel=kSe
 $('#kreset').onclick=()=>{SAVE.keys={};save();kSel='';kMsg('모두 처음 키로 되돌렸어요.');keysUI()};$('#kok').onclick=()=>{$('#keys').hidden=true;kSel=''};$$('.kopen').forEach(b=>b.onclick=openKeys);
 const BGMS={off:['끄기',0],low:['작게',.45],normal:['보통',1]},bgmUI=()=>{BGM.setVolume((BGMS[SAVE.bgm]||BGMS.normal)[1]);['#bgmv','#bgmv2'].forEach(i=>seg(i,Object.entries(BGMS).map(([k,v])=>[k,v[0]]),SAVE.bgm,k=>{SAVE.bgm=k;save();bgmUI()}))};bgmUI();
 const muteUI=()=>{BGM.setMuted(SAVE.mute);$$('.mute').forEach(b=>{b.innerHTML=(SAVE.mute?'소리 켜기':'소리 끄기')+(b.closest('#hud')?` <kbd>${esc(keyName(keyOf('mute')))}</kbd>`:'')})};$$('.mute').forEach(b=>b.onclick=()=>{SAVE.mute=!SAVE.mute;save();muteUI();sfx('click')});
+// 전체 화면 (기능이 없는 기기에서는 버튼을 숨김)
+const fsEl=document.documentElement,fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const fsUI=()=>$$('.fsb').forEach(b=>{const on=fsOn();b.textContent=on?'화면 줄이기':'전체 화면';b.setAttribute('aria-pressed',on)});
+const fsOK=!!(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen)&&document.fullscreenEnabled!==false&&document.webkitFullscreenEnabled!==false;
+$$('.fsb').forEach(b=>{b.hidden=!fsOK;b.onclick=()=>{try{const p=fsOn()?(document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen&&document.webkitExitFullscreen()):(fsEl.requestFullscreen?fsEl.requestFullscreen():fsEl.webkitRequestFullscreen&&fsEl.webkitRequestFullscreen());if(p&&p.catch)p.catch(()=>{})}catch(e){}b.blur()}});
+document.addEventListener('fullscreenchange',fsUI);document.addEventListener('webkitfullscreenchange',fsUI);fsUI();
 $('#nick').value=SAVE.nick;$('#nick').oninput=e=>{SAVE.nick=cleanNick(e.target.value);save();if(NET.r)pub({nick:SAVE.nick})};
 // 시작
 let last=0;function loop(t){requestAnimationFrame(loop);if(!M||M.state!='fly'){for(const im of document.querySelectorAll('img[data-th]')){const[c,k]=im.dataset.th.split('|'),u=thumb(c,k);if(u){im.removeAttribute('data-th');im.src=u;break}}}const dt=Math.min(.05,(t-last)/1000||.016);last=t;frame(dt)}
