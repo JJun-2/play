@@ -48,7 +48,9 @@ const range=()=>{const p=cur();return M.putt||M.club==7?M.pr:CLUBS[M.club].r*p.s
 // 임팩트 구간의 절반 폭. 능력과 아이템이 겹쳐도 실수 구간(.115)을 침범하지 않게 막음
 const PFW=2; // 드라이버와 3번 우드
 const ZONE=.017,ZMAX=.039;
-function half(){const p=cur();return Math.min(ZMAX,ZONE*p.st.zone*(M.use.wide?1.7:1)*({rough:.85,bunker:.75,sand:.8}[p.lie]||1)*(M.club==7?1.2:1))}
+// 휴대폰은 막대가 짧아 같은 비율이면 너무 좁게 보여서 조금 넓힘 (PC와 태블릿은 그대로)
+const PHONE=matchMedia('(pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-height:520px)'),zoneK=()=>PHONE.matches?1.25:1;
+function half(){const p=cur();return zoneK()*Math.min(ZMAX,ZONE*p.st.zone*(M.use.wide?1.7:1)*({rough:.85,bunker:.75,sand:.8}[p.lie]||1)*(M.club==7?1.2:1))}
 const goodHalf=h=>Math.min(.108,h*1.75);
 // 임팩트 구간 한가운데의 퍼펙트 구간 절반 폭
 const perfHalf=h=>Math.max(.0065,h*.4);

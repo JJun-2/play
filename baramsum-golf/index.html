@@ -64,6 +64,12 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px}label.ck input
 #netIn,#netOn,#hostBox{display:grid;gap:14px}.note{background:#ffedb5;border-radius:16px;padding:12px 16px;font-size:15px}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline;margin:0}.dl dt{white-space:nowrap}.dl dd{margin:0}
 @media(max-width:760px){.panel{width:100%;top:auto;height:58%;border-radius:28px 28px 0 0;border-right:0;border-top:5px solid #e6cf9b;padding:18px 16px 24px}#art{bottom:46%!important;background-position:64% 100%!important}#home{height:auto;padding:20px 16px;background:var(--paper);border-top:5px solid #e6cf9b;border-radius:28px 28px 0 0}#home h1{font-size:54px;text-align:center}#home .big{min-height:60px}.pic img{width:92px;height:92px}#goods{grid-template-columns:repeat(2,minmax(0,1fr))}.seg img{width:56px;height:56px}.hd h2{font-size:26px}}
+.panel .crsH{font-size:14px;margin-top:-6px}.crsH span,.pickN{display:none}.crsH b{font-weight:400}
+@media(max-width:760px),(max-height:520px){#setup,#netP{height:82%}
+#tier,#tier2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#tier button,#tier2 button{min-height:56px;padding:6px 2px;font-size:13px;line-height:1.2}#tier small,#tier2 small,#tier em,#tier2 em{display:none}#tier .st,#tier2 .st{display:block;margin:0;font-size:11px;letter-spacing:0}
+.crs{max-height:none;grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:43%;grid-auto-rows:auto;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 8px;margin-right:-16px}.crs button{scroll-snap-align:center;touch-action:manipulation}.crs .st{margin:0;font-size:12px}.crs b{font-size:17px}
+.crsH span{display:inline}.crsH b{display:none}#setup>.big,#hostBox>.big{position:sticky;bottom:-12px;z-index:2;flex:none}#setup>.big::before,#hostBox>.big::before{content:'';position:absolute;z-index:-1;left:-16px;right:-16px;top:50%;height:80px;background:var(--paper);clip-path:inset(36px 0 0 0)}.pickN{display:block;font:600 14px 'IBM Plex Sans KR',sans-serif;margin-top:2px}#len,#len2{flex-wrap:nowrap}#len button,#len2 button{flex:1 1 0;min-width:0;padding:8px 2px;font-size:14px;min-height:48px}}
+@media(max-height:520px){#setup,#netP{height:auto}.crs{grid-template-rows:auto}}
 </style>
 <main id="menu" hidden>
   <figure id="poster" hidden><img alt=""><figcaption><b></b> <span></span></figcaption></figure>
@@ -77,11 +83,11 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px}label.ck input
   </section>
   <section class="panel" id="setup" hidden>
     <div class="hd"><h2 id="setT"></h2><button data-go="home">뒤로</button></div>
-    <div class="seg" id="tier"></div><div class="crs" id="crs"></div><p style="font-size:14px;margin-top:-6px">코스를 두 번 누르면 바로 시작해요.</p><p class="lab">몇 홀을 칠까요?</p><div class="seg" id="len"></div><label id="hb" class="sel">시작 홀<select id="hole"></select></label>
+    <div class="seg" id="tier"></div><div class="crs" id="crs"></div><p class="crsH"><span>옆으로 밀어 더 보기 · 두 번 누르면 바로 시작</span><b>코스를 두 번 누르면 바로 시작해요.</b></p><p class="lab">몇 홀을 칠까요?</p><div class="seg" id="len"></div><label id="hb" class="sel">시작 홀<select id="hole"></select></label>
     <div id="lvBox" style="display:grid;gap:14px"><p class="lab">컴퓨터 실력</p><div class="seg" id="lv"></div></div>
     <div id="p2Box" style="display:grid;gap:14px"><p class="lab">친구 캐릭터</p><div class="seg" id="p2"></div><label class="ck"><input type="checkbox" id="fair1" checked>공정 모드: 캐릭터·클럽·캐디 능력과 소모품 끄기</label></div>
     <label class="ck" id="contL"><input type="checkbox" id="cont1">퍼팅 이어하기: 퍼팅을 놓쳐도 넣을 때까지 이어서 치기</label>
-    <button class="big" data-go="begin">경기 시작</button>
+    <button class="big" data-go="begin">경기 시작<small class="pickN"></small></button>
   </section>
   <section class="panel" id="shop" hidden>
     <div class="hd"><h2>상점</h2><button data-go="home">뒤로</button></div>
@@ -117,7 +123,7 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px}label.ck input
     <div><p class="lab" style="margin-bottom:6px">내 이름</p><input type="text" id="nick" maxlength="10" placeholder="10자까지" autocomplete="off"></div>
     <div id="netIn"><button class="big" data-go="make">방 만들기</button><p class="lab">친구가 만든 방에 들어가기</p><div class="row"><input type="text" id="code" inputmode="numeric" maxlength="4" placeholder="방 번호 4자리" autocomplete="off"><button data-go="join">들어가기</button></div></div>
     <div id="netOn" hidden><div><p class="lab" style="margin:0">방 번호</p><div id="rc"></div><b id="who"></b></div><div id="pfs"></div>
-      <div id="hostBox"><div class="seg" id="tier2"></div><div class="crs" id="crs2"></div><p style="font-size:14px;margin-top:-6px">코스를 두 번 누르면 바로 시작해요.</p><p class="lab">몇 홀을 칠까요?</p><div class="seg" id="len2"></div><label id="hb2" class="sel">시작 홀<select id="hole2"></select></label><label class="ck"><input type="checkbox" id="fair2" checked>공정 모드: 능력과 소모품 끄기</label><label class="ck"><input type="checkbox" id="cont2">퍼팅 이어하기: 넣을 때까지 이어서 치기</label><button class="big" id="hs" data-go="start">경기 시작</button></div>
+      <div id="hostBox"><div class="seg" id="tier2"></div><div class="crs" id="crs2"></div><p class="crsH"><span>옆으로 밀어 더 보기 · 두 번 누르면 바로 시작</span><b>코스를 두 번 누르면 바로 시작해요.</b></p><p class="lab">몇 홀을 칠까요?</p><div class="seg" id="len2"></div><label id="hb2" class="sel">시작 홀<select id="hole2"></select></label><label class="ck"><input type="checkbox" id="fair2" checked>공정 모드: 능력과 소모품 끄기</label><label class="ck"><input type="checkbox" id="cont2">퍼팅 이어하기: 넣을 때까지 이어서 치기</label><button class="big" id="hs" data-go="start">경기 시작<small class="pickN"></small></button></div>
       <p id="guestBox">방장이 코스를 고르고 있어요. 시작하면 바로 경기로 넘어가요.</p><button data-go="leave">방 나가기</button></div>
     <p id="netMsg" role="status" style="font-weight:600"></p>
     <p style="font-size:15px">친구도 이 게임 링크를 열 수 있어야 해요. 아래 공유 버튼으로 먼저 초대해 주세요.</p><claude-share></claude-share>
@@ -194,7 +200,7 @@ body.playing #toasts{left:14px;transform:none;top:182px;justify-items:start}
 <div id="splash" hidden></div>
 <div id="toasts" role="status"></div>
 <div id="boot">바람섬으로 가는 중…</div>
-<script src="js/three.min.js?v=8"></script>
-<script src="js/art.js?v=8"></script><script>document.getElementById("boot").style.backgroundImage="url("+ART.beach+")"</script><script src="js/scenes.js?v=8"></script><script src="js/course.js?v=8"></script><script src="js/shape.js?v=8"></script><script src="js/models.js?v=8"></script><script src="js/clubs.js?v=8"></script><script src="js/rig.js?v=8"></script><script src="js/hair.js?v=8"></script><script src="js/head3ddata.js?v=8"></script><script src="js/head3d.js?v=8"></script><script src="js/body.js?v=8"></script><script src="js/flora.js?v=8"></script><script src="js/scenery.js?v=8"></script><script src="js/lines.js?v=8"></script><script src="js/save.js?v=8"></script><script src="js/world.js?v=8"></script><script src="js/p2p.js?v=8"></script><script src="js/net.js?v=8"></script><script src="js/bgm.js?v=8"></script><script src="js/game.js?v=8"></script><script src="js/ui.js?v=8"></script>
+<script src="js/three.min.js?v=9"></script>
+<script src="js/art.js?v=9"></script><script>document.getElementById("boot").style.backgroundImage="url("+ART.beach+")"</script><script src="js/scenes.js?v=9"></script><script src="js/course.js?v=9"></script><script src="js/shape.js?v=9"></script><script src="js/models.js?v=9"></script><script src="js/clubs.js?v=9"></script><script src="js/rig.js?v=9"></script><script src="js/hair.js?v=9"></script><script src="js/head3ddata.js?v=9"></script><script src="js/head3d.js?v=9"></script><script src="js/body.js?v=9"></script><script src="js/flora.js?v=9"></script><script src="js/scenery.js?v=9"></script><script src="js/lines.js?v=9"></script><script src="js/save.js?v=9"></script><script src="js/world.js?v=9"></script><script src="js/p2p.js?v=9"></script><script src="js/net.js?v=9"></script><script src="js/bgm.js?v=9"></script><script src="js/game.js?v=9"></script><script src="js/ui.js?v=9"></script>
 </body>
 </html>
