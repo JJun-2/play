@@ -5,7 +5,7 @@ const V=(x,y,z)=>new T.Vector3(x,y,z);
 const isMe=p=>p&&p.kind=='me',human=p=>p&&(p.kind=='me'||p.kind=='local');
 const cur=()=>M&&M.pl[M.cur];
 const distPin=p=>Math.hypot(p.x-W.H.pin.x,p.z-W.H.pin.z);
-const LEVELS={easy:{n:'쉬움',a:.14,p:.24,pa:.11,pp:.55,win:50,char:['bori','chick','wood','basic','straw']},normal:{n:'보통',a:.07,p:.13,pa:.045,pp:.3,win:100,char:['solmi','cat','needle','basic','none']},hard:{n:'어려움',a:.02,p:.045,pa:.013,pp:.1,win:200,char:['kai','dragon','flame','basic','none']}};
+const LEVELS={easy:{n:'쉬움',a:.14,p:.24,pa:.11,pp:.55,win:50},normal:{n:'보통',a:.07,p:.13,pa:.045,pp:.3,win:100},hard:{n:'어려움',a:.02,p:.045,pa:.013,pp:.1,win:200}};
 const NAMES=d=>d<=-3?'알바트로스':d==-2?'이글':d==-1?'버디':d==0?'파':d==1?'보기':d==2?'더블 보기':d==3?'트리플 보기':'+'+d;
 
 const SPEEDS={slow:['느림',.27],normal:['보통',.4],fast:['빠름',.68]};
@@ -30,7 +30,7 @@ function nextTurn(){if(!M)return;document.body.classList.remove('cine');cam.low=
   const y=W.H.H(p.pos.x,p.pos.z);M.pan=[0,0];M.zoom=1;M.yaw=0;M.pitch=TOPP0;M.greenLie=p.lie=='green'||p.lie=='fringe'&&distPin(p.pos)<18;M.balls=M.pl.map(q=>q.done||q.fresh&&q!==p?null:{x:q.pos.x,y:W.H.H(q.pos.x,q.pos.z),z:q.pos.z});
   M.putt=M.greenLie;bgmPlay();const g=goal(W.H,p.pos,p.st.far*lieP(p));M.aim=aimTo(p.pos,M.putt?W.H.pin:g);M.goal=g;
   const d=Math.hypot(g.x-p.pos.x,g.z-p.pos.z),e=p.st.far*lieP(p);let ci=CLUBS.slice(0,7).map(c=>c.r*e>=d*.985).lastIndexOf(true);if(ci<0)ci=0;if((p.lie=='bunker'||p.lie=='sand')&&ci<2)ci=2;M.iron=ci;M.club=M.putt?7:ci;if(M.putt)fitPutt();
-  dress(p);sunAt(p.pos.x,y,p.pos.z);M.state='aim';M.st=0;cam.mode='aim';cam.snap=true;M.top=false;cards();
+  dress(p);sunAt(p.pos.x,y,p.pos.z);M.state='aim';M.cc=null;M.st=0;cam.mode='aim';cam.snap=true;M.top=false;cards();
   if(human(p)){sfx('turn');if(M.pl.length>1)banner(go?'이어서 퍼팅':(isMe(p)?'내':esc(p.name))+' 차례',M.putt?'퍼팅 준비':SURF[p.lie].n+' · 핀까지 '+Math.round(distPin(p.pos))+'야드',1300);
     askCaddy()}
   else{banner(p.name+' 차례',p.kind=='net'?'친구가 조준하고 있어요':'컴퓨터가 생각 중이에요',1300);M.think=1.5}
@@ -80,6 +80,7 @@ function strike(shot,end){const p=cur();if(isMe(p)||p.kind=='local')M.g.s='done'
 const bigShot=s=>{const p=cur();return p.n==0&&s.im==2&&!s.putt&&p.kind!='cpu'&&(W.H.par>3?s.c==0:s.c>=2&&s.c<=6)};
 function impact(){const s=M.shot,b=M.from;M.big=bigShot(s);const y=W.H.H(b.x,b.z);sfx(s.putt?'putt':s.im==2?(M.big?'drive':'perfect'):'hit');M.ft=0;M.state='fly';cam.mode='fly';cam.t=0;const big=M.big;if(big)BGM.duck(1.4);M.fx=big?0:null;M.fxc='';M.hs=!big&&!s.putt&&s.im==2?.05:0;if(big)driveFx(s);
   if(!s.putt)burst(['sand','bunker'].includes(cur().lie)?'sand':W.H.th=='snow'&&cur().lie=='rough'?'snow':'grass',b.x,y,b.z);
+  fxHit(cur().eq.club,b.x,y,b.z,s.im==2&&!s.putt);for(const k in M.use)if(M.use[k])fxItem(k,{x:b.x,y,z:b.z});
   if(s.pf){for(let i=0;i<48;i++){const a=i/48*6.28,k=i%3;puff(b.x,y+.12,b.z,{vx:Math.cos(a)*(4+k),vz:Math.sin(a)*(4+k),vy:1+k,l:.9,s:.2,shape:1,c:k?'#ffe14d':'#ffffff'})}M.hs=big?0:.09}
   if(s.im==2){for(let i=0;i<36;i++){const a=i/36*6.28;puff(b.x,y+.15,b.z,{vx:Math.cos(a)*3,vz:Math.sin(a)*3,vy:1.5,l:.7,s:.22,shape:1,c:i%2?'#fff27a':'#8ffcff'})}if(!big)say(s.pf?'퍼펙트 바람샷!':'바람샷!','p');if(isMe(cur())){mission('perfect');if(!s.putt)earn(5,'정확한 임팩트')}}
   else if(s.im==0)say('뒤땅…','m');if(s.pf){voice(cur().eq.char,'perfect');if(isMe(cur()))tally('pf')}}
@@ -95,12 +96,10 @@ function trailFx(p,o){
   // 땅에 닿아 구를 때는 빛줄기 대신 풀잎만 튐
   if(!M.shot.putt&&o.y-Math.max(0,W.H.H(o.x,o.z))<.07){if(Math.hypot(o.x-o.x0,o.z-o.z0)>.05)for(let i=0;i<2;i++)puff(o.x,o.y+.03,o.z,{c:W.H.th=='snow'?'#ffffff':i?'#8dbb45':'#c5dc72',s:.07*clamp(W.cam.position.distanceTo(W.balls[0].position)/9,.8,2),l:.42,vy:.9,sp:.9,g:3.2});return}
   if(M.big)for(let i=0;i<20;i++){const u=i/20,ds=clamp(W.cam.position.distanceTo(W.balls[0].position)/16,.5,2.2);puff(lerp(o.x0,o.x,u),lerp(o.y0,o.y,u)+.05,lerp(o.z0,o.z,u),{c:'#fff3b0',s:.17*ds,l:.55})}
-  const d=TRAILS[p.eq.trail]||TRAILS.none;if(M.shot.putt&&p.eq.trail=='none')return;const k=p.eq.trail;
-  for(let i=0;i<6;i++){const u=i/6,x=lerp(o.x0,o.x,u),y=lerp(o.y0,o.y,u)+.05,z=lerp(o.z0,o.z,u),ds=clamp(W.cam.position.distanceTo(W.balls[0].position)/16,.6,2.2);
-    if(k=='rainbow')d.cols.forEach((c,j)=>i%2||puff(x+Math.cos(M.shot.a)*(j-2.5)*.075*ds,y+(j%2)*.02,z+Math.sin(M.shot.a)*(j-2.5)*.075*ds,{c,s:.1*ds,l:1.3}));
-    else if(k=='fire')puff(x,y,z,{c:d.cols[Math.random()*4|0],s:(.13+Math.random()*.22)*ds,l:.55,vy:.8,sp:.6});
-    else if(k=='none')puff(x,y,z,{c:M.shot.im==2?'#fffdf0':'#ffffff',s:.09*ds,l:.7});
-    else if(i%2==0)puff(x,y,z,{c:d.cols[Math.random()*d.cols.length|0],s:(.2+Math.random()*.16)*ds,l:1.6,sp:.8,g:k=='petal'?.9:k=='bubble'?-.5:.3,shape:d.shape})}}
+  const k=has(TRAILS,p.eq.trail)?p.eq.trail:'none';if(M.shot.putt&&k=='none')return;const ds=clamp(W.cam.position.distanceTo(W.balls[0].visible?W.balls[M.cur].position:o)/15,.6,2.6);
+  fxTrail(k,o.x0,o.y0+.05,o.z0,o.x,o.y+.05,o.z,ds,M.shot.putt);if(k!='none')fxHead(k,o.x,o.y+.05,o.z,ds*(M.shot.putt?.25:1));
+  // 켜 둔 소모품이 날아가는 공에도 보임
+  if(M.use.power&&Math.random()<.5)fx(o.x,o.y+.05,o.z,pickOf(['bolt','flame']),{c:pickOf(['#fff27a','#ff8a2a']),s:.55*ds,e:.1,l:.4,j:.7*ds,add:.5,r:rnd(-.6,.6)});if(M.use.calm&&Math.random()<.35)fx(o.x,o.y+.05,o.z,'ring',{c:'#a8ecff',s:.5*ds,e:1.5*ds,l:.5,a:.7,add:.3})}
 // 퍼펙트 연출 계획: 날아가는 동안 옆 → 떨어질 곳(홀 가까이면 홀 뒤)에서 공이 다가오는 모습
 function cineOf(s,r,f){const p=W.H.pin,n=r.pts.length,ex=r.pts[n-3],ez=r.pts[n-1],D=Math.hypot(ex-f.x,ez-f.z)||1,dx=(ex-f.x)/D,dz=(ez-f.z)/D,pin=Math.hypot(ex-p.x,ez-p.z)<(s.putt?6:16),b=r.ev.find(e=>e[1]=='bounce'||e[1]=='water'),tb=b?b[0]:r.time;
   // 카메라 앞을 나무가 막지 않는 쪽을 고름
@@ -118,8 +117,15 @@ function cineCam(){const C=M.cin,f=M.from,H=W.H;if(!C||M.fast)return null;const 
   // 땅에 닿으면 낮게 다가가 굴러오는 공을 가까이 보여 줌
   if(!C.putt){const w=smooth(clamp((M.state=='rest'?1:(M.ft-C.tb+.15)/Math.max(.6,(M.path.time-C.tb)*.62)),0,1));if(C.near==null&&w>0)C.near=0;C.near=Math.max(C.near||0,w);const w2=C.near;let ax=C.P[0]-b.x,az=C.P[1]-b.z;const al=Math.hypot(ax,az)||1,D=2.5,X=lerp(C.P[0],b.x+ax/al*D,w2),Z=lerp(C.P[1],b.z+az/al*D,w2),gy=Math.max(0,H.H(X,Z));return[V(X,gy+lerp(C.pin?1.05:1.9,.62,w2),Z),V(b.x,b.y+lerp((C.pin?.2:.3)*q,.40,w2),b.z),14]}
   return[V(C.P[0],py+(C.putt?.42:C.pin?1.05:1.9),C.P[1]),C.putt?V(lerp(H.pin.x,b.x,.6),lerp(H.pin.y,b.y,.6),lerp(H.pin.z,b.z,.6)):V(b.x,b.y+(C.pin?.2:.3)*q,b.z),14]}
+// 컴퓨터 상대: 코스마다 다른 인물·옷·펫. 내 캐릭터와 겹치지 않고, 50개 코스의 차림이 모두 다름
+const RIVAL={club:{easy:['wood','bamboo','candy','carrot'],normal:['needle','brolly','ice','fish'],hard:['flame','bolt','gold','bat']},out:['basic','sailor','farm','summer','explorer','party','school','hanbok','rain','wizard','chef','winter'],hat:['none','none','cap','none','straw','none','beret']};
+function rivalOf(ck,level,mine){const i=COURSES[ck].no-1,L=Object.keys(CHARS).filter(k=>k!=mine),P=Object.keys(PETS),T=['none','petal','leaf','bubble','snowy','confet','star','gold','rainbow','fire'],C=Object.keys(CELEBS),n=L.length,c=RIVAL.club[level];return{...EQD,char:L[i*5%n],outfit:RIVAL.out[(i+Math.floor(i/n))%RIVAL.out.length],caddy:P[(i*3+1)%P.length],club:c[i%c.length],hat:RIVAL.hat[i%RIVAL.hat.length],ball:'coral',trail:level=='easy'?'none':T[1+i%(T.length-1)],celeb:C[i%C.length]}}
+// 축하 장면 카메라: 홀 너머에서 선수를 마주 보고 하늘까지 담음. 언덕과 나무가 막지 않는 쪽을 고름
+function cheerCam(){const H=W.H,p=H.pin,a=W.actor.g.position,r=Math.hypot(a.x-p.x,a.z-p.z),near=r<6.5,c=near?{x:(p.x+a.x)/2,z:(p.z+a.z)/2}:p,b0=near&&r>.4?Math.atan2(p.x-a.x,p.z-a.z):Math.atan2(W.cam.position.x-p.x,W.cam.position.z-p.z),D=W.cam.aspect<1?7.4:5.2+(near?r*.2:0),g=(x,z)=>Math.max(0,H.H(x,z));let best=null;
+  for(const q of[.5,-.5,.85,-.85,.15,1.3,-1.3,1.9,-1.9,2.6,-2.6]){const x=c.x+Math.sin(b0+q)*D,z=c.z+Math.cos(b0+q)*D,y=Math.max(g(x,z)+1.15,g(c.x,c.z)+.7);let bad=Math.abs(q)*1.2+Math.max(0,y-g(c.x,c.z)-2)*1.5;for(let k=1;k<7;k++){const u=k/7;bad+=Math.max(0,g(lerp(x,c.x,u),lerp(z,c.z,u))+.5-lerp(y,g(c.x,c.z)+1,u))*5}for(const t of H.trees){const ux=(c.x-x)/D,uz=(c.z-z)/D,s=clamp((t.x-x)*ux+(t.z-z)*uz,0,D);if(Math.hypot(x+ux*s-t.x,z+uz*s-t.z)<2.2)bad+=5}if(!best||bad<best[0])best=[bad,x,y,z]}
+  return{P:V(best[1],best[2],best[3]),L:V(c.x,g(c.x,c.z)+2.15,c.z),c}}
 function landed(){const p=cur(),r=M.path,s=M.shot,d0=distPin(M.from),me=isMe(p),far=Math.hypot(r.x-M.from.x,r.z-M.from.z);p.n++;p.fresh=false;M.keep=s.putt?M.cur:-1;M.n++;M.state='rest';M.st=0;
-  if(r.res=='in'){W.cad.react('happy');p.done=true;p.tot[M.h]=p.n;const df=p.n-W.H.par,nm=p.n==1?'홀인원!':NAMES(df);celebrate(p.eq.celeb,W.H.pin.x,W.H.pin.y,W.H.pin.z);banner(nm,p.n+'타로 마쳤어요',2600);W.actor.pose=df<=0?'cheer':'idle';M.wait=df<0?3.4:2.4;
+  if(r.res=='in'){W.cad.react('happy');p.done=true;p.tot[M.h]=p.n;const df=p.n-W.H.par,nm=p.n==1?'홀인원!':NAMES(df);M.cc=cheerCam();cam.snap=true;celebrate(p.eq.celeb,W.H.pin.x,W.H.pin.y,W.H.pin.z,1,M.cc.P);banner(nm,p.n+'타로 마쳤어요',2600);W.actor.pose=df<=0?'cheer':'idle';M.wait=df<0?3.9:3.2;
     if(me){tally('holes');const sk=p.n==1?'hio':df<=-3?'alb':df==-2?'eagle':df==-1?'birdie':df==0?'par':'';if(sk)tally(sk);if(!M.fair)petXp(p.eq.caddy,12,1);mission('holes');if(df<=0)mission('par');if(df<0)mission('birdie');earn(Math.round((p.n==1?500:df<=-2?150:df==-1?75:df==0?35:15)*[1,1.15,1.3,1.5,1.7][COURSES[M.course].star-1]),nm);if(s.putt&&d0>5){mission('putt');tally('lput');earn(25,'롱퍼팅')}}}
   else{if(r.res=='water'){const sv=p.st.skill=='save'&&!p.saved;if(sv)p.saved=true;else p.n++;banner(sv?'수달이가 건졌어요!':W.H.C.lava?'용암에 빠졌어요':W.H.C.cloud?'구름 아래로 떨어졌어요':'물에 빠졌어요',sv?'벌타 없이 제자리에서 다시 쳐요':'벌타 1개 · 제자리에서 다시 쳐요',1700);W.actor.pose='oops';W.cad.react(sv?'happy':'sad');p.pos=M.from}
     else{p.pos={x:r.x,z:r.z};const l=lieOf(W.H,p.pos);W.cad.react(l=='green'&&!s.putt||s.im==2&&l=='fair'?'happy':l=='bunker'||s.putt&&r.left>1.2?'sad':'');if(me){if(s.c==0&&far>210)mission('drive');if(s.c==0&&far>statN('far'))tally('far',far,true);if(l=='green'&&d0>50)mission('green')}
@@ -165,6 +171,8 @@ function update(dt){
     else if(M.state=='rest'&&M.st>M.wait){$('#flyD').textContent='';M.balls[M.cur]=p.done?null:{x:p.pos.x,y:W.H.H(p.pos.x,p.pos.z),z:p.pos.z};nextTurn()}
     W.balls.forEach((m,i)=>{const b=M&&M.balls&&M.balls[i];m.visible=!!b&&!b.hide;if(m.visible){const d=W.cam.position.distanceTo(m.position),near=M.cin&&M.cin.cut=='e'&&!M.cin.putt,s=near?clamp(d/2.4,1,7):clamp(d/13,1,M.top?7:4),ox=m.position.x,oz=m.position.z;m.scale.setScalar(s);m.position.set(b.x,b.y+.048*s,b.z);ballRoll(m,b,s,b.x-ox,b.z-oz)}else m.sh.visible=false});
     const b=M&&M.balls&&M.balls[M.cur];if(b&&!b.hide&&M.state=='fly'){const g=W.H.H(b.x,b.z);W.blob.visible=g>0;W.blob.position.set(b.x,g+.06,b.z);W.blob.scale.setScalar(clamp(.4+(b.y-g)*.05,.4,2)*clamp(W.cam.position.distanceTo(b)/11,1,4))}else W.blob.visible=false;
+    if(M&&M.state=='aim'&&!M.top)for(const k in M.use)if(M.use[k])fxAura(k,{x:p.pos.x,y:W.H.H(p.pos.x,p.pos.z),z:p.pos.z},W.actor.g.position,W.H.pin,dt);
+    if(M&&M.use.magnet&&M.state=='fly'&&b&&Math.hypot(b.x-W.H.pin.x,b.z-W.H.pin.z)<9)fxAura('magnet',b,W.H.pin,W.H.pin,dt*2);
     if(M)marks()}
   if(W.actor&&W.actor.g.visible){if(W.em&&(W.em.t-=dt)<0){if(W.actor.pose==W.em.pose)W.actor.pose=W.em.back;W.em=null}W.actor.update(dt)}if(W.cad&&W.cad.g.visible)W.cad.update(dt);
   camera(dt);tickWorld(dt)}
@@ -193,7 +201,7 @@ function walk(dt){if(M.g.s)return;const w=walkIn(dt);if(!w)return;const F=M.free
 function camera(dt){const c=W.cam,H=W.H;let P,L,k=7;
   if(!M||cam.mode=='menu'){const a=.0+Math.sin(W.t*.12)*.1;P=V(Math.sin(a)*5.4+.0,H.tee.y+1.75,Math.cos(a)*5.4);if(lob.z)P.multiplyScalar(1).lerp(V(0,H.tee.y+1.2,0),.18);L=V(0,H.tee.y+.92,0);P.x+=.2}
   else if(cam.mode=='intro'){const u=smooth(clamp((M.it-.4)/2.7,0,1)),h=H.pin,a=aimTo(H.tee,h);const x=lerp(h.x,0,u),z=lerp(h.z,0,u);P=V(x-Math.sin(a)*lerp(26,9,u),Math.max(H.H(x,z),0)+lerp(10,3.4,u)+Math.sin(u*PI)*26,z+Math.cos(a)*lerp(26,9,u));L=V(x+Math.sin(a)*lerp(0,30,u),Math.max(0,H.H(x,z))+lerp(0,1,u),z-Math.cos(a)*lerp(0,30,u));k=5}
-  else{const p=cur(),s=Math.sin(M.aim),o=-Math.cos(M.aim),bx=p.pos.x,bz=p.pos.z,by=H.H(bx,bz),ci=M.state!='aim'&&M.cin?cineCam():null;
+  else{const p=cur(),s=Math.sin(M.aim),o=-Math.cos(M.aim),bx=p.pos.x,bz=p.pos.z,by=H.H(bx,bz),cc=M.state=='rest'&&M.cc,w=cc?Math.sin(M.st*.35)*.5:0,ci=cc?[V(cc.P.x+(cc.P.z-cc.c.z)*w*.12,cc.P.y+w*.35,cc.P.z-(cc.P.x-cc.c.x)*w*.12),cc.L,6]:M.state!='aim'&&M.cin?cineCam():null;
     if(ci)return cam.apply(ci[0],ci[1],dt,ci[2]);if(M.cin&&M.state!='aim'&&M.cin.cut){M.cin.cut='';cam.low=0;cam.snap=true}
     if(M.state=='aim'&&!M.top&&human(p))walk(dt);
     if(M.top&&M.state=='aim'){const d=M.putt?distPin(p.pos)*.5:range()*.62,h=(M.putt?Math.max(9,d*2.6):Math.max(50,range()*.62))*M.zoom,X=bx+M.pan[0],Z=bz+M.pan[1],[fs,fo]=topDir(),el=M.pitch??TOPP0,R=h*TOPR,hd=R*Math.cos(el),hv=R*Math.sin(el);P=V(X+fs*(d-hd),by+hv,Z+fo*(d-hd));L=V(X+fs*d,by,Z+fo*d);k=18}
@@ -206,4 +214,4 @@ function camera(dt){const c=W.cam,H=W.H;let P,L,k=7;
   cam.apply(P,L,dt,k)}
 cam.apply=(P,L,dt,k)=>{const g=W.H.H(P.x,P.z);P.y=Math.max(P.y,Math.max(0,g)+(cam.low||.9));if(cam.snap){cam.p.copy(P);cam.l.copy(L);cam.snap=false}else{const e=1-Math.exp(-dt*k);cam.p.lerp(P,e);cam.l.lerp(L,Math.min(1,e*1.6))}W.cam.position.copy(cam.p);W.cam.lookAt(cam.l)};
 function emote(k,from){if(!M||!has(EMOTES,k))return;const e=EMOTES[k],i=from??M.pl.findIndex(isMe),ch=M.pl[i]&&M.pl[i].eq.char;if(ch)voice(ch,k);const c=$$('#cards .card')[i];if(c){const b=document.createElement('span');b.className='bub';b.textContent=lineOf(ch,k)||e.say;c.append(b);setTimeout(()=>b.remove(),2400)}
-  if(M.cur==i&&W.actor&&W.actor.pose!='swing'&&!M.g.s){W.em={t:2.2,pose:e.pose,back:M.state=='aim'?'address':'idle'};W.actor.pose=e.pose;W.actor.t=0}}
+  if(M.cur==i&&W.actor&&W.actor.pose!='swing'&&!M.g.s){W.em={t:2.2,pose:e.pose,back:M.state=='aim'?'address':'idle'};W.actor.pose=e.pose;W.actor.t=0;fxEmote(k,W.actor.g.position)}}
