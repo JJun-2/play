@@ -58,7 +58,10 @@ class Hole{
     let edge=o.land+noise(x/38+sd,z/38)*13,fall=24;
     if(L=='canyon')edge+=16;if(L=='cliff'){fall=8;edge-=6}if(L=='ridge')edge+=6;
     if(L=='bay'){const p=bl[b.i],e=bl[b.i+1],s=((e[0]-p[0])*(z-p[1])-(e[1]-p[1])*(x-p[0]))/(Math.hypot(e[0]-p[0],e[1]-p[1])||1)/(b.d+.01)*o.side,u=smooth(s*1.5);if(u>0){const m=o.hw+13+noise(x/30,z/30+sd)*5;edge=lerp(edge,m,.92*u);fall=lerp(24,17,u)}}
-    const k=smooth((edge-b.d)/fall),away=clamp(b.d/30,.25,1.3);
+    let k=smooth((edge-b.d)/fall);
+    // 섬 길: 페어웨이와 그 옆 러프까지는 평평하게 두고 바깥 가장자리만 바다로 내려가게 함 (섬 끝의 물 건너는 폭은 그대로)
+    if(L=='isles'&&bl.length>1){const p=bl[b.i],e=bl[b.i+1],m=Math.hypot(e[0]-p[0],e[1]-p[1])||1,ex=(e[0]-p[0])/m,ez=(e[1]-p[1])/m,s=(x-p[0])*ex+(z-p[1])*ez,u=b.i==0&&s<0?-s:b.i==bl.length-2&&s>m?s-m:0,v=Math.sqrt(Math.max(0,b.d*b.d-u*u));k=Math.max(k,smooth((o.hw+15+noise(x/24+sd,z/24)*3-v)/11)*smooth((edge-u)/fall))}
+    const away=clamp(b.d/30,.25,1.3);
     const hi=this.C.high&&L=='crater';let h=b.h,add=noise(x/26+sd*7,z/26)*1.5+noise(x/60,z/60+sd)*1.6;
     if(L=='plain'||L=='marsh')add*=.4;
     if(L=='mounds')add+=7.5*Math.pow(Math.max(0,noise(x/15+sd,z/15)+.12),1.2)*out(0,13)+1.2*noise(x/21,z/21+sd);
