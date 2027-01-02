@@ -21,7 +21,7 @@ function nextHole(){M.h++;$('#sheet').hidden=true;if(M.h>=M.holes.length)return 
 function warm(){try{for(const p of M.pl){for(const a of[actorOf(p.eq),petActor(p.eq)]){a.g.visible=false;a.g.traverse(o=>{for(const m of o.material?[].concat(o.material):[])if(m.map&&m.map.image&&!m.map.userData.up){m.map.userData.up=1;W.r.initTexture(m.map)}})}}const r=W.r;r.setRenderTarget(GFX.on&&GFX.q>0&&GFX.rt?GFX.rt[0]:null);r.compile(W.scene,W.cam);r.setRenderTarget(null)}catch(e){W.r.setRenderTarget(null)}}
 // 그린에서는 퍼팅 곡, 그 밖에는 코스 테마 곡
 const bgmPlay=()=>BGM.play(M.putt?'putt':'play',{theme:COURSES[M.course].theme,course:M.course});
-function windFor(n){const r=rng(M.seed*7+M.h*131+n*17),a=M.windBase[0]+(r()-.5)*.9,s=clamp(M.windBase[1]+(r()-.5)*1.6,.4,9);return{x:Math.sin(a)*s,z:-Math.cos(a)*s,a,s}}
+function windFor(n){const r=rng(M.seed*7+M.h*131+n*17),a=M.windBase[0]+(r()-.5)*.9,s=clamp(M.windBase[1]+(r()-.5)*1.6,.4,10.5);return{x:Math.sin(a)*s,z:-Math.cos(a)*s,a,s}}
 function nextTurn(){if(!M)return;document.body.classList.remove('cine');cam.low=0;const act=M.pl.map((p,i)=>i).filter(i=>!M.pl[i].done);if(!act.length)return holeEnd();
   const o=M.pl.map((p,i)=>(i+M.h)%M.pl.length),f=o.find(i=>M.pl[i].fresh&&!M.pl[i].done);
   const go=M.cont&&M.pl.length>1&&M.keep!=null&&M.keep>=0&&!M.pl[M.keep].done;

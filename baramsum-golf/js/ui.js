@@ -4,7 +4,7 @@ const lob={try:{},z:0},keys={};
 const PLAY={course:'c1',tier:'easy',len:'1',hole:0,level:'easy',mode:'cpu',p2:'chorong',holes(){const r=(a,n)=>Array.from({length:n},(_,i)=>a+i);return{1:[this.hole],3:r(Math.min(15,this.hole),3),f:r(0,9),b:r(9,9),18:r(0,18)}[this.len]}};
 const hasArt=k=>!!(ART[k+'Face']&&ART[k+'Full']);
 const icon=(cat,k)=>{if(cat=='char'&&hasArt(k))return`<img class="face" src="${ART[k+'Face']}" alt="">`;const id=thumbId(cat,k);return thumbs[id]?`<img src="${thumbs[id]}" alt="">`:`<img data-th="${cat}|${k}" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">`};
-{const st=document.createElement('style');st.textContent=Object.keys(COURSES).map(k=>`.art-${k}{background-image:url(img/${k}.webp?v=19)!important}`).join('');document.head.append(st)}
+{const st=document.createElement('style');st.textContent=Object.keys(COURSES).map(k=>`.art-${k}{background-image:url(img/${k}.webp?v=20)!important}`).join('');document.head.append(st)}
 function setArt(k){$('#art').className='art-'+k}
 function splash(i){const e=$('#splash'),o=W.H.o;e.className='art-'+M.course;e.innerHTML=`<b>${COURSES[M.course].name} <span class="st">${'★'.repeat(COURSES[M.course].star)}</span></b><strong>${i+1}번 홀</strong><span>파 ${W.H.par} · ${W.H.len}야드 · ${o.nm}</span>`;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(splash.t);splash.t=setTimeout(()=>e.hidden=true,1900)}
 function show(id){$('#poster').hidden=true;$$('.panel').forEach(p=>p.hidden=p.id!=id);$('#menu').hidden=!id;closePops()}
