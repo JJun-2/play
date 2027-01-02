@@ -132,7 +132,7 @@ function deck(lite){if(!M||!M.pl[M.cur])return;const p=cur(),on=M.state=='aim'&&
   const u=(M.putt?M.need:pd)/r,m=$('#mk');m.hidden=u>1;m.style.left=(u+.12)/1.12*100+'%';const rc=$('#mr'),v=M.rec&&!M.putt&&M.rec.club===c?M.rec.p:M.rec&&M.rec.putt&&M.putt?M.rec.d/r:0;rc.hidden=!(v>0&&v<=1);rc.style.left=(v+.12)/1.12*100+'%';
   const h=half(),gh=goodHalf(h);$('#zone').style.cssText=`left:${(.12-h)/1.12*100}%;width:${2*h/1.12*100}%`;$('#zone2').style.cssText=`left:${(.12-gh)/1.12*100}%;width:${2*gh/1.12*100}%`;{const q=perfHalf(h);$('#zoneP').style.cssText=`left:${(.12-q)/1.12*100}%;width:${2*q/1.12*100}%`}
   $('#items').innerHTML=Object.entries(ITEMS).map(([k,o])=>`<button data-k="${k}" aria-pressed="${!!M.use[k]}" ${SAVE.items[k]>0?'':'disabled'} title="${o.name}: ${o.desc}" aria-label="${o.name}">${icon('item',k)}${kbdOf(k)}<i>${SAVE.items[k]||0}</i></button>`).join('');$('#itemsBox').hidden=!!M.fair||!isMe(p);
-  const d=$('#spin i');d.style.left=50+M.spin[0]*36+'%';d.style.top=50-M.spin[1]*36+'%';gauge()}
+  const d=$('#spin i');$('#spin').classList.toggle('mid',!M.spin[0]&&!M.spin[1]);d.style.left=50+M.spin[0]*36+'%';d.style.top=50-M.spin[1]*36+'%';gauge()}
 // 숫자 1~8: 1~7은 그 클럽, 8은 퍼터(퍼터를 쓸 수 있을 때만 togglePutter 규칙). 퍼팅 중에는 1~6이 퍼터 거리 단계
 function setClub(n){if(!M||M.state!='aim'||!human(cur())||M.g.s)return;
   if(M.putt){if(n<=PUTR.length&&PUTR[n-1]!==M.pr){M.pr=PUTR[n-1];sfx('click');place();deck();sendAim()}return}
@@ -183,6 +183,7 @@ $('#pop').onclick=e=>{const b=e.target.closest('button');if(!b||!M)return;closeP
   M.aim+=(d.x-e.clientX)*-(M.putt?.0004:.0009);d.x=e.clientX;place();deck(1);sendAim()});c.addEventListener('pointerup',()=>d=null);c.addEventListener('pointercancel',()=>d=null);
  c.addEventListener('wheel',e=>{if(M&&M.top&&M.state=='aim'){e.preventDefault();M.zoom=clamp(M.zoom*Math.exp(e.deltaY*.0012),.3,2.6)}},{passive:false})}
 $('#map').addEventListener('pointerdown',e=>{if(!M||M.state!='aim'||!human(cur())||M.g.s)return;const r=e.target.getBoundingClientRect(),c=e.target,x=((e.clientX-r.left)/r.width*c.width-mapT.ox)/mapT.k+W.H.x0,z=((e.clientY-r.top)/r.height*c.height-mapT.oy)/mapT.k+W.H.z0,p=cur();if(Math.hypot(x-p.pos.x,z-p.pos.z)<4)return;M.aim=aimTo(p.pos,{x,z});place();deck(1);sendAim(true)});
+function spinPad(n){if(!M||M.state!='aim'||M.g.s||!human(cur()))return;if(n==5)M.spin=[0,0];else{const dx=(n-1)%3-1,dy=Math.floor((n-1)/3)-1,q=.25/Math.hypot(dx,dy);let x=M.spin[0]+dx*q,y=M.spin[1]+dy*q;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}if(Math.hypot(x,y)<.02)x=y=0;M.spin=[x,y]}deck()}
 const HOLD={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'};
 // 누르고 있는 방향키 기록. 위아래는 실제 방향키일 때만 기록해서 , . 키가 멀리 보기 각도를 바꾸지 않게 함
 const holdOf=(a,c)=>HOLD[a]&&(a=='left'||a=='right'||/^Arrow/.test(c))?HOLD[a]:'';
@@ -195,6 +196,8 @@ addEventListener('keydown',e=>{if(!$('#keys').hidden)return grabKey(e);
   if(e.target.id=='spin'&&/^Key[WASD]$/.test(c))return;
   const pick=!$('#pop').hidden&&/^Digit\d$/.test(c);
   if(a||/^(Space|Arrow.*)$/.test(c)){e.preventDefault();const f=document.activeElement;if(f&&f!=document.body&&f.id!='spin')f.blur()}
+  // 숫자패드: 칠 때는 타점(회전) 조절. 누를 때마다 그 방향으로 1/4씩, 5는 한가운데. 퍼팅 중이거나 감정표현을 고를 때는 예전처럼 숫자로 씀
+  const np=/^Numpad([1-9])$/.exec(e.code);if(np&&!pick&&!$('#spin').classList.contains('off')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();return spinPad(+np[1])}
   if(e.repeat)return;if(pick){const b=$('#pop').children[(+c.slice(-1)+9)%10];if(b)b.click();return}
   const dg=/^Digit([1-8])$/.exec(c);if(dg&&!a&&!e.ctrlKey&&!e.metaKey&&!e.altKey)return setClub(+dg[1]);
   if(/^Key[WASD]$/.test(c)&&!a&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!keys[c])keys[c]=performance.now();return}
